@@ -1,0 +1,52 @@
+# For a host Caddy that already owns ports 80 and 443 for other sites: copy to
+# /etc/caddy/sites/ (the main Caddyfile imports that directory) and reload.
+# Match deploy/revoserver.shared-host.toml: [web] bind 127.0.0.1, port 18081,
+# secure_cookie = true, trusted_proxies = ["127.0.0.1"], public_url
+# https://revo.example.com, http_port 18080.
+#
+# Every game host name below is redirected to this host by the player's
+# pes-dnshook.toml, so a client's plain request on port 80 reaches Caddy with
+# that name in Host. The http:// scheme keeps Caddy from issuing certificates
+# for them or redirecting to https. reverse_proxy keeps Host and appends the
+# client's address to X-Forwarded-For, which the server believes only from
+# 127.0.0.1 (trusted_proxies), for its per-address title identification and
+# limits. Caddy must not itself trust a proxy in front of it (no
+# trusted_proxies in its global options), or a client could forge the header.
+
+# Panel.
+revo.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:18081
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+# Plain HTTP for the fixed-binary titles' in-game browser (PES5, WE9, PES6,
+# WE2007), reached by the downloaded toml's move of port 80 to 8081
+# ([web] browser_port). Only the ranking, group and PES5 player pages pass;
+# everything else, the panel included, answers 404. Open TCP 8081.
+http://:8081 {
+	@pages path /ranking/* /pes5ec/ranking/* /pes5ec/pinfo/send_player_info.html
+	handle @pages {
+		reverse_proxy 127.0.0.1:18081
+	}
+	handle {
+		respond "Not found" 404
+	}
+}
+
+# Game HTTP. The generated pes-dnshook.toml sends each title's host names to
+# this host (and the DLL rewrites them under *.revo.example.com), so a
+# client's request on port 80 arrives with that name in Host: GateInfo, the
+# info files, the terms, authentication and live-data routes, the STUN address
+# request of PES 2019 and PES 2020, and PES 2008's and PES 2009's web hosts.
+# Host is preserved, and the server reads the client address from
+# X-Forwarded-For because 127.0.0.1 is in [web] trusted_proxies.
+*.revo.example.com, http://*.revo.example.com {
+	reverse_proxy 127.0.0.1:18080
+}
+
+# Anything else on plain port 80 that no other site claims (a request by
+# address, or a game host name that is not rewritten).
+http:// {
+	reverse_proxy 127.0.0.1:18080
+}

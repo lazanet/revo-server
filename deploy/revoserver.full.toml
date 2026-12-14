@@ -1,0 +1,505 @@
+# Full configuration for deploy/docker-compose.yml: PES4/WE8 (relay
+# pairing), PES5, WE9, WE9 LE, PES6, WE2007, PES 2008 to PES 2016 and PES 2017
+# to PES 2021 (MGO2 has no service to run),
+# admin-created accounts only (no public registration), scheduled backups on, panel behind a
+# reverse proxy (deploy/Caddyfile). Copy to deploy/revoserver.toml and edit the
+# CHANGE lines. Every other value is a chosen default for a small test.
+
+# CHANGE: the public address players' game machines reach, not a private one.
+# "auto" asks advertise_ip_url for it at start.
+advertise_ip = "auto"
+# Optional DNS name written into players' pes-dnshook.toml instead of the
+# address. Empty takes the host of [web] public_url when it is a DNS name.
+# advertise_host = "revo.example.org"
+server_name = "RevoServer"
+
+# One HTTP port for every title: discovery, GateInfo, the info files and the
+# terms, authentication and live-data routes are one listener on 80 that
+# dispatches by host name and path, so a hosts-file deployment needs no port
+# move. PES 2010 to PES 2013 fetch plain HTTP from a URL on port 80.
+http_port = 80
+asset_port = 80
+
+# Container paths. /data is the pes-data volume in docker-compose.yml.
+database = "/data/pes.db"
+event_log = ""
+
+# TCP/UDP 3478 is the STUN responder every title here needs for peer to peer.
+stun_port = 3478
+
+# Sizing is automatic: the server reads its CPU and memory limits (cgroup aware)
+# at startup and logs the values it picks on a "sizing:" line. Set one of these
+# only to override it (deploy/README.md, "Sizing"):
+# workers = 0           # tokio workers; 0 is one per CPU
+# argon2_slots = 0      # hashes at once, 19 MiB each; 0 is half the CPUs, memory bounded
+# blocking_threads = 0  # tokio's blocking pool; 0 is one per 16 MiB, 32 to 512
+
+# Registered accounts only: an administrator creates the account on the panel
+# (/admin/accounts/new) and the player links the game credential at /account (a
+# CD key or Konami ID login for the older titles, a Steam account for PES 2017
+# to PES 2021). A login with a credential no panel account holds is refused and
+# creates no account.
+[auth]
+mode = "registered"
+steam_login = "linked"
+
+# Scheduled backups of `database`, one an hour, the last 48 kept. The directory
+# is on the same volume, so copy it off the host as well (deploy/README.md,
+# "Backups and restore"). The event log beside the database is what closes the
+# gap between a backup and a crash; copy `pes.db.events` with it.
+[backup]
+dir = "/data/backups"
+interval_secs = 3600
+keep = 48
+
+# /healthz, /readyz and /metrics for the compose healthcheck. Loopback inside
+# the container, which is where curl runs.
+[observability]
+port = 9000
+
+# The panel listens on the container's address; compose publishes it on the
+# host's loopback only and Caddy terminates TLS. CHANGE public_url.
+[web]
+port = 8080
+bind = "0.0.0.0"
+registration = "closed"
+secure_cookie = true
+public_url = "https://pes.example.com"
+trusted_proxies = ["172.31.7.3"]
+# The fixed-binary titles' in-game browser (PES5, WE9, PES6, WE2007) dials
+# port 80 of the host in the ranking URLs. The downloaded toml moves that to
+# this port, which Caddy publishes as plain HTTP and limits to the ranking and
+# group pages (deploy/Caddyfile.compose). Port 80 itself is the discovery
+# service's.
+browser_port = 8081
+# The DLLs the per-game zips carry, mounted by docker-compose.yml
+# from deploy/hook/ (deploy/README.md, step 3). Without them the zip has no DLL.
+hook_dll_x86 = "/hook/32-bit/dinput8.dll"
+hook_dll_x64 = "/hook/64-bit/dinput8.dll"
+# FL27's download ships this beside the 64-bit hook (docs/fl27-online.md).
+# Without it the account page has no FL27 button.
+fl27_dll = "/hook/64-bit/fl27-online.dll"
+
+# A cup place nobody plays for is kept until its player leaves or an admin
+# resets the cup (a stalled cup also closes after six idle hours). Uncomment
+# to free the place of an entrant with no qualifying match after this many
+# hours; docs/admin.md, "Stale competition entrants".
+# [cups]
+# entrant_expiry_hours = 48
+
+# Who may connect. replace_duplicate_login stays off for a mixed-title
+# mixed-title deployment; see deploy/README.md, "replace_duplicate_login per title".
+[access]
+replace_duplicate_login = false
+
+# Where the operator's own installs are, for the player tables Master League
+# Online reads. Optional: left out, every player is rated and priced alike.
+# In a container these are bind mounts. Nothing here ships Konami's files.
+# [pes2011]
+# game_dir = "/games/pes2011"
+# [pes2012]
+# game_dir = "/games/pes2012"
+# [pes2013]
+# game_dir = "/games/pes2013"
+
+# PES 2021 live data (Konami's own LIVE* and VARIATION* files from an install
+# you own). Optional: left out, the client is told there is nothing to
+# download and goes on. Needs a bind mount in docker-compose.yml.
+# [pes2021]
+# livedata_dir = "/games/pes2021-livedata"
+
+# myClub reads the operator's own install of each Steam title, mounted in
+# docker-compose.yml. Without the matching directory the mode fails on the
+# client: PES 2020 club creation offers no manager and myClub shows
+# CODE:VNBP_0002 (OBSERVED, PES 2020 events). PES 2015 to 2019 clubs get
+# no starter squad or manager without theirs. PES 2021's economy needs
+# `enabled = true` and `game_dir`. Konami's files are never shipped here.
+# [myclub]
+# enabled = true
+# game_dir = "/games/pes2021"
+# pes2015_game_dir = "/games/pes2015"
+# pes2016_game_dir = "/games/pes2016"
+# pes2017_game_dir = "/games/pes2017"
+# pes2018_game_dir = "/games/pes2018"
+# pes2019_game_dir = "/games/pes2019"
+# pes2020_game_dir = "/games/pes2020"
+# A server without the installs uses, per title, the small directory that
+# `revoserver --extract-gamedata pesNNNN <install> <out>` writes from your own
+# install (under 2 MB a title) instead of the matching *_game_dir:
+# pesdb_dir = "/games/extract/pes2021"
+# pes2015_pesdb_dir = "/games/extract/pes2015"   # ... through pes2020_pesdb_dir
+
+# PES4/WE8 has no server of its own: this pairing service hands two players who
+# name the same code the two ends of a UDP relay pair. Port 31200 is the one
+# address the PES4 hook config names; the relay uses 31000 to 31019, two per
+# match (ten at once). CHOSEN.
+[pes4]
+enabled = true
+port = 31200
+relay_port_first = 31000
+relay_port_last = 31019
+
+# Without these entries the account page offers no CD key row and the per-game
+# zips carry no registry values. Copied from revoserver.toml.
+# CD keys the account page offers, in release order. Each linked key is written
+# into the downloaded pes-dnshook.toml through these templates: %CD_KEY% becomes
+# the key exactly as typed; %GAME_DIR% and %GAME_DRIVE% are filled in by the
+# hook on the player's machine. `values` are always answered; `defaults` only
+# where the machine's own registry key lacks them. `login_digest` marks the
+# games whose own login is built from the key (the PES5/PES6 family).
+# Paths: PES5/PES6 from community install guides, WE2007/WE9 LE/PES 2009-2013
+# from retail registry exports. WE9's appears in two spellings, so both are
+# answered. The PES5/PES6 language values are a choice (English), following
+# the same family's WE9 and WE2007 exports.
+
+[[cd_keys]]
+game = "pes5"
+label = "PES5"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES5\PES5'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+# The "Original Season" community patch's pes5.exe reads this key instead
+# (observed, 2026-10-04: its only registry path string, and the hook's log).
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES5\P5OS'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+[[cd_keys]]
+game = "we9"
+label = "WE9"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIWE9'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIWE9\WE9'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+[[cd_keys]]
+game = "we9le"
+label = "WE9 LE"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\WE9LEK'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_k = 1
+lang_k = 1
+login = 0
+
+[[cd_keys]]
+game = "pes6"
+label = "PES6"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES6\PES6'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+# Community patches that rename the game's key: the Shollym 2013 JSL patch's
+# executable reads KONAMIPES6\SHJS (observed, the hook's registry log,
+# 2026-09-29).
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES6\SHJS'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+[[cd_keys]]
+game = "we2007"
+label = "WE2007"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIWEXU\WEXU'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+# PES 2008's installer writes these three values (OBSERVED in an installed
+# prefix, 2026-10-08); the key is stored without its dashes.
+[[cd_keys]]
+game = "pes2008"
+format = "compact20"
+label = "PES 2008"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2008'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2009"
+format = "grouped5x4"
+label = "PES 2009"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2009'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2010"
+format = "grouped5x4"
+label = "PES 2010"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2010'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2011"
+format = "grouped5x4"
+label = "PES 2011"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2011'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2012"
+format = "grouped5x4"
+label = "PES 2012"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2012'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2013"
+format = "grouped5x4"
+label = "PES 2013"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2013'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+# PES 2014's registry values: the installer's
+# MSI writes these three values (READ from its install log, 2026-10-22) and
+# the game reports "is not installed" while `code` is empty. `installdir`
+# is the folder with a trailing backslash, which the hook adds.
+[[cd_keys]]
+game = "pes2014"
+label = "PES 2014"
+format = "grouped5x4"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2014'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+# Ports. A client hard-codes only its gate; the server list the gate answers
+# names every other port, so every title is handed the same four service ports
+# and the whole deployment is 20 TCP ports (docs/networking.md has the table):
+#
+#   gates      one per title, or one per group of titles that tell themselves
+#              apart per connection: 10881 PES6, 15010 PES 2013, 15800 PES 2015
+#              and PES 2016, 10000 PES 2017 to PES 2021, 9010 PES 2014, 28010
+#              PES 2010, 4010 PES 2011, 19010 PES 2012, 16001 PES5, 18001 WE9,
+#              19501 WE9 LE, 11881 PES 2008, 20010 PES 2009
+#   services   20200 lobby, 20201 menu, 20202 account, 20203 chat, for every
+#              title. Each is bound once and serves each connection as the
+#              title its first frame names (the framing key and body format) or,
+#              where the frame does not say, as the title of the gate the same
+#              address dialled (pes_service_gate::service_detect). PES 2017 to
+#              PES 2021 put every context on their gate port and need none.
+#   own ports  20881 WE2007's gate (it and PES6 both dial 10881; the hook moves
+#              WE2007 here), 20080 and 20443 PES 2009's web service
+#
+# gate_default names the title a shared gate or service port falls back to when
+# it cannot tell. A service port narrows its titles by the frame first, so the
+# fallback is the first listed of the frame's own titles: PES5 for a
+# fixed-binary frame, PES 2010 for a text frame, and the flagged PES 2015 for a
+# MessagePack frame.
+
+[[titles]]
+title = "pes5"
+ports = { account = 20202, menu = 20201, lobby = 20200 }
+
+[[titles]]
+title = "we9"
+ports = { account = 20202, menu = 20201, lobby = 20200 }
+
+[[titles]]
+title = "we9le"
+ports = { account = 20202, menu = 20201, lobby = 20200 }
+
+[[titles]]
+title = "pes6"
+ports = { gate = 10881, account = 20202, menu = 20201, lobby = 20200 }
+lobbies = [
+    { name = "Lobby 1", capacity = 50, max_rooms = 20 },
+    { name = "Lobby 2", capacity = 50, max_rooms = 20 },
+]
+
+# WE2007 and PES6 both dial 10881, so WE2007 gives up the default and is
+# reached on 20881 through the hook's port move (own_ports).
+[[titles]]
+title = "we2007"
+ports = { gate = 0, account = 20202, menu = 20201, lobby = 20200 }
+own_ports = { gate = 20881 }
+
+[[titles]]
+title = "pes2008"
+ports = { account = 20202, menu = 20201, lobby = 20200 }
+
+[[titles]]
+title = "pes2009"
+ports = { account = 20202, menu = 20201, lobby = 20200 }
+own_ports = { http = 20080, https = 20443 }
+
+[[titles]]
+title = "pes2010"
+ports = { gate = 28010, account = 20202, menu = 20201, lobby = 20200, chat = 20203 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2011"
+ports = { gate = 4010, account = 20202, menu = 20201, chat = 20203 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2012"
+ports = { gate = 19010, account = 20202, menu = 20201, chat = 20203 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2013"
+ports = { gate = 15010, account = 20202, menu = 20201, chat = 20203 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2014"
+ports = { gate = 9010, account = 20202, menu = 20201, chat = 20203 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2015"
+ports = { gate = 15800, account = 20202, menu = 20201, chat = 20203 }
+serve_server_list = true
+gate_default = true
+
+[[titles]]
+title = "pes2016"
+ports = { gate = 15800, account = 20202, menu = 20201, chat = 20203 }
+serve_server_list = true
+
+# PES 2017 to PES 2021 serve gate, account and menu on the one port 10000.
+[[titles]]
+title = "pes2017"
+ports = { gate = 10000 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2018"
+ports = { gate = 10000 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2019"
+ports = { gate = 10000 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2020"
+ports = { gate = 10000 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2021"
+ports = { gate = 10000 }
+serve_server_list = true
+gate_default = true

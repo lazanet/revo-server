@@ -1,0 +1,908 @@
+# Example deployment. Every field has a default that runs, so this whole file is
+# optional: with no configuration at all the server serves PES6 on the ports the
+# original service uses.
+#
+# What belongs here is what a deployment chooses. What a title *is* - its era,
+# its framing, which services its client expects - lives in `pes_proto::title`
+# and cannot be configured, because a client will not agree.
+
+# Handed to clients in every server-list entry, so it has to be reachable from
+# the machine the game runs on. 127.0.0.1 works only when the game is on this
+# host. Getting this wrong is the usual misconfiguration: the client reaches the
+# gate, is handed this address for everything else, and silently fails.
+# "auto" asks advertise_ip_url for the public address at start (10 s a try,
+# waiting 1 s, then doubling to 2 minutes, until it answers); the panel's
+# server page can ask again.
+advertise_ip = "127.0.0.1"
+# A DNS name for this server. The per-game pes-dnshook.toml players download
+# points the game at it instead of the address, so a move of the server needs
+# only a DNS change. Empty takes the host of [web] public_url when that is a
+# DNS name (not an address, not localhost), and otherwise advertise_ip.
+# advertise_host = "revo.example.org"
+# advertise_ip_url = "http://api.ipify.org"
+
+# The name the PES5/PES6 server list shows for this server. Up to 32 bytes.
+server_name = "Rust"
+
+# Whether PES5/PES6 profiles show their record (points, rating, counts), and
+# whether players' uploaded settings are kept and handed back.
+# show_stats = true
+# store_settings = true
+
+# Empty binds every interface.
+bind = ""
+
+# 0 means sized from the machine (one worker per CPU the process may use,
+# cgroup aware). Socket work parallelises; the World tasks stay serial on purpose.
+workers = 0
+
+# Concurrent Argon2 password hashes (19 MiB each); extra logins queue. 0 means
+# half the CPUs, at most an eighth of memory in hash blocks, at least 1. See
+# docs/small-vm.md.
+argon2_slots = 0
+
+# Blocking-thread pool bound. 0 means one thread per 16 MiB of memory, between
+# 32 and 512 (64 at 1 GB). Work beyond it queues.
+blocking_threads = 0
+
+# Computing the outbound MD5 costs about six percent. Turning it off gives up an
+# integrity property whose evidence only runs one way; see docs/load-testing.md.
+sign_outbound = true
+
+# Port for the HTTP discovery service the 2010-2013 generation uses. 0 means
+# "80 when a key-value title is configured, off otherwise". 80 is what the client
+# actually looks for, since it resolves a hostname and uses the default port, so
+# moving it means putting something in front that redirects. It is configurable
+# because binding 80 needs privilege this server has no other reason to want.
+http_port = 0
+
+# UDP port for the STUN responder. 0 is off.
+#
+# Every title in this family plays peer to peer, and a client has to learn its
+# own external address before the server can introduce it to anyone. It cannot
+# learn that from us over TCP: the address it needs belongs to the UDP socket the
+# match will run on, so something has to answer STUN.
+#
+# Off by default because a deployment may already point its clients at a public
+# STUN server, which is what the operator who produced corpus/pes2013/ did.
+# Turning it on is what lets a DNS hook redirect every hostname a title uses
+# instead of carrying an exception for this one. 3478 is the standard port.
+stun_port = 0
+
+# A second address for the STUN server, so a client can probe NAT behaviour.
+# RFC 5780's mapping tests learn a second address from the first binding
+# response and send their next requests there, so a server on one socket leaves
+# them nowhere to go and the probe stops after one exchange. Konami's NTL
+# library runs exactly such a probe.
+#
+# Write ip:port, or :port to reuse the advertised address on a different port.
+# The port-only form supports the tests that vary the port and not those that
+# vary the address, which is all an operator with one public address can offer.
+# Empty announces nothing, which is right for a deployment that only needs
+# address reflection.
+stun_alternate = ""
+
+# STUN announces its own address in the response origin and the alternate.
+# stun_public_ip names the public address to announce in place of a LAN
+# address STUN is bound to (behind a forwarded port); stun_lan_ip turns on
+# split horizon: a request from loopback is told 127.0.0.1, one from a private
+# or link-local address the LAN address, and any other the public one.
+# stun_public_ip = "203.0.113.7"
+# stun_lan_ip = "192.168.1.10"
+
+# Where PES 2017 and PES 2021 accounts live: which player each Steam id owns.
+# Relative to the working directory. Empty keeps them in memory, which loses
+# every account on restart and sends returning players back to the
+# create-account screen - right for a test, wrong for anything a person plays
+# on. PES 2010-2013 players are not here; they live in `database` below.
+accounts_file = "pes-accounts.tsv"
+
+# Where the durable record of what happened lives, and everything players
+# create and set: PES 2013 players, friends, communities, saved quick-match
+# filters and player profiles. A new process reads it back before accepting a
+# connection. On by default; empty turns it off, which loses all of that at every
+# restart and is right only for a test.
+#
+# Two files. The database is the projection - match results, statistics, the
+# friends graph, community membership - and can be deleted and rebuilt. The
+# event log in front of it is the durability boundary: a turn is durable once the
+# event is appended there, not once SQLite has it, which is what keeps a lobby
+# from waiting tens of milliseconds on an SD card. Leaving `event_log` empty puts
+# it beside the database as `<database>.events`.
+#
+# Not `.wal`: SQLite keeps its own write-ahead file as `<database>-wal`, and two
+# files a hyphen apart with different owners is a trap.
+database = "pes.db"
+event_log = ""
+
+# PES 2017's and PES 2021's Online Divisions. Nothing Konami published says how
+# its own seasons ran, so every value is chosen. A season is a player's own run
+# of `season_matches` finished matches (any mode, since this server pairs every
+# mode the same way), scored three points a win and one a draw. At its end
+# `double_promotion_points` or more goes up two divisions, `promotion_points` or
+# more up one, and fewer than `relegation_points` down one. Division 1 is the
+# top; both clients name at most twelve (D12 to D1). A new player starts in
+# `start_division`. `buffer` (default 0, off) is a margin against bouncing: a
+# player just promoted is relegated only below `relegation_points - buffer`,
+# and one just relegated is promoted only from `promotion_points + buffer`.
+#
+# Chat lines containing one of these words are replaced with the warning, in
+# brackets.
+#
+# [chat]
+# banned_words = []
+# warning = "Message removed: it contains a banned word"
+
+# Who may use the PES5/PES6-era services, every rule off unless set. A banned
+# address is shown a notice at the gate and disconnected elsewhere; past
+# max_users the gate shows a "full" notice. one_login_per_account refuses a
+# second login of an account already online (ffffff11); replace_duplicate_login
+# instead closes the account's older connection and lets the new login in, so a
+# half-dead connection cannot lock a player out; require_roster_hash
+# refuses a login without one (ffffff12); compare_roster_hash keeps players
+# with different game data from playing each other; compare_game_language
+# refuses a PES5-family challenge between two game languages (the byte the
+# client sends with its lobby list request). pin_login_ip locks each
+# account to the first address it logs in from (until this process restarts,
+# which clears every pin) - see docs/security.md for why PES6's login token
+# is worth pinning at all, and what this option does not cover.
+#
+# Per title (one flag for the whole server, so a mixed deployment follows its
+# most cautious title; reasoning in deploy/README.md): PES5 and PES6 open one
+# login per player and pick a profile on one connection, so replacing is safe
+# there and is what it exists for (INFERRED from the code and unit tests, not
+# yet run on a client). PES 2013, PES 2017 and PES 2021 log in again
+# on the MENU connection after ACCOUNT (OBSERVED for PES 2017; the others
+# INFERRED from the same service split), and a later login of the same account
+# closes any older connection that has chosen a profile, which could close a
+# player's own live connection. On PES 2017 and PES 2021 it also removes the
+# refusal of the same account from a second address. Leave it off for a mixed
+# deployment; turn it on only for a PES5/PES6-only deployment.
+#
+# [access]
+# banned_ips = ["192.0.2.7"]
+# max_users = 1000
+# one_login_per_account = false
+# replace_duplicate_login = false
+# require_roster_hash = false
+# compare_roster_hash = false
+# compare_game_language = false
+# pin_login_ip = false
+
+# PES6 Competition match time in minutes (5, 10, 15, 20, 25 or 30), announced
+# in each cup's detail screen. The default is 5, the game's shortest. A cup
+# can have its own, by competition id (601 to 605).
+#
+# [pes6_competition]
+# match_minutes = 5
+#
+# [[pes6_competition.cup]]
+# compe = 602
+# match_minutes = 10
+
+# What a match becomes when a player disconnects in the middle of it; the
+# disconnect counts against the leaver in every case. "score" records it at the
+# score it had (the default), "discard" records nothing, and "loss" records it
+# as a loss for the leaver at the score given. "arbitrated" records a PES5/PES6
+# 1 v 1 at its score and charges the leaver only when the leader is two goals
+# up after kickoff or the clock is past 14 minutes, and never the leader (away
+# leads a draw); otherwise the match is dropped and nobody is charged.
+#
+# [disconnects]
+# record = "loss"
+# player = 0
+# opponent = 3
+
+# Automatic sanctions (docs/admin.md, "Automatic sanctions"): a weekly
+# warning or ban for players who keep disconnecting, and a ban for a banned
+# word in chat. Expiry of warnings and timed bans runs either way.
+#
+# [moderation]
+# enabled = false
+
+# A continent table for lobbies kept to some continents (a lobby's
+# `continents = ["EU"]`): lines of first,last,continent (AF AN AS EU NA OC SA),
+# the two IPv4 addresses dotted. A player from another continent is refused as
+# though the lobby were full; one the table does not place is let in.
+#
+# [ladder]
+# teams = { "10" = 1, "20" = 4 }
+
+# [geoip]
+# database = "continents.csv"
+
+# The lines the server writes into chat and the maintenance notice, in your
+# players' language. Every key is optional; {pin}, {host}, {player} and
+# {server} are filled in. See pes_world::texts::ServerTexts for every key.
+#
+# [messages]
+# default_comment = "{server} rules!"   # given to a profile saved with an empty comment
+# date = "Datum:"
+# roster_mismatch = "{player} spielt mit anderen Daten als {host}."
+
+# How the PES5/PES6 titles rank players. With ties = "points" players with
+# equal points share a rank whatever their play time (1, 1, 3) and a player
+# with no match yet is ranked after everyone with points; the default,
+# "points_and_play_time", shares a rank only when both are equal.
+#
+# points: "default", "performance" (wins and half the draws over every match,
+# disconnects included, times a weight growing with matches; ten wins from
+# nothing is 700) or "goals" (5 a match, 7 a goal, never falling). rating:
+# "default" (Elo from 500) or "elo1000" (Elo from 1000, K 32, at most 9999; a
+# 2 v 2 side plays at its players' mean and all of them take its new rating)
+# or "lifetime" (no Elo: the performance over every season, closed ones
+# included, 0 to 1000; with division = "rating" the division follows it)
+# or "category" (about 20 a win, more for beating a
+# stronger player, from 500).
+# division: "points" (250/450/600/750, the default), "rating", or "quintiles":
+# the ranked players split into five equal groups by rank, the top fifth in
+# division 4 down to 0; equal rank keys share the best one's division, and a
+# player with no counted match is in 0. lobby_rating = true puts
+# each player's rating in the lobby player record, where every capture has 0.
+# inactive_after_days: days after an account's last login that its profiles
+# leave the rankings and standings until it logs in again (0, the default,
+# keeps everyone).
+# rank_unplayed = true gives a profile with no match the rank after the last
+# ranked player instead of 0.
+# ladder_daily_pair_cap: under points = "ladder", how many matches two
+# captains may score against each other in one UTC day (0, the default, is no
+# cap; 6 is another ladder's rule).
+# team_matches: "count" (2 v 2 and larger matches count toward each player's
+# own record) or "ignore" (only 1 v 1 does).
+#
+# points = "ladder" scores a community ladder's rules on each match's
+# regular-time result: the sides' (mean) ladder points decide what the winner
+# gains and the loser loses, two-on-one and one-on-two scale it, and a winner
+# whose team is in a weaker category ([ladder] teams, 1 strongest to 5)
+# gains a bonus. The ladder points are what the client is shown.
+#
+# [ranking]
+# ties = "points"
+# points = "performance"
+# rating = "elo1000"
+# division = "rating"
+# lobby_rating = true
+# team_matches = "ignore"
+
+# Room rules for the PES5/PES6 titles. match_time_from_anyone applies a PES5
+# match time (0x4364) from any occupant, not only the owner. unique_names
+# refuses (true) or allows (false) a room named like another in its lobby;
+# left out, PES5 refuses and PES6 allows. lag_policy = "pin" settles a match
+# a player lagged out of (0x437b) by codes: each player who reports the lag is
+# sent a four-digit code and has a minute to type `!verify NNNN` in the room
+# chat; one side verified wins 3-0, both or neither and the match does not
+# count. The default, "default", ends it under [disconnects].
+# exit_grace_secs: the PES5 client sends no exit report at its result screen,
+# so the first player to leave a running match through 0x432a is not judged at
+# once. If the other player then leaves too, the match is recorded as played,
+# at its score, nobody charged. If the other sends an abnormal exit report
+# (0x4370) or the first player's connection drops, the first player walked out
+# under [disconnects]. If neither happens within this many seconds, the clock
+# decides (full_time_secs_per_minute). 0 judges at once by the clock. The
+# default, 60, is chosen.
+# full_time_secs_per_minute: real seconds per game minute of the room's match
+# length, counted from kickoff, that must have passed for the clock to call an
+# unanswered exit a finished match (a quick match is 10 minutes, so 900 s by
+# default). A 10-minute match played to full time took 1125 s under load
+# (observed), and half time, the intro and pauses all count, so the default,
+# 90, is chosen to be conservative. 0 turns the clock fallback off.
+#
+# [rooms]
+# match_time_from_anyone = false
+# unique_names = true
+# lag_policy = "pin"
+# exit_grace_secs = 60
+# full_time_secs_per_minute = 90
+
+# [divisions]
+# divisions = 12
+# start_division = 12
+# season_matches = 10
+# promotion_points = 16
+# double_promotion_points = 24
+# relegation_points = 8
+# buffer = 0
+# Strength bonus (off while strength_step is 0): the side with the weaker
+# chosen team earns one extra league point per strength_step points of gap
+# between the two teams, at most strength_bonus_max, on a win or a draw
+# (never on a loss, never for the stronger side, and nothing when either
+# team's strength is unknown). Team strength is the mean of the starting
+# eleven's abilities, read from the game database named by [myclub] game_dir
+# (or pesdb_dir); the formula is a chosen one. Needs PES 2021 clients to
+# report their team ids.
+# strength_step = 4
+# strength_bonus_max = 2
+
+# One account table for every title, shared with `database` above: an account
+# is one row whether a title's own login provisioned it (a bearer token, a
+# Steam id, a Konami ID) or a player registered it through the web panel.
+#
+# [auth]
+# "open" (the default) auto-provisions an account for any credential a title's
+# login has never seen, which is what every title here did before an identity
+# layer existed. "registered" refuses one instead: only a credential a player
+# linked through the web panel, or an admin linked by hand, may log in. A
+# banned account is refused in either mode.
+# mode = "open"
+#
+# "open" (the default) follows `mode`. "linked" makes PES 2017 and PES 2021
+# refuse a SteamID64 no panel account has linked through Steam OpenID, and
+# creates no account for it; other titles are untouched. The id is still the
+# one the client claims, so this stops strangers and not someone who knows a
+# linked player's id.
+# steam_login = "open"
+#
+# A Steam Web API publisher key, for validating a PES 2017/2021 login ticket
+# against Steam instead of trusting the SteamID it arrives alongside. Left
+# empty, nothing reads this yet: nothing here calls
+# `ISteamUserAuth/AuthenticateUserTicket` with it. See pes_identity::SteamValidating.
+# steam_api_key = ""
+
+# Monthly seasons for PES5/PES6: on the last day of each month at 23:58 UTC
+# every player's place is written to the season history (shown on the public
+# stats service's /seasons with a hall of fame), their counts start again,
+# and their rating and streaks carry over. Off by default.
+# [seasons]
+# enabled = true
+
+# The account panel: register, log in, link a game credential, and (for an
+# account with the admin flag, granted with `revoserver --create-admin
+# <name>`) manage everyone else's. Off unless a port is given.
+#
+[web]
+# Stylesheet loaded for the brand text; empty makes no external request.
+# The default is Quick Express (Gray Graphics, freeware) from CDNFonts;
+# its credit is a comment in every page head and is listed on /credits. For
+# another face, set brand_font_family and brand_font_credit (shown the same way).
+# brand_font_css = "https://fonts.cdnfonts.com/css/quickexpress"
+# brand_font_family = "QuickExpress"
+# brand_font_credit = ""
+port = 8080
+#
+# Client-reported errors kept for the admin page /admin/errors, and how many
+# matches ended early it lists per kind. In memory, lost on restart.
+# client_error_ring = 200
+# early_end_list = 50
+#
+# How hard a player's own SteamID64 claim is checked before it is linked to
+# their account (PES 2017/2021 only - PES6/WE2007 and PES 2013 derive their
+# credential from the account's own game password, nothing to verify).
+# "openid" (the default) links only through "Sign in through Steam", so Steam
+# itself proves the player owns the id. The others keep a text box: "none"
+# takes the id unchecked; "exists" fetches Steam's own public profile XML and
+# refuses an id with no profile behind it; "profile_code" additionally makes
+# the player prove control of the profile with a short-lived code.
+# steam_verify = "openid"
+#
+# The base URL players open the panel at. Steam sends a player back here after
+# "Sign in through Steam", so it must be reachable from their browser. Unset,
+# it is http://<advertise_ip>:<port>.
+# public_url = "https://pes.example.com"
+#
+# A public stats service on the same port, with no login: /stats (lobbies,
+# rooms, recent lobby chat, matches in progress), /profiles, /profiles/<id or
+# name>, /users/online and /matches/history, all JSON. It names players and
+# never shows an address. Off by default.
+# public_stats = false
+#
+# Built pes-dnshook DLLs, for the account page's per-game zips.
+# Built with `cargo build --release -p pes-dnshook --target
+# i686-pc-windows-gnu` (32-bit: PES5/WE9/PES6/WE2007/PES 2013/PES 2017) and
+# `--target x86_64-pc-windows-gnu` (64-bit: PES 2021). Left unset, that
+# bitness's zips still carry their configuration and a README that tells the
+# player to ask the operator for the DLL.
+# hook_dll_x86 = "target/i686-pc-windows-gnu/release/pes_dnshook.dll"
+# hook_dll_x64 = "target/x86_64-pc-windows-gnu/release/pes_dnshook.dll"
+
+[[titles]]
+title = "pes6"
+# Only the gate port is fixed by the game. Everything else is discovered from
+# the server list the gate returns, so these are conventions, not constraints.
+ports = { gate = 10881, lobby = 20200, menu = 20201, account = 20202 }
+# `stats = false` makes a lobby whose matches are not recorded (type 0x20), and
+# `divisions` limits a lobby to some fixed-binary divisions: "A", "3B", "3A",
+# "2" and "1". E.g. { name = "Training", stats = false } or
+# { name = "Top", divisions = ["2", "1"] }. `check_roster_hash = false` lets
+# players with different game data play in a lobby even when
+# `[access] compare_roster_hash` is on; `show_matches = false` keeps a lobby's
+# matches off the public stats pages. Both default to true. `quiet_in_match =
+# true` keeps lobby chat and other rooms' records from players in a match
+# being played (default false: everyone in the lobby gets them). `continents =
+# ["EU", "AF"]` admits only those continents' players ([geoip] below).
+lobbies = [
+    { name = "England", capacity = 100, max_rooms = 40 },
+    { name = "Italy", capacity = 100, max_rooms = 40 },
+]
+
+# PES6 and WE2007 both hardcode gate port 10881, so serving both on one host
+# means moving one of them. `gate = 0` gives up the default, and `own_ports`
+# serves WE2007 on a port of its own, which its players reach with the client
+# hook's port move (tools/dnshook, `ports = { 10881 = 20881 }` on its server entry).
+# Uncomment to try it.
+# [[titles]]
+# title = "we2007"
+# ports = { gate = 0, lobby = 20210, menu = 20211, account = 20203 }
+# own_ports = { gate = 20881 }
+
+# PES5, WE9 and WE9 LE: each has its own gate (16001, 18001, 19501) and they
+# share PES5's default lobby and menu ports, so the two WE9s get ports of their
+# own here. Default ports for PES5: 16001, 20100-20102.
+[[titles]]
+title = "pes5"
+
+[[titles]]
+title = "we9"
+ports = { lobby = 20110, menu = 20111 }
+
+[[titles]]
+title = "we9le"
+ports = { lobby = 20120, menu = 20121 }
+
+# PES 2008 on its default ports: 11881 is the gate its client dials.
+[[titles]]
+title = "pes2008"
+
+# PES 2009 on its default four ports, with its web host on two of its own
+# (20080 HTTP, 20443 HTTPS).
+[[titles]]
+title = "pes2009"
+own_ports = { http = 20080, https = 20443 }
+
+# PES 2010 to PES 2013 share one framing and take their gate port from the
+# client (its own seed server list), so the ports below are the ones each
+# client reaches. `serve_server_list = true` answers CMD_GET_SVRLIST with real
+# addresses; leave it on for these titles, since a refusal ends the client's
+# start-up. The HTTP discovery service these titles also use is `http_port`
+# above (80 by default).
+[[titles]]
+title = "pes2010"
+ports = { gate = 28010, account = 28021, menu = 28022, lobby = 28023, matching = 28024, chat = 28025 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2011"
+ports = { gate = 4010, account = 4021, menu = 4022, chat = 4025 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2012"
+ports = { gate = 19010, account = 19021, menu = 19022, chat = 19025 }
+serve_server_list = true
+
+# PES 2013. The gate port is a client constant. `own_ports` is this title alone
+# on ports of its own: a client with the hook's port moves comes there and one
+# without keeps using the defaults, so both work at once (on a shared port the
+# server works out the game from the request). `http` and `asset` are the two
+# HTTP services; with the hook's `tls = "strip"`, `asset` is plain HTTP, so no
+# TLS front and no certificate are needed. Never advertised: the server list
+# names the defaults and the hook moves them.
+[[titles]]
+title = "pes2013"
+ports = { gate = 15010, account = 28011, menu = 28012, chat = 28013 }
+own_ports = { gate = 25010, account = 38011, menu = 38012, asset = 25001 }
+serve_server_list = true
+
+# PES 2014. Gate 9010 is read from the client (docs/pes2014-bringup.md); the
+# other ports are this deployment's choice. Its replies are PES 2013's, and no
+# retail client has been served yet.
+[[titles]]
+title = "pes2014"
+ports = { gate = 9010, account = 9011, menu = 9012, chat = 9013 }
+serve_server_list = true
+
+# PES 2017 and PES 2021 are the Steam generation: one gate port serves every
+# context (account, menu, matching, lobby, chat), because the client reconnects
+# there tagging each request with the context it wants. The clients are told
+# where the gate is by a DNS redirect (tools/dnshook), since the real hosts no
+# longer resolve.
+#
+# PES 2021's gate port is a client constant, 10000. PES 2017 uses 10000 too, so
+# it gives that up (`gate = 0`) and its players reach their gate on 20000
+# through the hook's port move; its other roles sit on 10002-10006.
+[[titles]]
+title = "pes2017"
+ports = { gate = 0, account = 10002, menu = 10003, matching = 10004, lobby = 10005, chat = 10006 }
+own_ports = { gate = 20000 }
+serve_server_list = true
+
+# PES 2018 is installed and has never run against this server. Its gate is TCP
+# 10000, READ from the client (docs/pes2018-bringup.md), so like PES 2017 it
+# gives that port up (`gate = 0`) and its players reach the gate on 21000
+# through the hook's port move. The other roles are CHOSEN: the server list
+# tells the client where they are.
+[[titles]]
+title = "pes2018"
+ports = { gate = 0, account = 10012, menu = 10013, matching = 10014, lobby = 10015, chat = 10016 }
+own_ports = { gate = 21000 }
+serve_server_list = true
+
+# PES 2019 has never run against this server. Its gate is TCP 10000, READ from
+# the client (docs/pes2019-bringup.md), so it gives that port up and its players
+# reach the gate on 22000 through the hook's port move (CHOSEN, following 20000
+# for PES 2017 and 21000 for PES 2018). The other roles are CHOSEN too.
+[[titles]]
+title = "pes2019"
+ports = { gate = 0, account = 10022, menu = 10023, matching = 10024, lobby = 10025, chat = 10026 }
+own_ports = { gate = 22000 }
+serve_server_list = true
+
+# PES 2020 has never run against this server. Its gate is TCP 10000, READ from
+# the client (docs/pes2020-bringup.md), so it gives that port up and its players
+# reach the gate on 23000 through the hook's port move (CHOSEN, following 20000
+# for PES 2017, 21000 for PES 2018 and 22000 for PES 2019). The other roles are
+# CHOSEN too. It is served by PES 2021's handlers.
+[[titles]]
+title = "pes2020"
+ports = { gate = 0, account = 10032, menu = 10033, matching = 10034, lobby = 10035, chat = 10036 }
+own_ports = { gate = 23000 }
+serve_server_list = true
+
+[[titles]]
+title = "pes2021"
+ports = { gate = 10000 }
+serve_server_list = true
+#
+# Both fetch out of band over HTTP as well: the EULA documents (opened in the
+# Steam overlay browser), the Steam authentication endpoint, live data, the
+# relay and the TURN server list. Their addresses are handed to the client in
+# CMD_GET_URLLIST, built from advertise_ip and `asset_port`, so nothing about
+# that port is fixed by the game.
+# asset_port = 5000
+
+# What a 2021 deployment is asked to choose. Both of these reach a player
+# directly, and neither is a fact about the game.
+#
+# [pes2021]
+# The Country/Region picker shown before login. Left out, the built-in short
+# list is used; a picker with no entries is a screen a player cannot leave.
+# nations = [
+#     { code = "GB", name = "United Kingdom" },
+#     { code = "PL", name = "Poland" },
+# ]
+# Returned as the client's own country. Left out, the first entry is used.
+# default_nation = "GB"
+#
+# Served for every EULA document. The client opens these in the Steam overlay
+# browser, so this is HTML. The built-in default says what this server is and
+# offers no terms on anyone else's behalf, which is the honest answer for a
+# deployment that is not Konami.
+# notice_html = "<p>House rules.</p>"
+
+# CD keys the account page offers, in release order. Each linked key is written
+# into the downloaded pes-dnshook.toml through these templates: %CD_KEY% becomes
+# the key exactly as typed; %GAME_DIR% and %GAME_DRIVE% are filled in by the
+# hook on the player's machine. `values` are always answered; `defaults` only
+# where the machine's own registry key lacks them. `login_digest` marks the
+# games whose own login is built from the key (the PES5/PES6 family).
+# Paths: PES5/PES6 from community install guides, WE2007/WE9 LE/PES 2009-2013
+# from retail registry exports. WE9's appears in two spellings, so both are
+# answered. The PES5/PES6 language values are a choice (English), following
+# the same family's WE9 and WE2007 exports.
+
+[[cd_keys]]
+game = "pes5"
+label = "PES5"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES5\PES5'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+# The "Original Season" community patch's pes5.exe reads this key instead
+# (observed, 2026-10-04: its only registry path string, and the hook's log).
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES5\P5OS'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+[[cd_keys]]
+game = "we9"
+label = "WE9"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIWE9'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIWE9\WE9'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+[[cd_keys]]
+game = "we9le"
+label = "WE9 LE"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\WE9LEK'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_k = 1
+lang_k = 1
+login = 0
+
+[[cd_keys]]
+game = "pes6"
+label = "PES6"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES6\PES6'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+# Community patches that rename the game's key: the Shollym 2013 JSL patch's
+# executable reads KONAMIPES6\SHJS (observed, the hook's registry log,
+# 2026-09-29).
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES6\SHJS'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+[[cd_keys]]
+game = "we2007"
+label = "WE2007"
+login_digest = true
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIWEXU\WEXU'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+installfrom = "%GAME_DRIVE%"
+text_e = 1
+text_s = 0
+lang_e = 1
+lang_f = 0
+lang_g = 0
+lang_i = 0
+lang_s = 0
+
+# PES 2008's installer writes these three values (OBSERVED in an installed
+# prefix, 2026-10-08); the key is stored without its dashes.
+[[cd_keys]]
+game = "pes2008"
+format = "compact20"
+label = "PES 2008"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2008'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2009"
+format = "grouped5x4"
+label = "PES 2009"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2009'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2010"
+format = "grouped5x4"
+label = "PES 2010"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2010'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2011"
+format = "grouped5x4"
+label = "PES 2011"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2011'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2012"
+format = "grouped5x4"
+label = "PES 2012"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2012'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+[[cd_keys]]
+game = "pes2013"
+format = "grouped5x4"
+label = "PES 2013"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2013'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+# PES 2014's registry values: the installer's
+# MSI writes these three values (READ from its install log, 2026-10-22) and
+# the game reports "is not installed" while `code` is empty. `installdir`
+# is the folder with a trailing backslash, which the hook adds.
+[[cd_keys]]
+game = "pes2014"
+label = "PES 2014"
+format = "grouped5x4"
+[[cd_keys.registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2014'
+[cd_keys.registry.values]
+code = "%CD_KEY%"
+installdir = "%GAME_DIR%"
+[cd_keys.registry.defaults]
+version = "1.00.0000"
+
+# [server]: Server-level settings. Off by default.
+# allow_test_aids: Allow test aids (PES21_PHANTOMS, PES21_VARIANT,
+# PES21_TEAM_DATA_DIR env vars and phantom_session_members config option) on a
+# public bind. Default false. Set to true ONLY on a developer machine - never on
+# any deployment that serves real players. With it false, any active test aid
+# will cause startup to fail if the server is bound to a public address.
+# Example: [server]\n# allow_test_aids = true
+
+# Competitions for PES 2017 and PES 2021: events, eFootball League
+# competitions (PES 2021) and Matchdays (PES 2021). Konami scheduled these, so
+# none run until one is written here. Times are Unix seconds or a UTC date,
+# "2026-10-01" or "2026-10-01T18:00:00Z". Every enumerated value is checked
+# against the spellings the client knows when the server starts; see
+# docs/pes-online-events-and-myclub.md for what each field means and which
+# values exist. Results count while a player is in the mode's menus, three
+# points a win and one a draw.
+#
+# [[events]]
+# id = 1001
+# name = "Weekend Cup"
+# mode = "EVENT"            # EVENT (against players) or COM
+# kind = "LEAGUE"           # ONEMATCH, KO, LEAGUE, COMEVENT, EXHIBITION
+# start = "2026-10-02"
+# end = "2026-10-05"
+# difficulty = "COMPE_DIFFICULTY_2"
+# clear_match_num = 5       # matches in one run
+# clear_win_point = 9       # points a run needs to count as cleared
+# invite = []               # player ids allowed to enter; empty is open to all
+# # Online tournament matchmaking: a search is accepted only inside a window,
+# # refused with ERR_COMPE_BEFORE_MATCHTIME otherwise (and ERR_COMPE_AFTER_MATCHTIME
+# # once the event is over). UTC. days is "daily", "weekdays", "weekend" or a
+# # list of "mon" to "sun". A window may run past midnight and past Sunday.
+# # No windows means any time between start and end. EVENT mode only.
+# windows = [
+#   { days = "weekend", start = "18:00", minutes = 240 },
+#   { days = ["wed"], start = "20:00", minutes = 90 },
+# ]
+#
+# [[efootball_league]]
+# id = 2001
+# name = "Autumn League"
+# match_type = "PES_LEAGUE_MATCH_1VS1"
+# start = "2026-10-01"
+# end = "2026-10-31"
+# entry_until = "2026-10-15"
+# overview = "Play as many matches as you like. Three points a win."
+# team_ids = []             # clubs a player may enter with; empty is any
+# eula_url = "http://192.0.2.10:5001/eula/pes"   # the entry dialog's Terms of Use link
+#
+# [[matchday]]
+# id = 3001
+# name = "Derby Day"
+# start = "2026-10-03T00:00:00Z"
+# group_matches_until = "2026-10-04T18:00:00Z"
+# end = "2026-10-05T00:00:00Z"
+# group_a = { name = "Reds", team_ids = [101] }
+# group_b = { name = "Blues", team_ids = [102] }
+
+# PES 2017's Competition > Online lists the knockout cups defined here and no
+# others (it lists none until one is defined). Each is played in the World like
+# PES 2013's cups: entry, team, qualifying and bracket. id is at least 100,
+# capacity is 2, 4, 8 or 16, and entries are open from start to end.
+#
+# [[competitions]]
+# id = 101
+# name = "Autumn Cup"
+# capacity = 8
+# start = "2026-10-01"
+# end = "2026-12-31"
+
+# The digests a client reports of its game data (CMD_CHECK_CHEAT's
+# entry_check_sum and param_check_sum). Off unless a digest is set. "flag"
+# logs a mismatch on /admin/errors; "refuse_ranked" also refuses ranked
+# quick-match searches. Quick match prefers pairing players whose digests agree
+# either way.
+#
+# PES 2021, Steam 1.07.02 with Data Pack 7.00 and Konami's last Live Update
+# (202108261) installed, OBSERVED 2026-10-13 in CMD_CHECK_CHEAT, which the
+# client sends on entering an online lobby and again before a search. These
+# are not the digests two clients exchange in CMD_REVISION_CHECK
+# (23A4AEB6... / 269B101E...), which an earlier note here assumed:
+#
+# [integrity]
+# action = "flag"
+# pes2021_entry_check_sum = "2413DD83245059C0E10D188667180C03"
+# pes2021_param_check_sum = "3918ED0C1517AC8539B29C498FC9AD52"
+
+# Names for the roster hashes PES5/PES6 logins carry, shown on an account's
+# admin page beside its latest hash.
+# [patches]
+# "0123456789abcdef0123456789abcdef" = "Community patch 2026"
+
+# [access] auth_url: an operator's page asked `?ip_address=<ip>` before each
+# PES5/PES6 game connection; it answers `username|access` and an access
+# below 1 refuses the connection.
+
+# [rooms] default_match_minutes: the match length a new PES5/PES6 lobby room
+# starts with until its owner sets one (10).

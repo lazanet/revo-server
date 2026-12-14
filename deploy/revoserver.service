@@ -1,0 +1,55 @@
+# Example systemd unit for running the plain binary (see docs/setup.md).
+#
+# Install: build with `cargo build --release -p pes-server`, copy the binary
+# to /usr/local/bin, put a config at /etc/revoserver/revoserver.toml, adjust
+# the paths and user below, then:
+#
+#   sudo useradd --system --home /var/lib/revoserver --create-home --shell /usr/sbin/nologin revoserver
+#   sudo cp deploy/revoserver.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now revoserver
+#
+# `TimeoutStopSec` is `shutdown_grace_secs` (default 30s, see
+# `crates/pes-server/src/config.rs`) plus a margin: systemd sends `SIGTERM`,
+# waits up to this long for the process to exit on its own, then sends
+# `SIGKILL`. Setting it below the configured grace period would have systemd
+# kill a shutdown this project's own signal handling was already waiting out
+# gracefully - see `docs/operations.md`.
+
+[Unit]
+Description=PES online lobby server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/revoserver --config /etc/revoserver/revoserver.toml
+WorkingDirectory=/var/lib/revoserver
+User=revoserver
+Group=revoserver
+
+# Port 80 (http_port and asset_port in deploy/revoserver.full.toml) is
+# privileged. Remove both lines below if the config binds only ports above 1023.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# 4096 game connections plus the panel, STUN and the backup run.
+LimitNOFILE=65536
+
+# systemd's own default (SIGTERM, then SIGKILL after TimeoutStopSec) is
+# exactly what `crate::ops` expects; no KillSignal override needed.
+TimeoutStopSec=35s
+Restart=on-failure
+RestartSec=2s
+
+# Hardening. None of it is required for correctness - `revoserver` binds no
+# privileged port by default (`http_port` at 80 is the one exception; see
+# `docs/setup.md`, which recommends moving it) - it is what a service that
+# only needs a working directory and a handful of TCP ports should run under
+# regardless.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/revoserver
+
+[Install]
+WantedBy=multi-user.target

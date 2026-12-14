@@ -1,0 +1,24 @@
+[package]
+name = "pes-relay"
+description = "A UDP relay datapath for matches a NAT will not let connect peer to peer"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+tokio.workspace = true
+getrandom.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+# recvmmsg and sendmmsg, for the forwarding loop (`batch.rs`).
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+# The PES4 hook's portable half, so the pairing test speaks to the service
+# with the client's own encoder and address map.
+pes-dnshook.workspace = true

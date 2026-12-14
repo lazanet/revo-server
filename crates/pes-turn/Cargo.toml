@@ -1,0 +1,26 @@
+[package]
+name = "pes-turn"
+description = "A TURN server (RFC 5766, over UDP, TLS and DTLS) for the peer links PES 2021 builds through Konami's NTL TurnClient"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+tokio.workspace = true
+getrandom.workspace = true
+md-5.workspace = true
+tracing.workspace = true
+rustls.workspace = true
+# `ring`, not their default aws-lc, for the same ARMv6 cross-build reason the
+# workspace's rustls is built that way.
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring", "pem"] }
+# DTLS 1.2 for the client's second allocation. Sans-IO, so it shares the UDP
+# socket with plain TURN. Its pure-Rust crypto backend, not its default
+# aws-lc, for the ARMv6 target. It has no RSA; see `tls::dtls_certificate`.
+dimpl = { version = "0.7", default-features = false, features = ["rust-crypto"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

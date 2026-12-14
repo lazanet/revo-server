@@ -1,0 +1,241 @@
+# PES 2014 command vocabulary against PES 2013.
+# Generated from corpus/pes2014/reference/command-schema.txt and corpus/pes2013/reference/command-schema-from-dump.txt.
+# 2013 side: tools/pes2013-command-schema.py (setter proximity); 2014 side: tools/pes2017-command-schema.py (generated vocabulary blocks).
+# Envelope fields (msgid rqid svrtype client result) are the 2014 block layout and are not counted as differences.
+# commands in 2014 schema: 192, in 2013 schema: 203, in both: 102
+# identical field sets (envelope aside): 17
+
+## identical
+CMD_CHECK_CHEAT CMD_CHECK_STRING CMD_CREATE_PLAYER CMD_GET_COMPLG_PLAYOFF_PLAY_OK CMD_JOIN_BLOCK CMD_JOIN_COMPLG_MODE CMD_JOIN_ML_MODE CMD_LEAVE_LOBBY CMD_LEAVE_ML_MODE CMD_SET_AVATAR CMD_SET_GUEST CMD_SET_MATCHREJECTPID CMD_SET_MYPES CMD_WATCH_ALIVE CMD_WATCH_FORCELEAVEROOM CMD_WATCH_NOTICE CMD_WATCH_ROOMSTATE
+
+## differing (13 vs 14)
+CMD_ADD_FOUL
+  sends only 13: ['side'] | only 14: ['gtimer', 'injury_data', 'injury_pid', 'level', 'level_no_self_conscious', 'mcount_left', 'part', 'symptom']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_ADD_ML_MARKET_CHECKLIST
+  sends only 13: [] | only 14: ['gameplayer_id', 'pid']
+  reads only 13: ['contract_price', 'enable_buy_num', 'market_price', 'market_price_max', 'market_price_min', 'price_history', 'team_funds'] | only 14: []
+CMD_ADD_SCORE
+  sends only 13: ['level', 'level_no_self_conscious', 'part', 'side', 'symptom'] | only 14: ['gtimer']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_BUY_ML_MARKET_GAMEPLAYER
+  sends only 13: [] | only 14: ['force_replace', 'gameplayer_id', 'pid']
+  reads only 13: ['contract_price', 'market_price', 'market_price_max', 'market_price_min', 'price_history', 'team_funds'] | only 14: ['capacity']
+CMD_CHANGE_GAMEPHASE
+  sends only 13: ['side'] | only 14: ['gtimer']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_CREATEJOIN_ROOM
+  sends only 13: ['ball_type', 'condition', 'gametime', 'injury', 'substitution'] | only 14: ['is_anyplayers', 'use_original_player', 'vs_com']
+  reads only 13: [] | only 14: ['room_id']
+CMD_CREATE_ML_MYTEAM
+  sends only 13: [] | only 14: ['default_member', 'is_license', 'league', 'pid']
+CMD_DELETE_ML_MARKET_CHECKLIST
+  sends only 13: [] | only 14: ['gameplayer_id', 'pid']
+  reads only 13: ['contract_price', 'enable_buy_num', 'market_price', 'market_price_max', 'market_price_min', 'price_history', 'team_funds'] | only 14: []
+CMD_DISCONNECT
+  sends only 13: ['address_family', 'msg', 'sa_data'] | only 14: []
+  reads only 13: ['dlc_version', 'eula_version', 'max_player_num', 'patch_version', 'player_data', 'player_num', 'server_num', 'svraddr', 'svrgid', 'svrlist', 'svrport', 'type', 'url', 'url_num', 'version'] | only 14: []
+CMD_ENTRY_GAME
+  reads only 13: [] | only 14: ['entryflag', 'gameNum']
+CMD_GET_AVATAR_HTTP
+  sends only 13: [] | only 14: ['pid', 'urltype']
+  reads only 13: [] | only 14: ['avatar_data', 'avatar_data_size', 'avatar_md5']
+CMD_GET_BEGINNERRATING
+  sends only 13: ['is_mlo'] | only 14: ['rating_type']
+  reads only 13: [] | only 14: ['rating_list']
+CMD_GET_BLOCKLIST
+  reads only 13: [] | only 14: ['bklist', 'block_id', 'count', 'max_player_num', 'name', 'player_num']
+CMD_GET_COMPLG_ASSISTRANKING
+  sends only 13: [] | only 14: ['compe_id', 'get_count', 'get_pid', 'start_rank']
+  reads only 13: [] | only 14: ['assist', 'data', 'date', 'dummy', 'handler', 'name', 'npid', 'opt', 'pid', 'rank', 'rank_count', 'rank_list', 'rank_num', 'reserved', 'start_rank', 'team_id', 'team_name', 'term', 'xuid']
+CMD_GET_COMPLG_COMMENDATION_DATA
+  sends only 13: [] | only 14: ['compe_id']
+  reads only 13: [] | only 14: ['compe_name', 'cup_file_name', 'data', 'dummy', 'handler', 'name', 'npid', 'opt', 'pid', 'reserved', 'team_id', 'team_name', 'term', 'trophy', 'xuid']
+CMD_GET_COMPLG_GOALRANKING
+  sends only 13: [] | only 14: ['compe_id', 'get_count', 'get_pid', 'start_rank']
+  reads only 13: [] | only 14: ['data', 'date', 'dummy', 'handler', 'name', 'npid', 'opt', 'pid', 'rank', 'rank_count', 'rank_list', 'rank_num', 'reserved', 'score', 'start_rank', 'team_id', 'team_name', 'term', 'xuid']
+CMD_GET_COMPLG_INFO
+  sends only 13: [] | only 14: ['compe_id']
+  reads only 13: [] | only 14: ['ad_file_name', 'banner_file_name', 'category', 'champion_notice', 'compe_data', 'compe_end_time', 'compe_id', 'compe_kind', 'compe_name', 'cup_file_name', 'dlcver', 'entry_end_time', 'entry_limit', 'entry_limit_league', 'entry_limit_skill_level', 'entry_limit_team_level_max', 'entry_limit_team_level_min', 'entry_start_time', 'gametime', 'get_ball_id', 'get_spike_id', 'guest_count', 'is_coach_mode', 'match_end_time', 'match_start_time', 'need_konamiid', 'player_capacity', 'player_num', 'status', 'usable_ball_final_list', 'usable_ball_final_num', 'usable_ball_playoff_list', 'usable_ball_playoff_num', 'usable_ball_pre_list', 'usable_ball_pre_num', 'use_club', 'use_ml', 'use_national', 'useable_team_id', 'useable_team_size']
+CMD_GET_COMPLG_LIST
+  reads only 13: [] | only 14: ['banner_file_name', 'category', 'champion_notice', 'compe_end_time', 'compe_id', 'compe_kind', 'compe_list', 'compe_list_kind', 'compe_name', 'compe_num', 'dlcver', 'entry_end_time', 'entry_limit', 'entry_limit_league', 'entry_limit_skill_level', 'entry_limit_team_level_max', 'entry_limit_team_level_min', 'entry_start_time', 'guest_count', 'is_coach_mode', 'match_end_time', 'match_start_time', 'need_konamiid', 'player_capacity', 'player_num', 'status']
+CMD_GET_COMPLG_PLAYOFF_RESULTS
+  sends only 13: [] | only 14: ['compe_id']
+  reads only 13: [] | only 14: ['away_pid', 'away_score', 'banner_file_name', 'compe_name', 'data', 'dummy', 'entry_count', 'game_result_1', 'game_result_2', 'game_result_3', 'game_result_4', 'handler', 'home_pid', 'home_score', 'is_end', 'last_result', 'my_pre_rank', 'my_result', 'my_team_id', 'name', 'nickname_id', 'npid', 'opt', 'pid', 'player_list', 'player_list_num', 'rating', 'reserved', 'score_1st', 'score_2nd', 'score_ex1st', 'score_ex2nd', 'score_pk', 'skill_level', 'team_id', 'team_name', 'term', 'trophy', 'win_pid', 'xuid']
+CMD_GET_COMPLG_PRE_RESULTS
+  sends only 13: [] | only 14: ['compe_id', 'get_cl_pid', 'get_count', 'get_pid', 'start_rank']
+  reads only 13: [] | only 14: ['compe_name', 'data', 'dummy', 'handler', 'opt', 'rank_count', 'rank_num', 'reserved', 'start_rank', 'team_name', 'term', 'xuid']
+CMD_GET_COMPLG_TEAMRANKING
+  sends only 13: [] | only 14: ['compe_id']
+  reads only 13: [] | only 14: ['rank_list', 'rank_list_num', 'team_id', 'user_num']
+CMD_GET_COMPLG_TEAM_DATA
+  sends only 13: [] | only 14: ['pid']
+  reads only 13: [] | only 14: ['assist', 'gameplayer_id', 'goal', 'injury_all', 'injury_data', 'injury_one', 'level', 'level_no_self_conscious', 'mcount_left', 'member', 'member_num', 'name', 'now_red_card_count', 'now_yellow_card_count', 'part', 'pid', 'symptom', 'team_id', 'team_name', 'tiredness', 'total_red_card', 'total_yellow_card', 'uniform_number', 'xuid']
+CMD_GET_COMPLG_TOURNAMENT
+  sends only 13: [] | only 14: ['compe_id']
+  reads only 13: [] | only 14: ['away_pid', 'away_score', 'cup_file_name', 'data', 'dummy', 'game_result_1', 'game_result_2', 'game_result_3', 'game_result_4', 'handler', 'home_pid', 'home_score', 'is_end', 'last_result', 'match_count', 'name', 'nickname_id', 'npid', 'opt', 'pid', 'player_list', 'player_list_num', 'rating', 'reserved', 'score_1st', 'score_2nd', 'score_ex1st', 'score_ex2nd', 'score_pk', 'skill_level', 'team_id', 'team_name', 'term', 'trophy', 'win_pid', 'xuid']
+CMD_GET_GAMEPLAN
+  sends only 13: [] | only 14: ['pid']
+  reads only 13: [] | only 14: ['gameplan_data', 'gameplan_data_size']
+CMD_GET_GAMERESULTS
+  sends only 13: [] | only 14: ['game_res_type', 'pid']
+  reads only 13: ['ex1st', 'ex2nd', 'has_guestplayer', 'is_restricted', 'mode', 'pk'] | only 14: ['data', 'date', 'dummy', 'handler', 'npid', 'opt', 'pid', 'player', 'reserved', 'rlist', 'rlist_num', 'score', 'score_1st', 'score_2nd', 'score_ex1st', 'score_ex2nd', 'score_pk', 'team', 'term', 'xuid']
+CMD_GET_IPANDPORT_NTL
+  sends only 13: [] | only 14: ['pid']
+  reads only 13: [] | only 14: ['address_family', 'host_addr', 'ntl_nat_type', 'pid', 'reflexive_addr', 'relayed_addr']
+CMD_GET_LOBBYINFO
+  sends only 13: [] | only 14: ['lobby_id']
+  reads only 13: [] | only 14: ['has_info']
+CMD_GET_LOBBYLIST
+  reads only 13: [] | only 14: ['gamerelay_index', 'lobby_list', 'lobby_list_num', 'player_num', 'player_num_max']
+CMD_GET_MATCHID
+  reads only 13: [] | only 14: ['match_id']
+CMD_GET_ML_MARKET_CHECKLIST
+  sends only 13: [] | only 14: ['pid']
+  reads only 13: [] | only 14: ['contract_price', 'gameplayer_cost', 'gameplayer_id', 'gameplayer_list', 'gameplayer_list_num', 'is_trade_stop', 'market_price', 'market_price_max', 'market_price_min', 'market_price_move', 'market_price_old', 'mkt_pname', 'overall', 'owner_num', 'position', 'trade_stop_date', 'trade_stop_term']
+CMD_GET_ML_MATCHRECORD
+  sends only 13: [] | only 14: ['pid']
+  reads only 13: [] | only 14: ['avr_get_goal', 'avr_loss_goal', 'compe_record', 'consecutive_win', 'consecutive_win_record', 'draw_num', 'lose_num', 'match_record', 'quick_record', 'win_num']
+CMD_GET_ML_MYTEAM
+  sends only 13: [] | only 14: ['league', 'pid']
+  reads only 13: [] | only 14: ['base_team_id', 'capacity', 'entry_capacity', 'entry_league', 'entry_league_data', 'entry_user_num', 'is_license', 'league', 'limit_capacity', 'myteam', 'purchase_count', 'team_name', 'team_name_short', 'team_power', 'team_power_lv', 'team_resource', 'team_status', 'team_title', 'team_title_number', 'team_type', 'total_price_old']
+CMD_GET_ML_MYTEAM_GAMEPLAYERLIST
+  sends only 13: [] | only 14: ['league', 'pid']
+  reads only 13: [] | only 14: ['active_user_num', 'amount', 'assist', 'before_games', 'buy_price', 'contract_price_list', 'contract_term', 'gameplayer_cost', 'gameplayer_id', 'games', 'goal', 'injury', 'is_trade_stop', 'league', 'level', 'level_no_self_conscious', 'market_price', 'market_price_max', 'market_price_min', 'market_price_move', 'market_price_old', 'mcount_left', 'ml_condition', 'now_red_card_count', 'now_yellow_card_count', 'overall', 'owner_num', 'part', 'player_list', 'player_list_num', 'position', 'rating', 'symptom', 'tiredness', 'trade_stop_date', 'trade_stop_term', 'uniform_number']
+CMD_GET_ML_NEWS_LIST
+  reads only 13: [] | only 14: ['comment', 'id', 'name', 'news_kind', 'news_list', 'news_list_num', 'news_type', 'pid', 'text', 'xuid']
+CMD_GET_ML_PLAYERPARAMSIZE
+  sends only 13: [] | only 14: ['pid', 'urltype']
+CMD_GET_ML_RANKING
+  sends only 13: [] | only 14: ['is_manager', 'league', 'urltype']
+  reads only 13: [] | only 14: ['base_team_id', 'con_win', 'data', 'date', 'draw_num', 'dummy', 'handler', 'lose_num', 'match_rec', 'ml_rating', 'ml_skill_level', 'name', 'npid', 'opt', 'pid', 'rank', 'rank_list', 'rank_list_num', 'reserved', 'team_name', 'term', 'total_rank_num', 'win_num', 'xuid']
+CMD_GET_PLAYERINFO
+  sends only 13: [] | only 14: ['NO', 'NORMAL', 'pid']
+  reads only 13: ['fairplay_num', 'ml_draw_num', 'ml_lose_num', 'ml_point', 'ml_skill_level', 'ml_win_num', 'nickname_id'] | only 14: ['birthday', 'birthmonth', 'capacity', 'capacity_lv', 'compe_list', 'contWinMax_num', 'contWin_num', 'disconLose_num', 'disconWin_num', 'disconnect_num', 'draw', 'draw_num', 'favoritePlayer', 'favoriteTeam', 'game_count', 'join_num', 'league', 'list_num', 'lose', 'lose_num', 'lostGoal', 'lost_goal', 'match_num', 'ml_team_record', 'playoff_num', 'position', 'position_rating', 'prize_num', 'rating_ranking', 'teamLog', 'team_funds', 'team_power_lv', 'total_capacity', 'win', 'win_num', 'win_s', 'win_s_max']
+CMD_GET_PLAYERLIST
+  reads only 13: [] | only 14: ['date', 'division', 'match_num', 'name', 'pid', 'player_count', 'player_data', 'point', 'rating']
+CMD_GET_QUICKMATCHOPTION
+  sends only 13: [] | only 14: ['pid']
+  reads only 13: ['is_rating', 'is_team_power'] | only 14: ['is_league', 'is_team_power_lv', 'rating_level', 'team_class']
+CMD_GET_RANKING
+  sends only 13: ['data', 'uri'] | only 14: ['order', 'sort', 'start_index', 'urltype']
+  reads only 13: ['ranking_data'] | only 14: ['data', 'date', 'draw_count', 'dummy', 'handler', 'lose_count', 'match_record', 'name', 'npid', 'opt', 'pid', 'rank', 'rank_list', 'rating', 'reserved', 'term', 'total_rank_num', 'win_count', 'win_s_max', 'xuid']
+CMD_GET_SERVER_ENV
+  reads only 13: [] | only 14: ['ntl_allow_rtt_avg', 'ntl_allow_rtt_peak', 'param_md5', 'proto_opt']
+CMD_GET_SVRLIST
+  reads only 13: ['dlc_version', 'eula_version', 'patch_version', 'type', 'url', 'url_num', 'version'] | only 14: []
+CMD_GET_SVRTIME
+  reads only 13: ['dlc_version', 'eula_version', 'max_player_num', 'patch_version', 'player_num', 'server_num', 'svraddr', 'svrgid', 'svrlist', 'svrport', 'type', 'url', 'url_num', 'version'] | only 14: ['date']
+CMD_GET_SVRVERSION
+  reads only 13: ['max_player_num', 'player_num', 'server_num', 'svraddr', 'svrgid', 'svrlist', 'svrport', 'type', 'url', 'url_num'] | only 14: []
+CMD_GET_URLLIST
+  reads only 13: ['dlc_version', 'eula_version', 'max_player_num', 'patch_version', 'player_num', 'server_num', 'svraddr', 'svrgid', 'svrlist', 'svrport', 'version'] | only 14: ['ulist']
+CMD_JOIN_COMPLG
+  reads only 13: [] | only 14: ['is_select_team']
+CMD_JOIN_LOBBY
+  sends only 13: [] | only 14: ['lobby_id']
+  reads only 13: [] | only 14: ['gamerelay_web_url']
+CMD_LEAVE_GAME
+  sends only 13: ['side'] | only 14: ['pid']
+  reads only 13: ['commu_division', 'commu_id', 'commu_name', 'commu_type', 'continuous_lose_current', 'continuous_lose_max', 'continuous_win_current', 'continuous_win_max', 'cup_win_count', 'draw_count', 'gameend_reason', 'league_win_count', 'lose_count', 'match_count', 'nickname_id', 'possession_average', 'reason', 'season', 'season_point', 'season_rank', 'skill_level', 'team_complete_rate', 'team_id', 'total_point', 'win_average', 'win_count', 'win_side', 'winner_side'] | only 14: []
+CMD_LEAVE_ROOM
+  sends only 13: ['ball_type', 'condition', 'gametime', 'injury', 'substitution'] | only 14: []
+  reads only 13: ['host_addr', 'ntl_nat_type', 'pid', 'reflexive_addr', 'relayed_addr', 'sa_data'] | only 14: []
+CMD_LOGIN
+  sends only 13: ['dlcver', 'dont_check_heartbeat', 'loginid', 'loginid_password', 'patchver', 'regcode', 'style', 'use_regcode'] | only 14: ['another', 'check_heartbeat', 'dlc_version', 'entry_hash', 'has_onlinepass', 'hash', 'parabin', 'patch_version', 'player_hash', 'registration_code', 'username', 'version']
+  reads only 13: [] | only 14: ['first_login']
+CMD_REQWATCHL_ROOMPLAYERLIST_NTL
+  sends only 13: [] | only 14: ['pid', 'room_id']
+  reads only 13: [] | only 14: ['ab_enet', 'ab_online', 'address_family', 'best_player_list', 'data', 'dummy', 'game_count', 'game_entry_no', 'handler', 'ina', 'ina_online', 'is_owner', 'list_data', 'list_key_name', 'list_num', 'list_type', 'name', 'npid', 'ntl_nat_type', 'opt', 'port_online', 'pos_rating', 'position', 'position_rating', 'rating', 'reserved', 'room_entry_no', 'room_player_id', 'side', 'term', 'xnaddr', 'xuid']
+CMD_RESET_ML_MYTEAM
+  sends only 13: [] | only 14: ['pid']
+CMD_SELL_ML_MARKET_GAMEPLAYER
+  sends only 13: [] | only 14: ['force_replace', 'gameplayer_id', 'pid']
+  reads only 13: ['contract_price', 'enable_buy_num', 'market_price', 'market_price_max', 'market_price_min', 'price_history', 'team_funds'] | only 14: ['capacity']
+CMD_SEND_ABNORMALEND
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SEND_GIVEUP
+  sends only 13: ['side'] | only 14: ['pid']
+  reads only 13: ['gameend_reason', 'nickname_id', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SEND_HEARTBEAT
+  sends only 13: ['msg'] | only 14: []
+CMD_SEND_IPANDPORT_NTL
+  sends only 13: [] | only 14: ['ab_enet', 'ab_online', 'host_addr', 'ina', 'ina_online', 'ntl_nat_type', 'port_online', 'reflexive_addr', 'relayed_addr', 'xnaddr']
+CMD_SEND_ML_GAMEPLAYERS
+  sends only 13: ['side'] | only 14: ['gameplayer_id_list', 'gameplayer_id_list_num', 'pid']
+  reads only 13: ['gameend_reason', 'nickname_id', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SEND_NOTICE
+  sends only 13: [] | only 14: ['pid_list', 'pid_list_num']
+CMD_SET_COMPLG_TEAM
+  sends only 13: [] | only 14: ['mcount_left', 'member', 'member_num', 'team_id', 'team_name']
+CMD_SET_CURRENTPLAYER
+  sends only 13: ['address_family', 'sa_data'] | only 14: ['data', 'dummy', 'handler', 'npid', 'opt', 'reserved', 'term', 'xuid']
+  reads only 13: [] | only 14: ['band_probi', 'camera_probi', 'chat_probi', 'check_game_ping_max', 'check_lobbygame_ping_diff', 'delay_frame_2players', 'delay_frame_4players', 'green_band', 'green_delay', 'green_loss', 'green_ping', 'invite_num', 'lossframe_match', 'mailcount', 'max_input_delay_frames', 'newmail', 'p2ptimeout', 'red_band', 'red_delay', 'red_loss', 'red_ping', 'useable_team_id', 'useable_team_size', 'voice_probi', 'yellow_band', 'yellow_delay', 'yellow_loss', 'yellow_ping']
+CMD_SET_FORFEITEDGAMEEND
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_GAMEENV
+  sends only 13: [] | only 14: ['cpuLevel', 'exGame', 'game_env', 'limitTime', 'motivation', 'pkOnOff']
+CMD_SET_GAMEMEMBER
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_GAMEMEMBERENV
+  sends only 13: [] | only 14: ['envlist', 'list_num', 'pid', 'sideLeader']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_GAMEPLAN
+  sends only 13: [] | only 14: ['pid']
+CMD_SET_GAMEPLAYER_PLAYTIME
+  sends only 13: ['side'] | only 14: ['gameplayer_id', 'opponent_player_list', 'opponent_player_list_num', 'play_time', 'player_list', 'player_list_num', 'position']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_GAMETEAM
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_INJURYGAMEEND
+  sends only 13: [] | only 14: ['gtimer']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_LANGUAGE
+  reads only 13: ['player_data'] | only 14: []
+CMD_SET_ML_MYTEAM_BASE
+  sends only 13: [] | only 14: ['is_license', 'pid']
+CMD_SET_ML_MYTEAM_NAME
+  sends only 13: [] | only 14: ['pid']
+CMD_SET_ML_MYTEAM_PLAYER_RATING
+  sends only 13: ['side'] | only 14: ['gameplayer_id', 'opponent_rating_list', 'opponent_rating_num', 'pid', 'rating', 'rating_list', 'rating_num']
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_SET_ML_MYTEAM_UNIFORMNUMBER
+  sends only 13: [] | only 14: ['gameplayer_id', 'no_list', 'pid', 'uniform_number']
+CMD_SET_ML_NEWS_COMMENT_COMPE_CHAMP
+  sends only 13: [] | only 14: ['comment', 'compe_id', 'pid']
+CMD_SET_PLAYERPROFILE
+  sends only 13: [] | only 14: ['area', 'birthday', 'birthmonth', 'country', 'date', 'favorite_player', 'favorite_team', 'intro', 'is_enable_myPES', 'nickname_id', 'profile']
+CMD_SET_QUICKMATCHOPTION
+  sends only 13: ['is_rating', 'is_team_power'] | only 14: ['is_league', 'is_team_power_lv', 'pid', 'rating_level', 'team_class']
+CMD_WATCH_ABNORMALEND
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_WATCH_COMPLG_MATCH_START
+  sends only 13: [] | only 14: ['compe_id']
+  reads only 13: [] | only 14: ['is_match_start', 'time_limit']
+CMD_WATCH_ENTRY_GAME
+  reads only 13: [] | only 14: ['entryNum', 'entry_count', 'entrygame', 'gameNum', 'pid']
+CMD_WATCH_FORFEITEDGAMEEND
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_WATCH_GIVEUP
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+CMD_WATCH_INJURYGAMEEND
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'winner_side'] | only 14: []
+CMD_WATCH_MATCHING_CONDITION
+  reads only 13: ['rating_abs', 'team_power_abs'] | only 14: ['rating_level']
+CMD_WATCH_OWNGOALGAMEEND
+  sends only 13: ['side'] | only 14: []
+  reads only 13: ['gameend_reason', 'nickname_id', 'pid', 'reason', 'skill_level', 'team_id', 'win_side', 'winner_side'] | only 14: []
+
+## only in 2014 schema
+CMD_ADD_SELECTING_PLAYER_NUM CMD_ALLREADY_FLAG CMD_AUTH_NPTICKET CMD_AUTH_ONLINEPASS CMD_BL_DATA_SYNC CMD_CANCEL_DECIDE_QUICKMATCH CMD_CANCEL_MATCHING CMD_CHANGE_ML_LEAGUE CMD_CHANGE_PK_ORDER CMD_COMPLETE_MATCH_MENU CMD_COMPLETE_TEAM_SELECT CMD_DECIDE_TEAM_SELECT CMD_GET_AVATAR CMD_GET_CHALLENGECODE CMD_GET_COMPLG_MYENTRY_COMPEID CMD_GET_COMPLG_MYRESULTS CMD_GET_COMPLG_PLAYOFF_MATCH_NTL CMD_GET_DLC_FILELIST CMD_GET_ENTRY_GAME CMD_GET_GAMERELAY CMD_GET_GAMERELAY_QUALITYCHECKLIST CMD_GET_GAME_TEAM_LIST CMD_GET_GLOBALINFOTITLELIST CMD_GET_INFOBODY CMD_GET_MAINTENANCE_INFO CMD_GET_MANNER_WARN CMD_GET_MATCHREJECTLIST CMD_GET_ML_ACHIEVEMENT CMD_GET_ML_CAPACITY_BONUS_LIST CMD_GET_ML_FILL_CAPACITY CMD_GET_ML_GAMEPLAN CMD_GET_ML_GAMERESULTS CMD_GET_ML_LEAGUE_LIST CMD_GET_ML_LEAGUE_STATS CMD_GET_ML_MATCH_RESULT CMD_GET_ML_RANKING_BYID_CLIENT CMD_GET_ML_RANKING_PLAYER CMD_GET_ML_SEARCH_PLAYER CMD_GET_ML_USER_INFO CMD_GET_PLAYER_TRANSFER CMD_GET_POSITION_RATING CMD_GET_PRIVATEINFOTITLELIST CMD_GET_RANKING_BYID_CLIENT CMD_JOIN_ONLINE_MODE CMD_JOIN_ROOM_NTL CMD_LEAVE_BLOCK CMD_LEAVE_COMPLG CMD_LEAVE_COMPLG_MODE CMD_LEAVE_ONLINE_MODE CMD_READY_FLAG CMD_REQWATCHL_BLOCK_MATCH_LIST CMD_REQWATCHL_COMPLG_MATCHLIST CMD_REQWATCHL_ROOMLIST CMD_REQWATCH_BLOCK CMD_REQWATCH_COMPLG_PLAYERNUM CMD_RESULT_SELECTING_PLAYER_NUM CMD_RESULT_SIDE CMD_SELECT_SIDE CMD_SEND_ALIVEPLAYER CMD_SEND_MATCHING_CHECK_RES CMD_SEND_SYSTEM_NOTICE CMD_SEND_TEXTCHAT CMD_SET_GAMERELAY_CHECK_RES CMD_SET_GAMERELAY_ERROR CMD_SET_GAMERELAY_QUALITY CMD_SET_ML_GAMEPLAN CMD_SET_ML_NEWS_COMMENT_NEW_LEAGUE CMD_SET_ML_NEWS_COMMENT_TEAM_CREATE CMD_SET_ML_NEWS_COMMENT_UNLOCK_LEAGUE_RECORD CMD_SET_POSITION_RATING CMD_SET_XSESSION CMD_START_MATCHING CMD_SUB_SELECTING_PLAYER_NUM CMD_SYNC_MATCHPLAN_DATA CMD_TEAM_DATA_SYNC CMD_UPDATE_MATCH_MENU CMD_UPDATE_TEAM_SELECT CMD_USER_DATA_SYNC CMD_WATCH_COMPLG_ABORT CMD_WATCH_COMPLG_END CMD_WATCH_COMPLG_END_MATCH CMD_WATCH_COMPLG_END_PRE CMD_WATCH_COMPLG_MATCH_START_TIME CMD_WATCH_DECIDE_GAMEENV CMD_WATCH_GAMEADDPOINT CMD_WATCH_GAMERELAY_CHECK_RES CMD_WATCH_MATCHING CMD_WATCH_SERVERMATCHEND CMD_WATCH_SYSTEM_NOTICE CMD_WATCH_TEXTCHAT
+
+## only in 2013 schema
+CMD_AUTH_GAMEID CMD_CANCEL_STARTQUICKMATCH_NTL CMD_CANCEL_WIDGET_MATCHING CMD_CHANGE_ROOMNAME CMD_CREATE_COMMU CMD_DEL_COMMU_MEMBER CMD_DEL_FRIEND CMD_DEL_FRIENDREQ CMD_DEL_PLAYER CMD_DOWNLOAD_AD CMD_EXTEND_ML_MARKET_GAMEPLAYER CMD_GET_COMMUSEASONRESULT CMD_GET_COMMU_CARD CMD_GET_COMMU_CONTRIBUTIONLIST CMD_GET_COMMU_CONTRIBUTIONRANKING CMD_GET_COMMU_CONTRIBUTIONRESULT CMD_GET_COMMU_INDUCEMENT CMD_GET_COMMU_INFO CMD_GET_COMMU_MATCH_RANK CMD_GET_COMMU_MEMBERLIST CMD_GET_COMMU_MEMBERSRESULTS CMD_GET_COMMU_MEMBERSRESULTSLIST_VS CMD_GET_COMMU_MEMBERSRESULTS_VS CMD_GET_COMMU_OVERALLRANKING CMD_GET_COMMU_PLAYEREVALUATIONRANKING CMD_GET_COMMU_SEASONINFO CMD_GET_COMMU_SEASONRESULTLIST CMD_GET_COMMU_TEAMCOMPLETEINFO CMD_GET_COMMU_TEAMRANK_TOP100 CMD_GET_COMMU_TOTALOVERALLRANKING CMD_GET_COMMU_TOTALRESULT CMD_GET_COMPLETEDWINTEAMLIST CMD_GET_COMPLG_KIND_LIST CMD_GET_COMPLG_MATCH_START_TIME CMD_GET_COMPLG_TITLEHOLDER CMD_GET_FRIENDLIST CMD_GET_GAMEADDPOINT CMD_GET_HTTP CMD_GET_INFORMATIONLIST CMD_GET_JOINEDCOMMULIST CMD_GET_KONAMIID CMD_GET_LASTLOGINMATCHESRESULT CMD_GET_ML_EVENTLIST CMD_GET_ML_MARKET_GAMEPLAYERHISTORY CMD_GET_ML_MATCHEXPENSE CMD_GET_ML_MATCHINCOME_INFO CMD_GET_ML_MYRANKING CMD_GET_ML_MYTEAM_PLAYER_RATING CMD_GET_ML_RANKING_BYID CMD_GET_ML_RIVAL_RANK CMD_GET_ML_RIVAL_RANK_BONUS CMD_GET_ML_RIVAL_RANK_LAST CMD_GET_ML_RIVAL_RANK_STATUS CMD_GET_ML_TRADE_PLAYER CMD_GET_NICKNAME_COMPE CMD_GET_NORMALEND_RATE CMD_GET_PLAYERNUMBERS CMD_GET_PRETOPINFOLIST CMD_GET_PRIVATEINFO CMD_GET_QUICKMATCHNUMBERS CMD_GET_SENDSHORTMAILLIST CMD_GET_TOPINFOLIST CMD_GET_TOPMENU_INFO CMD_GET_UNLOCKEDNICKNAMELIST CMD_GET_UNLOCKEDWINCOMPLETELIST CMD_JOIN_COMMU CMD_JOIN_ROOM CMD_KICK_ROOMMEMBER CMD_REG_SVRLIST CMD_REPLY_FRIENDREQ CMD_REQWATCHL_LOBBY_MATCH_LIST CMD_REQ_FORFEITEDGAME_REPLY CMD_SEARCH_COMMU CMD_SEND_ALIVE CMD_SEND_FRIENDREQ CMD_SEND_NICE CMD_SEND_NICE_TEAMRANK CMD_SEND_P2PFAILED CMD_SEND_P2PSTATUS CMD_SEND_PCSPEC CMD_SET_COMMU_MATCHINFO CMD_SET_COMMU_OPTION CMD_SET_CURRENT_COMMU CMD_SET_DEFAULT_COMMU CMD_SET_GAMESIDE CMD_SET_KONAMIID CMD_SET_ML_NEWS_COMMENT_BUY CMD_SET_ML_NEWS_COMMENT_RIVAL_RANK_CHAMP CMD_SET_ML_NEWS_COMMENT_SELL CMD_SET_ML_NEWS_COMMENT_TEAM_RESET CMD_SET_NICKNAME CMD_SET_TEAMDATALOADED CMD_SET_TEAMRANK_EVALUATION CMD_START_QUICKMATCH_NTL CMD_START_WIDGET_MATCHING CMD_WATCHEND_LOBBY_MATCH_LIST CMD_WATCH_EMERGENCY CMD_WATCH_FRIENDLIST CMD_WATCH_FRIENDREQ CMD_WATCH_IPANDPORT_NTL CMD_WITHDRAW_COMMU

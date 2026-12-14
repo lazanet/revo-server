@@ -1,0 +1,12 @@
+[package]
+name = "pes-world"
+description = "Synchronous domain state machine for PES lobby servers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pes-proto.workspace = true
+serde.workspace = true

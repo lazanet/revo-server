@@ -1,0 +1,22 @@
+PES 2021 avatar image (CMD_SET_AVATAR avatar_data), decoded 2026-10-13.
+
+Evidence: a retail PES 2021 client, Settings > Online Settings > Edit Profile >
+Avatar, background colour changed to light blue, OK. OBSERVED on the wire:
+CMD_SET_AVATAR of 15421 bytes on the menu connection, answered NOERR; the
+client then fetched it back over HTTP (CMD_GET_AVATAR_HTTP for its own pid)
+and Edit Profile showed the new avatar.
+
+Fields as sent: avatar_data_size 49152, avatar_md5 the MD5 of the decoded
+bytes (checked), avatar_data the bytes as base64 text (65536 characters).
+PES 2013 sends hex text instead (corpus/pes2013/reference/avatar-format.txt).
+
+Layout (OBSERVED by decoding; renders as the face shown in the game):
+- 128 x 128 pixels, row by row from the top, 3 bytes a pixel.
+- A pixel's 24 bits, most significant first, are four 6-bit fields:
+  red, green, blue, fourth. v = b0 << 16 | b1 << 8 | b2;
+  R = v >> 18 & 63, G = v >> 12 & 63, B = v >> 6 & 63, X = v & 63.
+- The fourth field is 0 in this avatar (PES 2013's is 63 throughout); the
+  image is opaque either way.
+- Scale a 6-bit value to 8 bits as x * 255 / 63.
+
+PES 2013 orders the colour fields blue, green, red and is 64 x 64.

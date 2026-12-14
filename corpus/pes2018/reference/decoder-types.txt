@@ -1,0 +1,771 @@
+# PES 2018 reply field types, derived statically from the Result decoders in a dump of the running PES2018.exe
+# (image base 0x140000000, dumped 2026-10-20) by tools/pes2018-decoder-types.py. Same command and field order as
+# command-schema.txt; each read field carries the storage type its decoder branch uses.
+# INFERRED from call patterns, checked against the 97 fields whose decoders were decompiled by hand
+# (crates/pes-era-keyvalue/src/pes2018_reply.rs): 97 of 98 agree, the one miss is a decoder with a single key.
+# text: the branch calls std::string::assign (FUN_1404a4a30). number: no call. int-array: the vector helpers
+# FUN_1402cb5f0 / FUN_1402dbf10 and no nested decoder. record: the branch calls the msgpack walker or a nested
+# codec (a map or a list of maps). mixed: two occurrences of the name in the command's decoders got different
+# kinds (31 fields), so no type is applied to it by name. A record or list field is never converted by the server;
+# only text, number and int-array are. Wire format: the gate body is MessagePack, so a number sent where text
+# is read is a wild read.
+CMD_ABSTAIN_COMPLG
+    reads: msgid:text, rqid:number, result:text
+CMD_ACCEPT_CLAN_ENTRY
+    reads: msgid:text, rqid:number, result:text
+CMD_ACCEPT_CLAN_INVITE
+    reads: msgid:text, rqid:number, result:text
+CMD_ADD_FOUL
+    reads: msgid:text, rqid:number, result:text
+CMD_ADD_MYCLUB_AUCTION_WATCH_LIST
+    reads: msgid:text, rqid:number, result:text
+CMD_ADD_MYCLUB_AUCTION_WISH_LIST
+    reads: msgid:text, rqid:number, result:text
+CMD_ADD_SCORE
+    reads: msgid:text, rqid:number, result:text
+CMD_AUTH_NPTICKET
+    reads: msgid:text, rqid:number, result:text, account_id:text
+CMD_AUTH_ONLINEPASS
+    reads: msgid:text, rqid:number, result:text
+CMD_AUTH_STEAM
+    reads: msgid:number, rqid:number, result:number
+CMD_BUY_MYCLUB_MARKET_AGENT
+    reads: msgid:text, rqid:number, result:text, lose_pes_point:number, pes_point:number, gp:number
+CMD_BUY_MYCLUB_MARKET_COACH
+    reads: msgid:text, rqid:number, result:text, gp:number, pes_point:number, coach:record, coach_unique_id:number, coach_id:number, contract_term:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, overall:number, management:number, adaptability:number, adaptability_rate:number, sell_gp:number, contract_gp:number, contract_pes_point:number, current_point_division:number, current_point_sim:number, current_point_vscom:number, is_use_variable_formation:text, is_coach_texture_use:text, is_first:text
+CMD_CANCEL_CLAN_ENTRY
+    reads: msgid:text, rqid:number, result:text
+CMD_CANCEL_CLAN_INVITE
+    reads: msgid:text, rqid:number, result:text
+CMD_CANCEL_COOP_GROUP_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_CANCEL_COOP_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_CANCEL_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_CHANGE_GAMEPHASE
+    reads: msgid:text, rqid:number, result:text
+CMD_CHECK_CHEAT
+    reads: msgid:text, rqid:number, result:text
+CMD_CHECK_MYCLUB_STORE
+    reads: msgid:text, rqid:number, result:text, is_enable:text
+CMD_CHECK_STRING
+    reads: msgid:text, rqid:number, result:text
+CMD_CONFIRM_CLAN_REQUEST
+    reads: msgid:text, rqid:number, result:text
+CMD_COPY_MYCLUB_SQUAD
+    reads: msgid:text, rqid:number, result:text, squad_id:number
+CMD_CREATEJOIN_COOP_ROOM
+    reads: msgid:text, rqid:number, result:text, room_id:number
+CMD_CREATEJOIN_ROOM
+    reads: msgid:text, rqid:number, result:text, room_id:number
+CMD_CREATE_CLAN
+    reads: msgid:text, rqid:number, result:text
+CMD_CREATE_MYCLUB_SQUAD
+    reads: msgid:text, rqid:number, result:text, squad_id:number
+CMD_CREATE_MYCLUB_STAFF
+    reads: msgid:text, rqid:number, result:text, staff_info_list:record, id:number, base_player_info:record, gameplayer_id:number, gameplayer_level:number, registared_position:text, position:text, stronger_foot:text, overall:number, ability:int-array, play_style:text, nation_id:number, club_team_id:number, base_exp:record
+CMD_CREATE_MYCLUB_TEAM
+    reads: msgid:text, rqid:number, result:text
+CMD_CREATE_PLAYER
+    reads: msgid:text, rqid:number, result:text
+CMD_DELETE_MYCLUB_AUCTION_WATCH_LIST
+    reads: msgid:text, rqid:number, result:text
+CMD_DELETE_MYCLUB_AUCTION_WISH_LIST
+    reads: msgid:text, rqid:number, result:text
+CMD_DELETE_MYCLUB_SQUAD
+    reads: msgid:text, rqid:number, result:text
+CMD_DISCONNECT
+    reads: msgid:text, rqid:number, result:text
+CMD_END_STEAM_STORE
+    reads: msgid:number, rqid:number, result:number
+CMD_END_STORE_TRANSACTION
+    reads: msgid:text, rqid:number, result:text
+CMD_ENTRY_CLAN
+    reads: msgid:text, rqid:number, result:text
+CMD_ENTRY_GAME
+    reads: msgid:text, rqid:number, result:text, entryflag:text, gameNum:number
+CMD_EXPEL_CLAN_MEMBER
+    reads: msgid:text, rqid:number, result:text
+CMD_EXTEND_MYCLUB_COACH
+    reads: msgid:text, rqid:number, result:text, contract_term:number, gp:number, pes_point:number
+CMD_EXTEND_MYCLUB_GAMEPLAYER
+    reads: msgid:text, rqid:number, result:text, contract_term_list:record, gameplayer_id:number, contract_term:int-array, gp:number, pes_point:number
+CMD_EXTEND_MYCLUB_ITEM_GAMEPLAYER
+    reads: msgid:text, rqid:number, result:text, contract_term:mixed, gameplayer_id:number, extend_ticket:number
+CMD_EXTEND_MYCLUB_TEAM_PLAYERMAX
+    reads: msgid:text, rqid:number, result:text, gp:number, pes_point:number, gameplayer_list_max:number, next_extend_gp:number, next_extend_pes_point:number, next_extend_discount_gp:number, next_extend_discount_pes_point:number, next_extend_discount_rate:number
+CMD_EXTEND_MYCLUB_TEAM_SCOUTMAX
+    reads: msgid:text, rqid:number, result:text, gp:number, pes_point:number, scout_max:number, next_extend_gp:number, next_extend_pes_point:number, next_extend_discount_gp:number, next_extend_discount_pes_point:number, next_extend_discount_rate:number
+CMD_FINISH_MYCLUB_SEASON
+    reads: msgid:text, rqid:number, result:text, player_extend_ticket_num:number
+CMD_FINISH_SEASON
+    reads: msgid:text, rqid:number, result:text
+CMD_FOLLOW_USER
+    reads: msgid:text, rqid:number, result:text
+CMD_GET_AVATAR_HTTP
+    reads: msgid:number, rqid:number, result:number, avatar_data_size:number, avatar_data:number, avatar_md5:number
+CMD_GET_BLOCKLIST
+    reads: msgid:text, rqid:number, result:text, count:number, bklist:record, name:text, player_num:number, max_player_num:number, block_id:record
+CMD_GET_CHALLENGECODE
+    reads: msgid:text, rqid:number, result:text, challenge_code:text
+CMD_GET_CLAN_INFO
+    reads: msgid:text, rqid:number, result:text, clan_info:record, basic_settings:record, clan_name:text, owner_info:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_level:number, is_coop_beginner:text, is_follow:text, last_login:number, current_online_mode:text, is_join_online_mode:mixed, enable_request:text, clan_comment:text, is_banned:text, clan_members:record, clan_member_num:number, clan_stats_online:record, current_division:text, current_rating:number, season_match_stats:record, match_count:number, win_count:number, draw_count:number, lose_count:number, win_s:number, win_s_max:number, goal:number, lost_goal:number, total_match_stats:record, season_win_count:number, residual_div_first_count:number, clan_stats_myclub:record
+CMD_GET_CLAN_LIST
+    reads: msgid:text, rqid:number, result:text, clan_list:record, basic_settings:record, clan_name:text, owner_info:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_level:number, is_coop_beginner:text, is_follow:text, last_login:number, current_online_mode:text, is_join_online_mode:mixed, enable_request:text, clan_comment:text, is_banned:text, clan_members:record, clan_member_num:number, clan_stats_online:record, current_division:text, current_rating:number, season_match_stats:record, match_count:number, win_count:number, draw_count:number, lose_count:number, win_s:number, win_s_max:number, goal:number, lost_goal:number, total_match_stats:record, season_win_count:number, residual_div_first_count:number, clan_stats_myclub:record, clan_list_num:number, all_list_num:number, start_index:number
+CMD_GET_CLAN_MEMBER_MODE
+    reads: msgid:text, rqid:number, result:text, clan_members:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_level:number, is_coop_beginner:text, is_follow:text, last_login:number, current_online_mode:text, is_join_online_mode:record, clan_member_num:number
+CMD_GET_CLAN_PENDING_LIST
+    reads: msgid:text, rqid:number, result:text, pending_info_list:record, type:text, status:text, is_new:text, appliciant_user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_coop_beginner:text, is_follow:text, date:number, applicant_clan_name:record, pending_info_list_num:number
+CMD_GET_CLAN_RANKING
+    reads: msgid:number, rqid:number, result:number, clan_ranking:record, rank:number, rating:number, division_change_type:number, basic_settings:number, clan_name:number, owner_info:number, user_id:number, pid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, pname:number, coop_level:number, is_coop_beginner:number, is_follow:number, last_login:number, current_online_mode:number, is_join_online_mode:number, enable_request:number, clan_comment:number, is_banned:number, match_stats:number, match_count:number, win_count:number, draw_count:number, lose_count:number, win_s:number, win_s_max:number, goal:number, lost_goal:mixed, clan_ranking_num:number, clan_ranking_all_list_num:number, date:number
+CMD_GET_CLAN_RANKING_BYID
+    reads: msgid:number, rqid:number, result:number, clan_ranking:record, rank:number, rating:number, division_change_type:number, basic_settings:number, clan_name:number, owner_info:number, user_id:number, pid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, pname:number, coop_level:number, is_coop_beginner:number, is_follow:number, last_login:number, current_online_mode:number, is_join_online_mode:number, enable_request:number, clan_comment:number, is_banned:number, match_stats:number, match_count:number, win_count:number, draw_count:number, lose_count:number, win_s:number, win_s_max:number, goal:number, lost_goal:mixed, clan_ranking_num:number, clan_ranking_all_list_num:number, date:number
+CMD_GET_CLAN_REQUEST_LIST
+    reads: msgid:text, rqid:number, result:text, request_info_list:record, type:text, status:text, is_new:text, appliciant_user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_coop_beginner:text, is_follow:text, date:number, applicant_clan_name:record, request_info_list_num:number
+CMD_GET_CLAN_SETTINGS
+    reads: msgid:text, rqid:number, result:text, clan_basic_settings:record, clan_name:text, owner_info:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_level:number, is_coop_beginner:text, is_follow:text, last_login:number, current_online_mode:text, is_join_online_mode:text, enable_request:text, clan_comment:text, is_banned:text
+CMD_GET_CLAN_SIMPLE_INFO_LIST
+    reads: msgid:text, rqid:number, result:text, clan_simple_info_list:record, clan_name:text, owner_info:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_level:number, is_coop_beginner:text, is_follow:text, last_login:number, current_online_mode:text, is_join_online_mode:text, clan_simple_info_list_num:number
+CMD_GET_COMPEV_INFO
+    reads: msgid:text, rqid:number, result:text, compe_data:record, compe_info:record, compe_kind:text, compe_license:text, compe_id:number, compe_start_time:number, compe_end_time:number, compe_name:text, status:text, entry_type:text, entry_national_id:number, entry_team_id:number, entry_player_num:number, entry_teamspirit_min:number, entry_teamspirit_max:number, entry_teamstrength_min:number, entry_teamstrength_max:number, entry_coach_id:number, player_num:number, banner_file_name:text, compe_cpu_level:text, add_limit_vscom_win_rate:number, add_limit_rating_min:number, add_limit_rating_max:number, is_squad_bonus:text, add_limit_match_num_min:number, add_limit_match_num_max:number, is_cleared:text, is_coop_match:text, entry_base_team_list:int-array, clear_match_num:number, clear_win_point:number, ad_file_name:text, logo_file_name:text, event_compe_reward_list:record, cleared_count:number, compe_reward:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:number, event_compe_reward_info:text, usable_ball_id:number
+CMD_GET_COMPEV_LIST
+    reads: msgid:text, rqid:number, result:text, compe_list_kind:text, compe_num:number, compe_list:record, compe_kind:text, compe_license:text, compe_id:number, compe_start_time:number, compe_end_time:number, compe_name:text, status:text, entry_type:text, entry_national_id:number, entry_team_id:number, entry_player_num:number, entry_teamspirit_min:number, entry_teamspirit_max:number, entry_teamstrength_min:number, entry_teamstrength_max:number, entry_coach_id:number, player_num:number, banner_file_name:text, compe_cpu_level:text, add_limit_vscom_win_rate:number, add_limit_rating_min:number, add_limit_rating_max:number, is_squad_bonus:text, add_limit_match_num_min:number, add_limit_match_num_max:number, is_cleared:text, is_coop_match:text, entry_base_team_list:record
+CMD_GET_COMPEV_MAINMENU_INFO
+    reads: msgid:text, rqid:number, result:text, compe_log:record, status:text, match_history:record, division_point:number, enemy_team_id:number, home_score:number, away_score:number, enemy_side:text, enemy_name:text, is_finished_match:text, win_lose:text, enemy_cpu_level:record, cleared_count:number
+CMD_GET_COMPEV_MYENTRY_COMPEID
+    reads: msgid:text, rqid:number, result:text, compe_mode:text, compe_id:number, compe_cpu_level:text
+CMD_GET_COMPLG_ASSISTRANKING
+    reads: msgid:text, rqid:number, result:text, date:number, rank_count:number, start_rank:number, rank_num:number, rank_list:record, rank:number, team_id:number, team_name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, name:text, assist:record
+CMD_GET_COMPLG_COMMENDATION_DATA
+    reads: msgid:text, rqid:number, result:text, compe_name:text, name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, team_id:number, team_name:text
+CMD_GET_COMPLG_GOALRANKING
+    reads: msgid:text, rqid:number, result:text, date:number, rank_count:number, start_rank:number, rank_num:number, rank_list:record, rank:number, team_id:number, team_name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, name:text, score:record
+CMD_GET_COMPLG_INFO
+    reads: msgid:text, rqid:number, result:text, compe_data:record, compe_kind:text, compe_license:text, compe_id:number, entry_start_time:number, entry_end_time:number, match_start_time:number, match_end_time:number, compe_end_time:number, compe_name:text, status:text, category:text, entry_limit:record, entry_limit_division:record, entry_limit_rating_min:number, entry_limit_rating_max:number, entry_limit_team_level_min:number, entry_limit_team_level_max:number, player_capacity:number, player_num:number, guest_count:number, use_national:text, use_club:text, useable_team_size:number, useable_team_id:int-array, ad_file_name:text, banner_file_name:text, logo_file_name:text, usable_ball_pre_num:number, usable_ball_pre_list:int-array, usable_ball_playoff_num:number, usable_ball_playoff_list:int-array, usable_ball_final_num:number, usable_ball_final_list:int-array, gametime:record, is_coach_mode:text, is_random_selection:text, condition:text, reward_list:record, compe_result:text, compe_reward:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:number, is_e_sports:text, is_equalization:text
+CMD_GET_COMPLG_LIST
+    reads: msgid:text, rqid:number, result:text, compe_list_kind:text, compe_kind:text, compe_num:number, compe_list:record, compe_license:text, compe_id:number, entry_start_time:number, entry_end_time:number, match_start_time:number, match_end_time:number, compe_end_time:number, compe_name:text, status:text, category:text, entry_limit:text, entry_limit_division:text, entry_limit_rating_min:number, entry_limit_rating_max:number, entry_limit_team_level_min:number, entry_limit_team_level_max:number, player_capacity:number, player_num:number, guest_count:number, is_coach_mode:text, is_random_selection:text, condition:text, banner_file_name:record
+CMD_GET_COMPLG_MYENTRY_COMPEID
+    reads: msgid:text, rqid:number, result:text, compe_id:number
+CMD_GET_COMPLG_MYRESULTS
+    reads: msgid:text, rqid:number, result:text, my_rank:number, team_id:number, team_name:text, match_result_num:number, match_result_list:record, home:record, name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, rating:number, is_guest_player:text, score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:number, away:record, date:number, gameend_reason:record
+CMD_GET_COMPLG_PLAYOFF_MATCH_NTL
+    reads: msgid:text, rqid:number, result:text, match_count:text, match_table_num:number, match_table:record, home:record, name:text, pid:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, team_id:number, team_name:text, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, xsession_info:record, xnkid_ab:number, xnkey_ab:mixed, ina:mixed, ina_online:mixed, port_online:mixed, ab_enet:mixed, ab_online:mixed, has_guestplayer:mixed, ml_team_type:mixed, away:record
+CMD_GET_COMPLG_PLAYOFF_PLAY_OK
+    reads: msgid:text, rqid:number, result:text
+CMD_GET_COMPLG_PLAYOFF_RESULTS
+    reads: msgid:text, rqid:number, result:text, compe_name:text, banner_file_name:text, entry_count:number, player_list_num:number, player_list:record, name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, rating:number, team_id:number, team_name:mixed, last_result:number, nickname_id:record, game_result_1:record, is_end:text, home_score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:number, away_score:record, home_pid:number, away_pid:mixed, win_pid:record, game_result_2:record, game_result_3:record, game_result_4:record, my_result:record, my_pre_rank:record, my_team_id:record
+CMD_GET_COMPLG_PRE_RESULTS
+    reads: msgid:text, rqid:number, result:text, compe_name:text, date:number, rank_count:number, start_rank:number, rank_num:number, rank_list:record, rank:number, rank_by_team:number, team_id:number, team_name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, name:text, win_count:number, lose_count:number, draw_count:number, point:number, ml_point:number, score:number, loss:number, scorediff:number, update_date:number, rating:number, continuous_win:number, is_qualifier:record
+CMD_GET_COMPLG_TEAMRANKING
+    reads: msgid:text, rqid:number, result:text, rank_list_num:number, rank_list:record, team_id:number, user_num:int-array
+CMD_GET_COMPLG_TEAM_DATA
+    reads: msgid:text, rqid:number, result:text, pid:number, team_id:number, team_name:text, name:text, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, member_num:number, member:record, injury_data:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, injury_all:number, injury_one:number, uniform_number:number, now_yellow_card_count:number, now_red_card_count:number, gameplayer_id:number, goal:number, assist:number, total_yellow_card:number, total_red_card:number, tiredness:number
+CMD_GET_COMPLG_TOURNAMENT
+    reads: msgid:text, rqid:number, result:text, match_count:text, player_list_num:number, player_list:record, name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, rating:number, team_id:number, team_name:text, last_result:number, nickname_id:record, game_result_1:record, is_end:text, home_score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:number, away_score:record, home_pid:mixed, away_pid:mixed, win_pid:record, game_result_2:record, game_result_3:record, game_result_4:record
+CMD_GET_COOP_ASSIST_BEGINNER_BONUS
+    reads: msgid:text, rqid:number, result:text, is_bonus:text, gain_gp:number, gp:number
+CMD_GET_COOP_LEVEL_RESULT
+    reads: msgid:text, rqid:number, result:text, coop_level_user_list:record, status:text, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_clan_owner:text, is_coop_beginner:text, is_follow:text, evalution:number, reference:number, point:number, before_point:number, after_point:number, before_level:number, after_level:record
+CMD_GET_COOP_MAINMENU_INFO
+    reads: msgid:text, rqid:number, result:text, is_coop_banned:text, is_season_end:text, division:text, pre_season_rank:number, pre_season_rank_all_clan_num:number, division_change_type:text, is_exist_owner_clan:text, is_exist_new_request:text, is_exist_new_pending:text
+CMD_GET_COOP_MATCH_DATA
+    reads: msgid:text, rqid:number, result:text, match_data_size:number, match_data:text
+CMD_GET_COOP_PROFILE
+    reads: msgid:text, rqid:number, result:text, user_info:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_profile_data:record, is_coop_begginer:text, is_follow:text, coop_level:number, coop_level_point:number, follower:number, coop_manner:text, online_match:number, vscom_match:number, match_data_size:number, match_data:text
+CMD_GET_COOP_QUICKMATCHOPTION
+    reads: msgid:text, rqid:number, result:text, is_vscom:text, force_alone:text, cpu_level_min:text, cpu_level_max:text
+CMD_GET_COOP_REJECT_LIST
+    reads: msgid:text, rqid:number, result:text, reject_list:record, NO:number, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:record, reject_list_num:number
+CMD_GET_COOP_ROOMLIST
+    reads: msgid:text, rqid:number, result:text, room_list:record, basic_settings:record, room_id:number, room_name:text, clan_name:text, clan_owner_info:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_coop_beginner:text, is_follow:text, is_com_match:text, is_use_chat:text, is_same_level:text, team_level:text, coop_level:text, is_same_manner:text, coop_manner:text, room_entry_restriction:text, password:text, lang:text, match_settings:record, user_team_id:number, enemy_team_id:number, cpu_level:text, user_num:number, kind:text, compe_id:number, round_id:number, is_game:record, room_list_num:number, all_room_num:number
+CMD_GET_COOP_ROOM_MEMBER
+    reads: msgid:text, rqid:number, result:text, list_data:record, player_index:number, user_info:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_owner:text, is_coop_beginner:text, coop_level:number, is_clan_member:text, is_follow:text, is_guest:text, guest_info:record, name:text, is_platform_guest:text, guest_xuid:number, guest_xuid_one:text, guest_psn_user_id:record, is_ready:record, list_num:number
+CMD_GET_COOP_ROOM_OPTION
+    reads: msgid:text, rqid:number, result:text, basic_settings:record, room_id:number, room_name:text, clan_name:text, clan_owner_info:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_coop_beginner:text, is_follow:text, is_com_match:text, is_use_chat:text, is_same_level:text, team_level:text, coop_level:text, is_same_manner:text, coop_manner:text, room_entry_restriction:text, password:text, lang:text, match_settings:record, user_team_id:number, enemy_team_id:number, cpu_level:text, is_game:text, room_phase:text, is_start_count_down:text, countdown_end_time:number, is_stop_countdown:text, is_start_matching:text
+CMD_GET_DIVISION_INFO
+    reads: msgid:text, rqid:number, result:text, name:text, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, division_info:record, division:text, demotion_point:number, promotion_point:number, doublerank_promotion_point:number, other_match_num:number, match_record:record, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, match_history_list:record, division_point:number, enemy_team_id:number, home_score:number, away_score:number, enemy_side:text, enemy_name:text, is_finished_match:text, win_lose:text, enemy_cpu_level:record
+CMD_GET_DIVISION_POINT_INFO
+    reads: msgid:text, rqid:number, result:text, server_num:number, division_list:record, division_type:text, point:number, rank:record
+CMD_GET_DIVISION_RANKING
+    reads: msgid:number, rqid:number, result:number, date:number, rank_list:record, user:number, pid:number, name:number, xuid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, npid:number, handler:number, data:number, term:number, dummy:int-array, opt:int-array, reserved:int-array, division:number, favoriteTeam:number, favoritePlayer:number, intro:number, manner:number, match_record:number, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, rank:number, point:mixed, total_rank_num:number
+CMD_GET_DIVISION_RANKING_BYID_CLIENT
+    reads: msgid:number, rqid:number, result:number, date:number, rank_list:record, user:number, pid:number, name:number, xuid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, npid:number, handler:number, data:number, term:number, dummy:int-array, opt:int-array, reserved:int-array, division:number, favoriteTeam:number, favoritePlayer:number, intro:number, manner:number, match_record:number, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, rank:number, point:mixed, total_rank_num:number
+CMD_GET_DLC_FILELIST
+    reads: msgid:number, rqid:number, result:number, dlcfile_list_count:number, dlcfile_list:record, name:number, size:number, url:number, hash:number, dlc_version:number, required_program_version:mixed
+CMD_GET_DMM_NOTIFICATION
+    reads: msgid:text, rqid:number, result:text, info_list:record, date:number, id:number, type:text, title:text, body:text, compe_name:text, compe_time:number, link_url:text, panel_body:text, storelinkinfo:record, link:text, service_id:number, info_list_num:number
+CMD_GET_DMM_ONLINE_NEWS
+    reads: msgid:text, rqid:number, result:text, news_info:record, announce_id:number, begin_date:number, end_date:number, text:text, category:record
+CMD_GET_ENTRY_GAME
+    reads: msgid:text, rqid:number, result:text, entry_count:number, entrygame:record, pid:number, entryNum:number, gameNum:record
+CMD_GET_FOLLOW_LIST
+    reads: msgid:text, rqid:number, result:text, follow_list:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_locked:text, is_coop_beginner:text, is_clan_member:record, follow_list_num:number
+CMD_GET_GAMEPLAN
+    reads: msgid:text, rqid:number, result:text, gameplan_data_size:number, gameplan_data:text
+CMD_GET_GAMERELAY
+    reads: msgid:text, rqid:number, result:text, gamerelay:record, gamerelay_index:number, ip_addr:text, port:number, sg_identifier:text, grid:number, game_sycom:text
+CMD_GET_GAMERELAY_QUALITYCHECKLIST
+    reads: msgid:text, rqid:number, result:text, quality_check_data_list:record, gamerelay_index:number, ip_addr:text, port:number, sg_identifier:text, grid:record, quality_check_data_num:number, quality_threshold_1:number, quality_threshold_2:number, quality_list:record, quality:number, last_update:number, quality_list_num:number
+CMD_GET_GAMERESULTS
+    reads: msgid:text, rqid:number, result:text, rlist_num:number, rlist:record, date:number, ex_type:text, pk_flag:text, no_match:text, player:record, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, name:text, side:text, is_com:text, cpu_level:text, is_beginner:text, is_follow:text, is_guest:record, team:number, score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:record, match_category:text, gameend_reason:record
+CMD_GET_GAME_SCORE
+    reads: msgid:text, rqid:number, result:text, team:int-array, score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:record
+CMD_GET_GAME_TEAM_LIST
+    reads: msgid:text, rqid:number, result:text, team_list:record, team_id:number, team_class:text, division_point:record, team_list_num:number
+CMD_GET_GLOBALINFOTITLELIST
+    reads: msgid:text, rqid:number, result:text, announce_info_list:record, announce_type:text, title:text, announce_id:number, date:record, annnounce_info_list_num:number
+CMD_GET_GP_ACHIEVEMENT
+    reads: msgid:text, rqid:number, result:text, all_gp:number, all_achievement_bit_array:int-array, pes_point:number
+CMD_GET_HEROSTATS
+    reads: msgid:text, rqid:number, result:text, total_match_num:number, is_current_match_win:text, is_current_match_lose:text, division_match_num:number, division_win_num:number, myclub_division_match_num:number, myclub_division_win_num:number, myclub_division_sim_match_num:number, myclub_division_sim_win_num:number, total_win_num:number, total_lose_num:number, total_goal_num:number, total_lostgoal_num:number
+CMD_GET_INFOBODY
+    reads: msgid:text, rqid:number, result:text, announce_info:record, announce_basic_info:record, announce_type:text, title:text, announce_id:number, date:number, text_1:text, text_2:text, param_1:number, param_2:number, link_url:text
+CMD_GET_IPANDPORT_NTL
+    reads: msgid:text, rqid:number, result:text, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, pid:number
+CMD_GET_IS_KONAMIID_COOPERATION
+    reads: msgid:number, rqid:number, result:number, is_cooperation:number
+CMD_GET_IS_KONAMIID_REGISTRATION_AGE
+    reads: msgid:number, rqid:number, result:number, is_registration:number, is_eula_agreement:number
+CMD_GET_KONAMIID_FUNCTIONAL_BLOCKADE
+    reads: msgid:number, rqid:number, result:number, is_blocked:number
+CMD_GET_LOBBYINFO
+    reads: msgid:text, rqid:number, result:text, has_info:text, title:text, sentence_info:text, sentence_intro:text
+CMD_GET_LOBBYLIST
+    reads: msgid:text, rqid:number, result:text, lobby_list_num:number, lobby_list:record, lobby_id:number, name:text, player_num:number, player_num_max:number, gamerelay_index:record
+CMD_GET_MAINTENANCE_INFO
+    reads: msgid:text, rqid:number, result:text, maintenance_warn:text, maintenance_time:number
+CMD_GET_MANNER_WARN
+    reads: msgid:text, rqid:number, result:text, warn_kind:text
+CMD_GET_MATCHREJECTLIST
+    reads: msgid:text, rqid:number, result:text, reject_list:record, NO:number, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:record, reject_list_num:number
+CMD_GET_MATCH_ANALYZE
+    reads: msgid:text, rqid:number, result:text, analyze_data_size:number, analyze_data_list:record, game_res:text, favorite_play_first:number, favorite_play_second:number, favorite_play_third:number, posession:number, pass_count:number, pass_success_count:number, cross_count:number, cross_success_count:number, pass_cut_count:number, tackle_count:number, tackle_success_count:number, dribble_distance:number, attack_time:number, deffence_time:number, pass_distance:number, match_up_distance:number, foul_count:number, offside_count:number, shoot_count:number, inframe_shoot_count:number, suffer_shoot_count:number, suffer_inframe_shoot_count:number, score_dribble_count:number, score_pass_count:number, score_cross_count:number, score_through_pass_count:number, score_set_play_count:number, score_other:number, score_loss_dribble_count:number, score_loss_pass_count:number, score_loss_cross_count:number, score_loss_through_pass_count:number, score_loss_set_play_count:number, score_loss_other:number, attack_area_left:number, attack_area_middle:number, attack_area_right:number, intercept_area:int-array, concept_arrange_offence_first:number, concept_arrange_offence_second:number, concept_arrange_defence_first:number, concept_arrange_defence_second:record
+CMD_GET_MATCH_ANALYZE_ENV
+    reads: msgid:text, rqid:number, result:text, posession:int-array, passtype:int-array, deffence:int-array, match_up:int-array, favorite_play:int-array, favorite_play_rate:number
+CMD_GET_MYCLUB_ACHIEVEMENTLIST
+    reads: msgid:text, rqid:number, result:text, achievement_list:record, achievement_category:text, milestone_list:record, target_value:number, present:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:number, milestone_list_num:number, received_all:text, value:number, received_milestone_level:number, is_new:record, achievement_list_num:number
+CMD_GET_MYCLUB_AGENTLIST
+    reads: msgid:text, rqid:number, result:text, agent_list:record, agent_id:number, name:text, name_jp:text, skill:text, grade:number, count:number, type:text, rate:record, rate_table:int-array, rate_player_num:int-array, target_level:number, team_id:number, nation_id:number, sell_gp:number, bgm_id:number, agent_list_num:number
+CMD_GET_MYCLUB_ALL_COOP_MEMBER_LIST
+    reads: msgid:text, rqid:number, result:text, coop_memberlist:record, pid:number, gameplayer_id:number, parameters:record, coop_memberlist_num:number
+CMD_GET_MYCLUB_AUCTION_PRICE_RANKING
+    reads: msgid:text, rqid:number, result:text, auction_price_ranking:record, product_id:number, rank:number, scout_id:number, grade:number, skill:text, team_id:number, nation_id:number, price:number, end_time:record, auction_price_ranking_num:number
+CMD_GET_MYCLUB_AUCTION_REPORT_LIST
+    reads: msgid:text, rqid:number, result:text, auction_report_list:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, bid_num:number, time_limit:number, finalround_end_time:number, auction_state:text, is_bid_user_max:text, update_time:number, is_highest_bider:text, is_register_watchlist:text, is_bid:record, total_auction_report_list_num:number
+CMD_GET_MYCLUB_AUCTION_SCOUT_DETAIL
+    reads: msgid:text, rqid:number, result:text, auction_scout_detail:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, price_start:number, bid_num:number, auction_state:text, auction_start_time:number, auction_end_time:number, finalround_end_time:number, is_bid:text, is_highest_bidder:text, is_bid_user_max:text, is_reservation:text, second_price:number, third_price:number, my_price:number, reservation_price:number
+CMD_GET_MYCLUB_AUCTION_SCOUT_TENDER_USERINFOLIST
+    reads: msgid:text, rqid:number, result:text, auction_tender_userlist:record, NO:number, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, name:record, auction_tender_userlist_num:number
+CMD_GET_MYCLUB_AUCTION_SUCCESSFUL_BID_INFO
+    reads: msgid:text, rqid:number, result:text, auction_successful_bid_list:int-array, auction_successful_bid_list_num:number, best_bid_amount_price:number, best_bid_amount_day:number, average_bid_price:number
+CMD_GET_MYCLUB_AUCTION_WATCH_LIST
+    reads: msgid:text, rqid:number, result:text, auction_info_list:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, bid_num:number, time_limit:number, finalround_end_time:number, auction_state:text, is_bid_user_max:text, update_time:number, is_highest_bider:text, is_register_watchlist:text, is_bid:record, total_auction_info_list_num:number
+CMD_GET_MYCLUB_AUCTION_WISH_LIST
+    reads: msgid:text, rqid:number, result:text, wish_info_list:record, NO:record, wishlist_id:number, skill:text, grade:number, team_id:number, nation_id:number, is_exhibited:record, total_wish_info_list_num:number
+CMD_GET_MYCLUB_CLOUDMATCH_BONUS
+    reads: msgid:text, rqid:number, result:text, cloud_bonus:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:number, match_num:number, win_num:number, lose_num:number, draw_num:number, match_list:record, ex_type:text, pk_flag:text, no_match:text, player:record, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, side:text, is_com:text, cpu_level:text, is_beginner:text, is_follow:text, is_guest:record, team:number, score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:record, match_category:text, gameend_reason:record, match_list_num:number
+CMD_GET_MYCLUB_CLOUD_SQUADID
+    reads: msgid:text, rqid:number, result:text, squad_id:number
+CMD_GET_MYCLUB_COACHLIST
+    reads: msgid:text, rqid:number, result:text, coach_list:record, coach_unique_id:number, coach_id:number, contract_term:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, overall:number, management:number, adaptability:number, adaptability_rate:number, sell_gp:number, contract_gp:number, contract_pes_point:number, current_point_division:number, current_point_sim:number, current_point_vscom:number, is_use_variable_formation:text, is_coach_texture_use:record, coach_list_num:number
+CMD_GET_MYCLUB_COACH_CONTRACT_NORMA
+    reads: msgid:text, rqid:number, result:text, current_point_division:number, current_point_sim:number, current_point_vscom:number, norma_point_division:number, norma_point_sim:number, norma_point_vscom:number, is_contract_end:text
+CMD_GET_MYCLUB_COMMENTARY_INFO
+    reads: msgid:text, rqid:number, result:text, team_spirit_prematch:number, team_power_level_prematch:number, total_match_num:number, cont_win_num:number, cont_win_max:number, coach_match_num:number, is_coach_norma_clear:text, coach_extended:text, gameplayer_extended_list:int-array, is_compe_winner:text, division_num:int-array, division_stats:record, division:text, win_num:number, lose_num:number, draw_num:number, promotion:number, demotion:record, get_player_result:record, num:number, gameplayer_id:record
+CMD_GET_MYCLUB_COM_MATCH_INFO
+    reads: msgid:text, rqid:number, result:text, match_stats:record, division:text, rating:number, match_num:number, win_num:number, lose_num:number, draw_num:number, contWin_num:number, contWinMax_num:number, goal:number, lostGoal:number
+CMD_GET_MYCLUB_CONFIRM_COOP_SQUAD
+    reads: msgid:text, rqid:number, result:text, my_team:record, team_name:text, team_name_short:text, base_team_id:number, team_data:record, squad_id:number, name:text, member_list:number, gameplayer_id:number, uniform_number:number, player_level:number, parameters:record, member_num:number, is_entry_compe:text, coach_id_list:int-array, coach_unique_id_list:int-array, gameplan_data_size:number, gameplan_data:text, team_name_commentary_id:number, elected_myplayerlist:record, overall:record, elected_myplayerlist_num:number, all_elected_playerlist:record
+CMD_GET_MYCLUB_DEFAULT_COACHLIST
+    reads: msgid:text, rqid:number, result:text, default_coach_list:record, coach_id:number, gp:number, pes_point:number, overall:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, is_locked:text, management:number, adaptability:number, adaptability_rate:number, is_use_variable_formation:record, default_coach_list_num:number
+CMD_GET_MYCLUB_DEFAULT_RENTAL_GAMEPLAYERLIST
+    reads: msgid:text, rqid:number, result:text, rental_gameplayer_list:record, gameplayer:record, gameplayer_id:number, games:number, goal:number, assist:number, injury:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, tiredness:number, contract_term:number, gameplayer_cost:number, rating:number, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, is_rental:text, sell_gp:number, contract_gp:number, contract_pes_point:number, uniform_number:number, player_level_need_exp:int-array, level_info:record, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, is_protected:text, redcard_info_list:record, redcard_game_kind:text, mcountLeft:record, default_overall:number, gp:number, pes_point:number, open_date:number, close_date:record, rental_gameplayer_list_num:number
+CMD_GET_MYCLUB_DIVISION_INFO
+    reads: msgid:text, rqid:number, result:text, division_info:record, division:text, demotion_point:number, promotion_point:number, doublerank_promotion_point:number, other_match_num:number, match_record:record, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, match_history_list:record, division_point:number, enemy_team_id:number, home_score:number, away_score:number, enemy_side:text, enemy_name:text, is_finished_match:text, win_lose:text, enemy_cpu_level:record
+CMD_GET_MYCLUB_EVENT_FEED
+    reads: msgid:text, rqid:number, result:text, news_info:record, kind:text, announce_id:number, begin_date:number, end_date:number, match_num:number, text:text, category:record, news_user:record, name:text, target_id:number, agent_type:text, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text
+CMD_GET_MYCLUB_GAMEPLAYERLIST
+    reads: msgid:text, rqid:number, result:text, gameplayer_list:record, gameplayer_id:number, games:number, goal:number, assist:number, injury:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, tiredness:number, contract_term:number, gameplayer_cost:number, rating:number, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, is_rental:text, sell_gp:number, contract_gp:number, contract_pes_point:number, uniform_number:number, player_level_need_exp:int-array, level_info:record, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, is_protected:text, redcard_info_list:record, redcard_game_kind:text, mcountLeft:record, default_overall:record, gameplayer_list_num:number, gameplayer_list_max:number
+CMD_GET_MYCLUB_GAMEPLAYER_EXPERIENCE
+    reads: msgid:text, rqid:number, result:text, exp_list:record, gameplayer_id:number, exp_match:number, exp_info_prematch:record, level:number, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, exp_info_postmatch:record, exp_list_num:number
+CMD_GET_MYCLUB_GAME_BONUS
+    reads: msgid:text, rqid:number, result:text, gain_gp:number, gp:number, agent:record, agent_id:number, name:text, name_jp:text, skill:text, grade:number, count:number, type:text, rate:record, rate_table:int-array, rate_player_num:int-array, target_level:number, team_id:number, nation_id:mixed, sell_gp:number, bgm_id:number, special_match_bonus_list:record, present_id:number, title:text, body:text, entity_id:number, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, pes_point_price:number, date:number, squad_bonus_item_list:record, gp_bonus_list:record, bonus_kind:text, bonus_rate:record, gp_bonus_list_num:number, gp_bonus_elected_myplayer_num:number, base_gp:number, game_res:text, match_num:number, new_cpu_level:text, old_cpu_level:text, is_first_win:text, is_cpu_match_ss_trophy:text
+CMD_GET_MYCLUB_HISTORYLIST
+    reads: msgid:text, rqid:number, result:text, myclub_history_list:record, date:number, history_data_kind:text, history_data_in:record, data_type:text, entity_id:number, count:number, name:text, item_data:record, item_type:text, item_variation:text, item_effect_arg:number, pes_point_price:number, history_data_out:record, myclub_history_list_num:number, index:number, myclub_history_list_total:number
+CMD_GET_MYCLUB_INCREASED_COINLIST
+    reads: msgid:text, rqid:number, result:text, increased_pes_point_list:record, pes_point:number, no_use_pes_point:number, pes_point_type:text, gain_date:number, expiration_date:record, increased_pes_point_list_num:number, pes_point_buy:number, pes_point_free:number, index:number, increased_coin_list_total:number, use_expiration_date:text
+CMD_GET_MYCLUB_IS_FIRST_AGENT_MULTIPLE
+    reads: msgid:text, rqid:number, result:text, is_first:text
+CMD_GET_MYCLUB_IS_FIRST_MEMBERLIST
+    reads: msgid:text, rqid:number, result:text, is_first:text
+CMD_GET_MYCLUB_IS_MARKET_COACH_AVAILABLE
+    reads: msgid:text, rqid:number, result:text, is_get:text
+CMD_GET_MYCLUB_ITEMLIST
+    reads: msgid:text, rqid:number, result:text, item_list:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:record, item_list_num:number
+CMD_GET_MYCLUB_LOGIN_BONUS
+    reads: msgid:text, rqid:number, result:text, login_bonus_list:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:record, login_bonus_list_num:number, today_bonus_number:number, is_bonus:text
+CMD_GET_MYCLUB_MAINMENU_INFO
+    reads: msgid:text, rqid:number, result:text, com_countWin_num:number, com_match_num:number, cpu_level:text, oppo_level:number, com_result_list_num:number, com_result_list:record, team_id:number, com_level:text, game_result:record, rank:number, rank_total_num:number, rank_coach:number, rank_coach_total_num:number, present_num:number, scount_num:number, resume_match:text, exist_compe:text, exist_compe_joinnable:text, exist_vscom_challenge:text, exist_vscom_challenge_not_cleared:text, exist_online_challenge:text, exist_online_challenge_not_cleared:text, is_free_enable:text, is_coop_enable:text, is_pesleague_enable:text, game_result_wdl:record, LOSE:record, is_auction_state_changed:text, achievement_info:record, achievement_num:number, achievement_total_num:number, achievement_notice_kind:text
+CMD_GET_MYCLUB_MAIN_SQUAD
+    reads: msgid:text, rqid:number, result:text, squad:record, squad_id:number, name:text, member_list:number, gameplayer_id:number, uniform_number:number, player_level:number, parameters:mixed, member_num:number, is_entry_compe:text, coach_id_list:int-array, coach_unique_id_list:int-array, gameplan_data_size:number, gameplan_data:text, gameplayer_list:record, games:number, goal:number, assist:number, injury:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, tiredness:number, contract_term:number, gameplayer_cost:number, rating:number, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, is_rental:text, sell_gp:number, contract_gp:number, contract_pes_point:number, player_level_need_exp:int-array, level_info:record, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, is_protected:text, redcard_info_list:record, redcard_game_kind:text, mcountLeft:record, default_overall:record, gameplayer_list_num:number, coach_list:record, coach_unique_id:number, coach_id:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, overall:number, management:number, adaptability:number, adaptability_rate:number, current_point_division:number, current_point_sim:number, current_point_vscom:number, is_use_variable_formation:text, is_coach_texture_use:record, coach_list_num:number
+CMD_GET_MYCLUB_MARKET_AGENTLIST
+    reads: msgid:text, rqid:number, result:text, market_agent_list:record, agent_id:number, name:text, name_jp:text, skill:text, grade:number, pes_point:number, gp:number, rate:record, rate_table:int-array, rate_player_num:int-array, type:text, target_level:number, limit_count:number, use_count:number, bgm_id:record, market_agent_list_num:number
+CMD_GET_MYCLUB_MARKET_COACHLIST
+    reads: msgid:text, rqid:number, result:text, market_coach_list:record, coach_id:number, gp:number, pes_point:number, overall:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, is_locked:text, management:number, adaptability:number, adaptability_rate:number, is_use_variable_formation:record, market_coach_list_num:number, now_time:number, end_time:number
+CMD_GET_MYCLUB_MARKET_SCOUTLIST
+    reads: msgid:text, rqid:number, result:text, agent_list:record, agent_id:number, name:text, name_jp:text, skill:text, grade:number, count:number, type:text, rate:record, rate_table:int-array, rate_player_num:int-array, target_level:number, team_id:number, nation_id:number, sell_gp:number, bgm_id:number, agent_list_num:number
+CMD_GET_MYCLUB_PLAYER_NUMBER_FIXATION
+    reads: msgid:text, rqid:number, result:text, player_number_list:record, player_id:number, number:int-array, player_number_list_num:number
+CMD_GET_MYCLUB_PRESENTLIST
+    reads: msgid:text, rqid:number, result:text, present_list:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:record, present_list_num:number
+CMD_GET_MYCLUB_PROCURABLE_GAMEPLAYERLIST
+    reads: msgid:text, rqid:number, result:text, gameplayer_list:record, gameplayer_id:number, level_limit:int-array, gameplayer_list_num:number
+CMD_GET_MYCLUB_PROCURABLE_GAMEPLAYERLIST_SCOUT
+    reads: msgid:text, rqid:number, result:text, gameplayer_list:record, gameplayer_id:number, level_limit:int-array, gameplayer_list_num:number, rate:record, rate_table:int-array, rate_player_num:int-array
+CMD_GET_MYCLUB_PROCURABLE_SCOUTLIST_GAMEPLAYER
+    reads: msgid:text, rqid:number, result:text, agent_list:record, agent_id:number, name:text, name_jp:text, skill:text, grade:number, count:number, type:text, rate:record, rate_table:int-array, rate_player_num:int-array, target_level:number, team_id:number, nation_id:number, sell_gp:number, bgm_id:number, agent_list_num:number
+CMD_GET_MYCLUB_RANKING
+    reads: msgid:number, rqid:number, result:number, date:number, rank_list:record, user:number, pid:number, name:number, xuid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, npid:number, handler:number, data:number, term:number, dummy:int-array, opt:int-array, reserved:int-array, division:number, favoriteTeam:number, favoritePlayer:number, intro:number, manner:number, match_record:number, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, rank:number, team_id:number, team_name:mixed, total_rank_num:number
+CMD_GET_MYCLUB_RANKING_BYID_CLIENT
+    reads: msgid:number, rqid:number, result:number, date:number, rank_list:record, user:number, pid:number, name:number, xuid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, npid:number, handler:number, data:number, term:number, dummy:int-array, opt:int-array, reserved:int-array, division:number, favoriteTeam:number, favoritePlayer:number, intro:number, manner:number, match_record:number, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, rank:number, team_id:number, team_name:mixed, total_rank_num:number
+CMD_GET_MYCLUB_REFINE_SEARCH_AUCTION_LIST
+    reads: msgid:text, rqid:number, result:text, auction_info_list:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, bid_num:number, time_limit:number, finalround_end_time:number, auction_state:text, is_bid_user_max:text, update_time:number, is_highest_bider:text, is_register_watchlist:text, is_bid:record, total_auction_info_list_num:number
+CMD_GET_MYCLUB_RENTAL_GAMEPLAYERLIST
+    reads: msgid:text, rqid:number, result:text, rental_gameplayer_list:record, gameplayer:record, gameplayer_id:number, games:number, goal:number, assist:number, injury:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, tiredness:number, contract_term:number, gameplayer_cost:number, rating:number, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, is_rental:text, sell_gp:number, contract_gp:number, contract_pes_point:number, uniform_number:number, player_level_need_exp:int-array, level_info:record, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, is_protected:text, redcard_info_list:record, redcard_game_kind:text, mcountLeft:record, default_overall:number, gp:number, pes_point:number, open_date:number, close_date:record, rental_gameplayer_list_num:number
+CMD_GET_MYCLUB_SERVER_ENV
+    reads: msgid:text, rqid:number, result:text, player_level_max:number, player_level_need_exp:int-array, license_out_player_list:int-array, license_out_coach_list:int-array
+CMD_GET_MYCLUB_SPECIAL_COACH_DATA_LIST
+    reads: msgid:text, rqid:number, result:text, special_coach_list:record, coach_id:number, nationality_id:number, coach_name:text, coach_name_jpn:text, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record
+CMD_GET_MYCLUB_SQUADLIST
+    reads: msgid:text, rqid:number, result:text, squad_list:record, squad_id:number, name:text, member_list:number, gameplayer_id:number, uniform_number:number, player_level:number, parameters:record, member_num:number, is_entry_compe:text, coach_id_list:int-array, coach_unique_id_list:int-array, gameplan_data_size:number, gameplan_data:record, squad_list_num:number, main_squad_id:number, cloud_squad_id:number
+CMD_GET_MYCLUB_SQUAD_BONUS_TARGET_PLAYERLIST
+    reads: msgid:text, rqid:number, result:text, gameplayer_id_list:int-array, gameplayer_id_list_num:number, need_player_num:number
+CMD_GET_MYCLUB_SQUAD_GAMEPLAN
+    reads: msgid:text, rqid:number, result:text, gameplan_data_size:number, gameplan_data:text
+CMD_GET_MYCLUB_STAFF_LIST
+    reads: msgid:text, rqid:number, result:text, staff_list_num:number, staff_list:record, id:number, base_player_info:record, gameplayer_id:number, gameplayer_level:number, registared_position:text, position:text, stronger_foot:text, overall:number, ability:int-array, play_style:text, nation_id:number, club_team_id:number, base_exp:record
+CMD_GET_MYCLUB_USER_INFO
+    reads: msgid:text, rqid:number, result:text, gp:number, pes_point:number, progress_status:text, team_name:text, team_name_short:text, base_team_id:number, extend_team_player_max_gp:number, extend_team_player_max_pes_point:number, extend_team_player_max_discount_gp:number, extend_team_player_max_discount_pes_point:number, extend_team_player_max_discount_rate:number, extend_team_scout_max_gp:number, extend_team_scout_max_pes_point:number, extend_team_scout_max_discount_gp:number, extend_team_scout_max_discount_pes_point:number, extend_team_scout_max_discount_rate:number, total_get_player_num:number, norma_point_division:number, norma_point_sim:number, norma_point_vscom:number, scout_agent_max:number, tutorial_get_person_id:number, tutorial_job_change_player_id:number, tutorial_target_player_id:number, team_name_commentary_id:number, home_town:record, nation_id:number, label:text, name:text
+CMD_GET_MYCLUB_VSCOM_OPPONENT
+    reads: msgid:text, rqid:number, result:text, side:text, cpu_level:text, team_name:text, team_name_short:text, base_team_id:number, team_data:record, squad_id:number, name:text, member_list:number, gameplayer_id:number, uniform_number:number, player_level:number, parameters:record, member_num:number, is_entry_compe:text, coach_id_list:int-array, coach_unique_id_list:int-array, gameplan_data_size:number, gameplan_data:text, pes_pname:record, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pid:number, coach_adaptability_rate:int-array, concept_data:record, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, team_name_commentary_id:number
+CMD_GET_OFTEN_USED_TEAM_LIST
+    reads: msgid:text, rqid:number, result:text, used_team_id_list:int-array, used_team_id_list_num:number, last_used_team_id:number
+CMD_GET_ONLINE_AD_FILE
+    reads: msgid:text, rqid:number, result:text, ad_banner_file_name:text, ad_signage_file_name:text
+CMD_GET_PESLEAGUE_1VS1_MAINMENU_INFO
+    reads: msgid:text, rqid:number, result:text, matching_first_date:number, matching_time:number, matching_interval:number, compe_end_time:number, team_id:number, team_name:text, point:number, win_count:number, lose_count:number, draw_count:number, match_num:number, regulation_match_num:number, rank_type:text
+CMD_GET_PESLEAGUE_COMPE_INFO
+    reads: msgid:text, rqid:number, result:text, compe_data:record, compe_id:number, round_id:number, compe_name:text, compe_type:text, match_type:text, start_date:number, end_date:number, entry_limit_date:number, match_end_date:number, entry_user_limit:text, entry_user_num:number, entry_user_max:number, entry_limit_division:text, entry_limit_division_min:text, entry_limit_division_max:text, banner_file_name:text, is_exist_overview_info:text, is_exist_participation_right:text, is_exist_rewardInfo:text, compe_license:text, use_ball_id:number, is_e_sports:text, is_pesleague_stadium:text, entry_compe:text, team_id:number, clan_info:record, basic_settings:record, clan_name:text, owner_info:record, user_id:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, coop_level:number, is_coop_beginner:text, is_follow:text, last_login:number, current_online_mode:text, is_join_online_mode:mixed, enable_request:text, clan_comment:text, is_banned:text, clan_members:record, clan_member_num:number, clan_stats_online:record, current_division:text, current_rating:number, season_match_stats:record, match_count:number, win_count:number, draw_count:number, lose_count:number, win_s:number, win_s_max:number, goal:number, lost_goal:number, total_match_stats:record, season_win_count:number, residual_div_first_count:number, clan_stats_myclub:record, compe_regulation:record, match_time:number, condition:text, ranking_match_num:number, trade_num:number, extra_time:text, pk:text, guest:text, is_equalization:record, is_3member_coop:record, eula_url:record
+CMD_GET_PESLEAGUE_COMPE_LIST
+    reads: msgid:text, rqid:number, result:text, mode:text, compe_list:record, compe_id:number, round_id:number, compe_name:text, type:text, start_date:number, end_date:number, entry_limit_division:text, entry_limit_division_min:text, entry_limit_division_max:text, is_end:text, banner_file_name:text, is_entry:text, compe_license:record, list_num:number, list_max:number
+CMD_GET_PESLEAGUE_COMPE_OVERVIEW_INFO
+    reads: msgid:text, rqid:number, result:text, overview_info:text
+CMD_GET_PESLEAGUE_COMPE_PARTICIPATION_RIGHT
+    reads: msgid:text, rqid:number, result:text, participation_right:record, compe_id:number, round_id:number, compe_name:text, banner_file_name:text, compe_type:text, start_date:number, end_date:number, need_match_num:number, need_point:number, player_point:number, clan_name:text, clan_owner_pid:number, clan_owner_name:record, name:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, is_get:text
+CMD_GET_PESLEAGUE_COMPE_RANKING
+    reads: msgid:text, rqid:number, result:text, rank_list:record, pid:number, entry_name:text, team_id:number, clan_owner_name:record, name:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, point:number, rank:number, win_count:number, draw_count:number, lose_count:number, match_num:number, get_score:number, lose_score:number, diff_score:number, recode_date:number, continuous_win:number, is_get_participation_right:text, is_mydata:record, rank_type:text, list_num:number, list_max:number, update_date:number
+CMD_GET_PESLEAGUE_COMPE_RANKING_BYID
+    reads: msgid:text, rqid:number, result:text, rank_list:record, pid:number, entry_name:text, team_id:number, clan_owner_name:record, name:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, point:number, rank:number, win_count:number, draw_count:number, lose_count:number, match_num:number, get_score:number, lose_score:number, diff_score:number, recode_date:number, continuous_win:number, is_get_participation_right:text, is_mydata:record, rank_type:text, list_num:number, list_max:number, update_date:number
+CMD_GET_PESLEAGUE_COMPE_RESULT_LIST
+    reads: msgid:text, rqid:number, result:text, result_list:record, compe_id:number, round_id:number, compe_name:text, banner_file_name:text, compe_type:text, start_date:number, end_date:number, player_rank:number, entry_user_num:number, clan_name:text, clan_owner_pid:number, clan_owner_name:record, name:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, is_participation_get:text, update_division:text, before_division:text, is_confirm:text, is_get_reward:text, compe_license:record, result_list_num:number
+CMD_GET_PESLEAGUE_COMPE_REWARD_INFO
+    reads: msgid:text, rqid:number, result:text, reward_info:text
+CMD_GET_PESLEAGUE_COMPE_REWARD_LIST
+    reads: msgid:text, rqid:number, result:text, reward_list:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:record, reward_list_num:number
+CMD_GET_PESLEAGUE_COMPE_TEAM_LIST
+    reads: msgid:text, rqid:number, result:text, team_list:int-array, team_list_num:number
+CMD_GET_PESLEAGUE_MAINMENU_INFO
+    reads: msgid:text, rqid:number, result:text, division:text, new_result:text
+CMD_GET_PLATFORM_SESSION
+    reads: msgid:text, rqid:number, result:text, data_size:number, session:text
+CMD_GET_PLAYERINFO
+    reads: msgid:text, rqid:number, result:text, name:text, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, manner:mixed, disconnect_rate:text, favoriteTeam:text, favoritePlayer:text, intro:text, rankmatch_stats:record, division:text, rating:number, match_num:number, win_num:number, lose_num:number, draw_num:number, contWin_num:number, contWinMax_num:number, goal:number, lostGoal:number, rankmatch_teamLog:number, regist_team_info:record, base_team_id:number, team_name:text, hometown:record, nation_id:number, label:text, active_squad_power:number, active_squad_level:number, cloud_squad_power:number, cloud_squad_level:number, myclub_stats:record, myclub_coach_stats:record, list_num:number, compe_list:record, compe_name:text, compe_kind:text, join_num:number, prize_num:number, playoff_num:number, ranking:number, banner_file_name:text, mode:record, position_rating:record, position:text, game_count:record, total_position_rating:number, total_position_match_num:number, role_rating:record, ALL:record, role:text, total_role_rating:number, total_role_match_num:number, coop_profile_data:record, is_coop_begginer:text, is_follow:text, coop_level:number, coop_level_point:number, follower:number, coop_manner:text, online_match:number, vscom_match:number, match_data_size:number, match_data:text
+CMD_GET_PLAYERLIST
+    reads: msgid:text, rqid:number, result:text, player_count:number, player_data:record, pid:number, date:number, point:number, name:text, match_num:number, division:text, rating:number
+CMD_GET_PLAYER_PARAMETERLIST
+    reads: msgid:text, rqid:number, result:text, param_playerlist:text
+CMD_GET_POSITION_RATING
+    reads: msgid:text, rqid:number, result:text, pos_rating_list:record, position:text, rating:number, game_count:record, total_position_rating:number, total_position_match_num:number
+CMD_GET_PRIVATEINFOTITLELIST
+    reads: msgid:text, rqid:number, result:text, announce_info_list:record, announce_type:text, title:text, announce_id:number, date:record, annnounce_info_list_num:number
+CMD_GET_QUICKMATCHOPTION
+    reads: msgid:text, rqid:number, result:text, is_pass_level:text, rating_level:text, ping_level:text, team_class:text, is_league:text, is_team_power_lv:text
+CMD_GET_RANDOMSELECTION_LOTTERY_LIST
+    reads: msgid:text, rqid:number, result:text, gameplayer_list:int-array, gameplayer_list_num:number, trade_num:number
+CMD_GET_RANKING
+    reads: msgid:number, rqid:number, result:number, date:number, rank_list:record, user:number, pid:number, name:number, xuid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, npid:number, handler:number, data:number, term:number, dummy:int-array, opt:int-array, reserved:int-array, division:number, favoriteTeam:number, favoritePlayer:number, intro:number, manner:number, match_record:number, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, rank:number, point:mixed, total_rank_num:number
+CMD_GET_RANKING_BYID_CLIENT
+    reads: msgid:number, rqid:number, result:number, date:number, rank_list:record, user:number, pid:number, name:number, xuid:number, xuid_one:number, psn_user_id:number, account_id:number, online_id:number, is_valid_cache:number, npid:number, handler:number, data:number, term:number, dummy:int-array, opt:int-array, reserved:int-array, division:number, favoriteTeam:number, favoritePlayer:number, intro:number, manner:number, match_record:number, win_count:number, draw_count:number, lose_count:number, win_s_max:number, rating:number, rank:number, point:mixed, total_rank_num:number
+CMD_GET_ROLE_RATING
+    reads: msgid:text, rqid:number, result:text, role_rating:record, ALL:record, role:text, rating:number, game_count:record, total_role_rating:number, total_role_match_num:number
+CMD_GET_ROOM_BESTPLAYER
+    reads: msgid:text, rqid:number, result:text, position_best_player:record, pid:number, rating:number, game_count:mixed, role_best_player:record
+CMD_GET_SERVER_ENV
+    reads: msgid:text, rqid:number, result:text, normalend_all_rate_level:number, normalend_10_rate_level:number, manner_warning_at_login:text, manner_warning_at_result:text, ntl_allow_rtt_peak:number, ntl_allow_rtt_avg:number, proto_opt:text, max_division:text, teamlobby_game_rating_border_normal:number, teamlobby_game_rating_border_hard:number, matching_retry_max:number, ps3_use_http_only:text, cheat_border_time:number, is_revision_check:text, quality_check_wait_sec:number, trigger_keep_alive:number, matchrejectpid_max:number, match_client_timeout_load_timeout:number, match_client_timeout_long_outofplay:number, match_client_timeout_init_not_end:number, match_client_timeout_cmd_lack:number, is_check_myclub_level:text, log_update_level:number
+CMD_GET_STEAM_STORE_STATE
+    reads: msgid:number, rqid:number, result:number, state:number
+CMD_GET_STORELINK
+    reads: msgid:number, rqid:number, result:number, storelinkinfo:number
+CMD_GET_STORE_PRODUCT_LIST
+    reads: msgid:text, rqid:number, result:text, product_list:record, product_id:number, psn_product_id:text, psn_entitlement_id:text, live_offer_id:number, live_asset_id:number, live_product_id:text, total_point:number, base_point:number, bonus_point:number, is_purchasable:text, steam_item_id:number, steam_dlc_id:number, is_consumable:record, product_list_num:number
+CMD_GET_STORE_TRANSACTION_STATE
+    reads: msgid:text, rqid:number, result:text, state:text, product_id:number, use_num:number, possession_num:number, live_transaction_id:text, transaction_id:number, used_present_product_id_list:int-array, used_present_product_id_list_num:number, steam_order_id:number
+CMD_GET_SVRLIST
+    reads: msgid:text, rqid:number, result:text, server_num:number, svrlist:record, svrtype:text, svrport:number, svraddr:text, max_player_num:number, player_num:number, svrgid:record
+CMD_GET_SVRTIME
+    reads: msgid:text, rqid:number, result:text, date:number
+CMD_GET_SVRVERSION
+    reads: msgid:text, rqid:number, result:text, version:text, patch_version:text, dlc_version:text, eula_version:text, eula_myclub_version:text, livedata_version:text
+CMD_GET_TRIAL_URLLIST
+    reads: msgid:number, rqid:number, result:number, url_num:number, ulist:record, type:number, url:mixed
+CMD_GET_URGENT_ANNOUNCEMENT
+    reads: msgid:text, rqid:number, result:text, is_announcement:text, announcement_data:record, online_mode:text, announcement_type:text, announcement_id:number, read_check:text, title:text, body:text
+CMD_GET_URLLIST
+    reads: msgid:text, rqid:number, result:text, url_num:number, ulist:record, type:text, url:record
+CMD_INVITE_CLAN
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_BLOCK
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_COMPEV
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_COMPEV_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_COMPLG
+    reads: msgid:text, rqid:number, result:text, is_select_team:text
+CMD_JOIN_COMPLG_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_COOP_ROOM
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_LOBBY
+    reads: msgid:text, rqid:number, result:text, gamerelay_web_url:text
+CMD_JOIN_ONLINE_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_PESLEAGUE_COMPE
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_PESLEAGUE_COMPE_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_JOIN_ROOM_NTL
+    reads: msgid:text, rqid:number, result:text, room_owner:record, name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, room_stat:text
+CMD_LEAVE_BLOCK
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_CLAN
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_COMPEV
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_COMPEV_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_COMPLG
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_COMPLG_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_COOP_ROOM
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_GAME
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_LOBBY
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_MYCLUB_AUCTION_SCOUT_DETAIL
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_ONLINE_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_PESLEAGUE_COMPE
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_PESLEAGUE_COMPE_MODE
+    reads: msgid:text, rqid:number, result:text
+CMD_LEAVE_ROOM
+    reads: msgid:text, rqid:number, result:text
+CMD_LOCK_FOLLOW_USER
+    reads: msgid:text, rqid:number, result:text
+CMD_LOGIN
+    reads: msgid:text, rqid:number, result:text
+CMD_LOGIN_TRIAL
+    reads: msgid:number, rqid:number, result:number
+CMD_RECV_MYCLUB_ACHIEVEMENT_BONUS
+    reads: msgid:text, rqid:number, result:text, recv_achievement_list:record, achievement_category:text, achievement_bonus:record, present:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:number, achievement_id:number, received_all:text, received_milestone_level:record
+CMD_RECV_MYCLUB_PRESENT
+    reads: msgid:text, rqid:number, result:mixed, receive_result_list:record, item:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, contract_term:number, present_type:text, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:number, receive_result_list_num:number
+CMD_REENTRY_COMPEV
+    reads: msgid:text, rqid:number, result:text
+CMD_REJECT_CLAN_REQUEST
+    reads: msgid:text, rqid:number, result:text
+CMD_RENT_MYCLUB_GAMEPLAYER
+    reads: msgid:text, rqid:number, result:text, gp:number, pes_point:number
+CMD_REQWATCHL_BLOCK_MATCH_LIST
+    reads: msgid:text, rqid:number, result:text, list_type:text, list_num:number, list_key_name:text, list_data:record, room_name:text, home:record, name:text, pid:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, team_id:number, score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:number, away:record, game_phase:text, match_id:text, room_id:number, room_number:record
+CMD_REQWATCHL_COMPLG_MATCHLIST
+    reads: msgid:text, rqid:number, result:text, list_type:text, list_num:number, list_key_name:text, list_data:record, home:record, name:text, pid:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, rating:number, is_guest_player:text, team_id:number, team_name:text, score:record, score_1st:number, score_2nd:number, score_ex1st:number, score_ex2nd:number, score_pk:number, away:record, game_phase:text, match_id:record, match_count:text
+CMD_REQWATCHL_COOP_ROOM_MEMBER
+    reads: msgid:text, rqid:number, result:text, list_type:text, list_num:number, list_key_name:text, list_data:record, player_index:number, user_info:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_owner:text, is_coop_beginner:text, coop_level:number, is_clan_member:text, is_follow:text, is_guest:text, guest_info:record, name:text, is_platform_guest:text, guest_xuid:number, guest_xuid_one:text, guest_psn_user_id:record, is_ready:record
+CMD_REQWATCHL_ROOMLIST
+    reads: msgid:text, rqid:number, result:text, list_type:text, list_num:number, list_key_name:text, list_data:record, room_id:number, status:text, game_phase:text, name:text, gameenv:record, cpuLevel:text, gametime:number, injury:text, ball_type:number, exGame:text, pkOnOff:text, substitution:number, limitTime:text, gamer_num:number, gamer:record, pid:number, is_room_owner:text, side:text, enter_no:number, game_no:record, is_passwd:text, max_players:number, is_invite_limit:text, xsession_info:record, xnkid_ab:number, xnkey_ab:number, ina:number, ina_online:number, port_online:number, ab_enet:number, ab_online:number, dlcontent:text, is_original_player:text, vs_com:text, owner_pname:record, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, owner_lang:text, room_user_count:number, is_anyplayers:text, is_select_gk:text, auto_start_num:number, room_number:number, game_rating_limit:record
+CMD_REQWATCHL_ROOMPLAYERLIST_NTL
+    reads: msgid:text, rqid:number, result:text, list_type:text, list_num:number, list_key_name:text, list_data:record, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, pid:number, room_player_id:number, room_entry_no:number, game_entry_no:number, name:text, lang:text, is_owner:text, side:text, xnaddr:record, ina:number, ina_online:number, port_online:number, ab_enet:number, ab_online:number, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, is_quality_bad:text, has_guest:text, guest_info:record, is_platform_guest:text, guest_xuid:number, guest_xuid_one:text, guest_psn_user_id:record
+CMD_REQWATCH_BLOCK
+    reads: msgid:text, rqid:number, result:text, block:record, block_id:number, block_user_count:number
+CMD_REQWATCH_COMPLG_PLAYERNUM
+    reads: msgid:text, rqid:number, result:text, player_num:number
+CMD_REQWATCH_ERROR_COOP_ROOM_TO_MATCHING
+    reads: msgid:text, rqid:number, result:text, is_error:text, error_kind:text
+CMD_REQWATCH_MYCLUB_AUCTION_REFUNDED_GP
+    reads: msgid:text, rqid:number, result:text, refunded_gp_list:record, product_id:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, gp:record
+CMD_REQWATCH_ROOM_XUIDONE_LIST
+    reads: msgid:text, rqid:number, result:text, list_size:number, xuid_one_list:text
+CMD_REQ_GAMEADDPOINT
+    reads: msgid:text, rqid:number, result:text
+CMD_RESET_MYCLUB_TEAM
+    reads: msgid:text, rqid:number, result:text
+CMD_RETURN_COOP_ROOM
+    reads: msgid:text, rqid:number, result:text
+CMD_ROLLBACK_STORE_TRANSACTION
+    reads: msgid:text, rqid:number, result:text
+CMD_SELL_MYCLUB_COACH
+    reads: msgid:text, rqid:number, result:text, gain_gp:number, gp:number
+CMD_SELL_MYCLUB_GAMEPLAYER
+    reads: msgid:text, rqid:number, result:text, gain_gp:number, gp:number
+CMD_SELL_MYCLUB_SCOUT
+    reads: msgid:text, rqid:number, result:text, gain_gp:number, gp:number
+CMD_SEND_ABNORMALEND
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_ALIVE
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_ALIVEPLAYER
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_AUTHORIZATION_CODE
+    reads: msgid:number, rqid:number, result:number, account_id:number
+CMD_SEND_COOP_ALIVE
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_DOWNLOAD_STATS_DATA
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_GAME_RESULT
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_HEARTBEAT
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_IPANDPORT_NTL
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_MATCHING_RESULT
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_MATCH_ANALYZE
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_MATCH_TEAM_INFO
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_MYCLUB_LOTTERY_SKIP
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_MYCLUB_MATCH_RATING
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_MYCLUB_PROGRESS_STATUS
+    reads: msgid:text, rqid:number, result:text, next_status:text
+CMD_SEND_MYCLUB_READ_ACHIEVEMENTLIST
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_NOTICE
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_PSID
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_STATS_DATA
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_STORE_TRANSACTION_ERROR_INFO
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_SYSTEM_NOTICE
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_TAMPER_DATA
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_TEXTCHAT
+    reads: msgid:text, rqid:number, result:text
+CMD_SEND_TRIAL_AUTHORIZATION_CODE_CLIENT
+    reads: msgid:number, rqid:number, result:number, account_id:number
+CMD_SEND_TRIAL_ID
+    reads: msgid:number, rqid:number, result:number
+CMD_SET_AVATAR
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_CLAN_SETTINGS
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COMPLG_TEAM
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_MATCH_DATA
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_MATCH_READY
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_PLAYER_GRADE
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_QUICKMATCHOPTION
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_REJECT
+    reads: msgid:text, rqid:number, result:text, reject_list:record, NO:number, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:record, reject_list_num:number
+CMD_SET_COOP_ROOM_GUEST
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_ROOM_OPTION
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_COOP_ROOM_TO_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_CURRENTPLAYER
+    reads: msgid:text, rqid:number, result:text, useable_team_size:number, useable_team_id:int-array, mailcount:number, newmail:text, chat_probi:text, camera_probi:text, voice_probi:text, band_probi:text, green_ping:number, green_band:number, green_loss:number, yellow_ping:number, yellow_band:number, yellow_loss:number, red_ping:number, red_band:number, red_loss:number, green_delay:number, yellow_delay:number, red_delay:number, p2ptimeout:number, lossframe_match:number, invite_num:number, check_lobbygame_ping_diff:number, check_game_ping_max:number, delay_frame_2players:number, delay_frame_4players:number, max_input_delay_frames:number, key:text, key_size:number
+CMD_SET_DMM_NOTIFICATION_READ
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMEENV
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMEMEMBER
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMEMEMBERENV
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMEPLAN
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMEPLAYER_PLAYTIME
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMERELAY_CHECK_RES
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMERELAY_ERROR
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMERELAY_MATCH_QUALITY
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMERELAY_QUALITY
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GAMETEAM
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_GP_ACHIEVEMENT
+    reads: msgid:text, rqid:number, result:text, all_gp:number, all_achievement_bit_array:int-array
+CMD_SET_GUEST
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_KONAMIID_EULA_AGREEMENT
+    reads: msgid:number, rqid:number, result:number
+CMD_SET_LANGUAGE
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MATCHREJECTPID
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_ACHIEVEMENT
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_CLOUD_SQUAD
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_COOP_MEMBER_LIST
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_HOMETOWN
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_MAIN_SQUAD
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_PLAYER_NUMBER_FIXATION
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_PROTECTED_DISABLE
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_PROTECTED_ENABLE
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_SQUAD_COACH
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_SQUAD_GAMEPLAN
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_SQUAD_GAMEPLAYER
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_SQUAD_NAME
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_TEAM_BASE
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_TEAM_NAME
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYCLUB_VSCOM_GAMERESULT
+    reads: msgid:text, rqid:number, result:text, player_data:record, pid:number, pes_pname:record, name:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, rating_type:text, rating:number, oldrating:number, rating_boost_type:text, rating_boost_rate:number, rating_compe:number, team_id:number, side:text, contWin_num:number, is_first:text, gameend_reason:text
+CMD_SET_MYCLUB_WISHLIST_AT_TOP
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_MYPES
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_PLATFORM_SESSION
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_PLAYERPROFILE
+    reads: msgid:text, rqid:number, result:text, error_favorite_team:text, error_favorite_player:text, error_intro:text
+CMD_SET_POSITION_RATING
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_QUICKMATCHOPTION
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_ROLE_RATING
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_ROOM_OPTION
+    reads: msgid:text, rqid:number, result:text
+CMD_SET_XSESSION
+    reads: msgid:text, rqid:number, result:text
+CMD_START_COOP_GROUP_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_START_COOP_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_START_COOP_VSCOM_OPPONENT
+    reads: msgid:text, rqid:number, result:text
+CMD_START_MATCHING
+    reads: msgid:text, rqid:number, result:text
+CMD_START_STEAM_STORE
+    reads: msgid:number, rqid:number, result:number, orderid:number
+CMD_START_STORE_TRANSACTION
+    reads: msgid:text, rqid:number, result:text, transaction_id:number
+CMD_SYNC_COMPEV_PROGRESS
+    reads: msgid:text, rqid:number, result:text
+CMD_TENDER_MYCLUB_AUCTION_SCOUT
+    reads: msgid:text, rqid:number, result:text, auction_scout_detail:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, price_start:number, bid_num:number, auction_state:text, auction_start_time:number, auction_end_time:number, finalround_end_time:number, is_bid:text, is_highest_bidder:text, is_bid_user_max:text, is_reservation:text, second_price:number, third_price:number, my_price:number, reservation_price:number, gp:number
+CMD_TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION
+    reads: msgid:text, rqid:number, result:text, auction_scout_detail:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, price_start:number, bid_num:number, auction_state:text, auction_start_time:number, auction_end_time:number, finalround_end_time:number, is_bid:text, is_highest_bidder:text, is_bid_user_max:text, is_reservation:text, second_price:number, third_price:number, my_price:number, reservation_price:number, gp:number
+CMD_TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION_CANCEL
+    reads: msgid:text, rqid:number, result:text, auction_scout_detail:record, product_id:number, scout_id:number, grade:number, agent_skill:text, agent_skill_team:number, agent_skill_nation:number, price_now:number, price_start:number, bid_num:number, auction_state:text, auction_start_time:number, auction_end_time:number, finalround_end_time:number, is_bid:text, is_highest_bidder:text, is_bid_user_max:text, is_reservation:text, second_price:number, third_price:number, my_price:number, reservation_price:number, gp:number, gain_gp:number
+CMD_UPDATE_MYCLUB_COACH_CONTRACT
+    reads: msgid:text, rqid:number, result:text, next_norma:int-array, contract_term:number
+CMD_USE_MYCLUB_ADAPTABILITY_RATE_ITEM
+    reads: msgid:text, rqid:number, result:text, coach:record, coach_unique_id:number, coach_id:number, contract_term:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, overall:number, management:number, adaptability:number, adaptability_rate:number, sell_gp:number, contract_gp:number, contract_pes_point:number, current_point_division:number, current_point_sim:number, current_point_vscom:number, is_use_variable_formation:text, is_coach_texture_use:text
+CMD_USE_MYCLUB_AGENT
+    reads: msgid:text, rqid:number, result:text, gameplayer:record, gameplayer_id:number, games:number, goal:number, assist:number, injury:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, tiredness:number, contract_term:number, gameplayer_cost:number, rating:number, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, is_rental:text, sell_gp:number, contract_gp:number, contract_pes_point:number, uniform_number:number, player_level_need_exp:int-array, level_info:record, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, is_protected:text, redcard_info_list:record, redcard_game_kind:text, mcountLeft:record, default_overall:number, lottery_ball_cnt_list:int-array, lottery_effect:number, agent_bonus_item_list:record, present_id:number, name:text, title:text, body:text, entity_id:number, grade:number, skill:text, player_level:number, present_type:text, item:record, item_type:text, item_variation:text, item_effect_arg:number, count:number, pes_point_price:number, date:number, team_id:number, nation_id:record
+CMD_USE_MYCLUB_ITEM_RECOVERY
+    reads: msgid:text, rqid:number, result:text, pes_point:number
+CMD_USE_MYCLUB_MANAGEMENT_ITEM
+    reads: msgid:text, rqid:number, result:text, coach:record, coach_unique_id:number, coach_id:number, contract_term:number, offensive_main_concept:record, transition:number, build_up:number, attacking_area:number, mobility:number, defence_type:number, press_rule:number, first_df:number, passsupport_dist:number, offence_num:number, defence_line:number, defence_compact:number, defence_num:number, defensive_main_concept:record, formation_data:text, overall:number, management:number, adaptability:number, adaptability_rate:number, sell_gp:number, contract_gp:number, contract_pes_point:number, current_point_division:number, current_point_sim:number, current_point_vscom:number, is_use_variable_formation:text, is_coach_texture_use:text
+CMD_USE_MYCLUB_SPECIAL_TRAINING_COACH_ITEM
+    reads: msgid:text, rqid:number, result:text, gameplayer_id:number, exp_added:number, exp_info_pre:record, level:number, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, exp_info_post:record, sell_gp:number, contract_gp:number, contract_pes_point:number, traning_result:record, m_offense_decision:number, m_trap:number, m_dribble:number, m_short_pass:number, m_long_pass:number, m_shot:number, m_place_kicking:number, m_ball_spin_control:number, m_heading:number, m_defense_decision:number, m_intercept:number, m_kick_power:number, m_speed:number, m_agility:number, m_body_control:number, m_body_balance:number, m_jump:number, m_gk_decision:number, m_catching:number, m_clearances:number, m_collapsing:number, m_deflecting:number, m_stamina:record, traning_result_num:number
+CMD_USE_MYCLUB_STAFF
+    reads: msgid:text, rqid:number, result:text, gameplayer_id:number, exp_added:number, exp_info_pre:record, level:number, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, exp_info_post:record, sell_gp:number, contract_gp:number, contract_pes_point:number, traning_result:record, m_offense_decision:number, m_trap:number, m_dribble:number, m_short_pass:number, m_long_pass:number, m_shot:number, m_place_kicking:number, m_ball_spin_control:number, m_heading:number, m_defense_decision:number, m_intercept:number, m_kick_power:number, m_speed:number, m_agility:number, m_body_control:number, m_body_balance:number, m_jump:number, m_gk_decision:number, m_catching:number, m_clearances:number, m_collapsing:number, m_deflecting:number, m_stamina:record, traning_result_num:number
+CMD_USE_MYCLUB_TACTICAL_TRAINING
+    reads: msgid:text, rqid:number, result:text, gameplayer_list:record, gameplayer_id:number, games:number, goal:number, assist:number, injury:record, part:number, symptom:number, level:number, level_no_self_conscious:number, mcount_left:number, tiredness:number, contract_term:number, gameplayer_cost:number, rating:number, concept:record, transition_counter:number, transition_possession:number, build_up_long:number, build_up_short:number, attacking_area_side:number, attacking_area_center:number, mobility_fix:number, mobility_float:number, defence_type_forecheck:number, defence_type_retreat:number, press_rule_net_defence:number, press_rule_seal_off:number, first_df_aggressive:number, first_df_safety:number, is_rental:text, sell_gp:number, contract_gp:number, contract_pes_point:number, uniform_number:number, player_level_need_exp:int-array, level_info:record, level_limit:number, exp_total:number, exp_current_level:number, exp_to_next_level:number, parameters:text, is_protected:text, redcard_info_list:record, redcard_game_kind:text, mcountLeft:record, default_overall:record
+CMD_WATCH_BREAKUP_COOP_ROOM
+    reads: msgid:text, rqid:number, result:text
+CMD_WATCH_CHECK_ALIVE_PLAYER
+    reads: msgid:text, rqid:number, result:text
+CMD_WATCH_COMPLG_ABORT
+    reads: msgid:text, rqid:number, result:text
+CMD_WATCH_COMPLG_END
+    reads: msgid:text, rqid:number, result:text, end_kind:text, is_disqualified:text, my_last_result:text
+CMD_WATCH_COMPLG_END_MATCH
+    reads: msgid:text, rqid:number, result:text, win_pid:number, end_kind:text, is_pk:text, is_draw:text, is_degradeNum:text
+CMD_WATCH_COMPLG_END_PRE
+    reads: msgid:text, rqid:number, result:text, is_pre_end:text
+CMD_WATCH_COMPLG_MATCH_START
+    reads: msgid:text, rqid:number, result:text, is_match_start:text, time_limit:number
+CMD_WATCH_COMPLG_MATCH_START_TIME
+    reads: msgid:text, rqid:number, result:text, is_waiting_time:text, match_start_time:number
+CMD_WATCH_COOP_GROUP_MATCHING
+    reads: msgid:text, rqid:number, result:text, member_list:record, member:record, matching_order:number, is_owner:text, pid:number, pname:text, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, has_guestplayer:text, xsession_info:record, xnkid_ab:number, xnkey_ab:number, ina:number, ina_online:number, port_online:number, ab_enet:number, ab_online:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, rating:number, ml_team_name:text, ml_base_team_id:number, manner:text, region:text, team_power_lv:text, league:text, team_power:number, xnaddr:record, division:text, guest_info:record, name:text, is_platform_guest:text, guest_xuid:number, guest_xuid_one:text, guest_psn_user_id:record, side:text, retry_num:number, base_team_id:number, team_name:text, hometown_info:record, nation_id:number, label:text, game_result_wdl:record, LOSE:record, team_id:number, game_result:record, is_pes_league_mode:text, guest_kind:text, is_coop_beginner:text, is_follow:record, coop_level:record, coop_manner:record, member_list_num:record, matching_state:record, com_level_min:record, com_level_max:record
+CMD_WATCH_COOP_MATCHING
+    reads: msgid:text, rqid:number, result:text, group_list:record, member_list:record, member:record, matching_order:number, is_owner:text, pid:number, pname:text, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, has_guestplayer:text, xsession_info:record, xnkid_ab:number, xnkey_ab:number, ina:number, ina_online:number, port_online:number, ab_enet:number, ab_online:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, rating:number, ml_team_name:text, ml_base_team_id:number, manner:text, region:text, team_power_lv:text, league:text, team_power:number, xnaddr:record, division:text, guest_info:record, name:text, is_platform_guest:text, guest_xuid:number, guest_xuid_one:text, guest_psn_user_id:record, side:text, retry_num:number, base_team_id:number, team_name:text, hometown_info:record, nation_id:number, label:text, game_result_wdl:record, LOSE:record, team_id:number, game_result:record, is_pes_league_mode:text, guest_kind:record, is_coop_beginner:record, is_follow:record, coop_level:record, coop_manner:record, member_list_num:record, use_team_id:record, owner_pid:record, group_id:record, group_list_num:record, matching_state:record
+CMD_WATCH_COOP_MATCHING_CONDITION
+    reads: msgid:text, rqid:number, result:text, manner_min:text, manner_max:text, coop_play_level_min:number, coop_play_level_max:number, team_power_level_min:text, team_power_level_max:text
+CMD_WATCH_COOP_ROOM_OPTION
+    reads: msgid:text, rqid:number, result:text, basic_settings:record, room_id:number, room_name:text, clan_name:text, clan_owner_info:record, pid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pname:text, is_coop_beginner:text, is_follow:text, is_com_match:text, is_use_chat:text, is_same_level:text, team_level:text, coop_level:text, is_same_manner:text, coop_manner:text, room_entry_restriction:text, password:text, lang:text, match_settings:record, user_team_id:number, enemy_team_id:number, cpu_level:text, is_game:text, room_phase:text, is_start_count_down:text, countdown_end_time:number, is_stop_countdown:text, is_start_matching:text
+CMD_WATCH_COOP_ROOM_TO_MATCHING_MEMBER
+    reads: msgid:text, rqid:number, result:text, player_index_list:int-array
+CMD_WATCH_COOP_VSCOM_OPPONENT
+    reads: msgid:text, rqid:number, result:text, my_team:record, team_name:text, team_name_short:text, base_team_id:number, team_data:record, squad_id:number, name:text, member_list:number, gameplayer_id:number, uniform_number:number, player_level:number, parameters:record, member_num:number, is_entry_compe:text, coach_id_list:int-array, coach_unique_id_list:int-array, gameplan_data_size:number, gameplan_data:text, team_name_commentary_id:number, com_team:record, side:text, com_level:text, pes_pname:record, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, pid:number, owner_pid:number
+CMD_WATCH_DECIDE_GAMEENV
+    reads: msgid:text, rqid:number, result:text, game_env:record, cpuLevel:text, gametime:number, injury:text, ball_type:number, exGame:text, pkOnOff:text, substitution:number, limitTime:text
+CMD_WATCH_ENTRY_GAME
+    reads: msgid:text, rqid:number, result:text, entry_count:number, entrygame:record, pid:number, entryNum:number, gameNum:record
+CMD_WATCH_ERROR_COOP_ROOM_TO_MATCHING
+    reads: msgid:text, rqid:number, result:text, is_error:text, error_kind:text
+CMD_WATCH_GAMEADDPOINT
+    reads: msgid:text, rqid:number, result:text, player_count:number, player_list:record, pid:number, pes_pname:record, name:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, rating_type:text, rating:number, oldrating:number, rating_boost_type:text, rating_boost_rate:number, rating_compe:number, team_id:number, side:text, contWin_num:record, winner_side:text, gameend_reason:text
+CMD_WATCH_GAMERELAY_CHECK_RES
+    reads: msgid:text, rqid:number, result:text, error_code:text
+CMD_WATCH_MATCHING
+    reads: msgid:text, rqid:number, result:text, player_num:number, member:record, matching_order:number, is_owner:text, pid:number, pname:text, host_addr:record, address_family:number, sa_data:text, reflexive_addr:record, relayed_addr:record, ntl_nat_type:number, has_guestplayer:text, xsession_info:record, xnkid_ab:number, xnkey_ab:number, ina:number, ina_online:number, port_online:number, ab_enet:number, ab_online:number, xuid:number, xuid_one:text, psn_user_id:record, account_id:number, online_id:text, is_valid_cache:text, npid:record, handler:record, data:text, term:number, dummy:number, opt:number, reserved:number, rating:number, ml_team_name:text, ml_base_team_id:number, manner:text, region:text, team_power_lv:text, league:text, team_power:number, xnaddr:record, division:text, guest_info:record, name:text, is_platform_guest:text, guest_xuid:number, guest_xuid_one:text, guest_psn_user_id:record, side:text, retry_num:number, base_team_id:number, team_name:text, hometown_info:record, nation_id:number, label:text, game_result_wdl:record, LOSE:record, team_id:number, game_result:record, is_pes_league_mode:record, matching_state:text, is_special_match:text, special_match_rate:number, ping:number, is_first_rookie_match:text
+CMD_WATCH_MATCHING_CONDITION
+    reads: msgid:text, rqid:number, result:text, rating_min:number, rating_max:number, manner_min:text, manner_max:text
+CMD_WATCH_MYCLUB_AUCTION_SCOUT_DETAIL
+    reads: msgid:text, rqid:number, result:text, update_auction_scout_detail:record, auction_agent_id:number, price_now:number, bid_num:number, auction_state:text, is_finished:text, successful_bid_pid:number, is_bid_user_max:text, second_price:number, third_price:number, my_price:number, reservation_price:number
+CMD_WATCH_NOTICE
+    reads: msgid:text, rqid:number, result:text, data:text
+CMD_WATCH_ROOMSTATE
+    reads: msgid:text, rqid:number, result:text, event:text, owner_pid:number, state:text, password:text
+CMD_WATCH_SERVERMATCHEND
+    reads: msgid:text, rqid:number, result:text, limit_time:number
+CMD_WATCH_SYSTEM_NOTICE
+    reads: msgid:text, rqid:number, result:text, data:text
+CMD_WATCH_TEXTCHAT
+    reads: msgid:text, rqid:number, result:text, channel:text, from_pid:number, name:text, statement:text

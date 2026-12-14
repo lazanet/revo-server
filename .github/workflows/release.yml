@@ -1,0 +1,143 @@
+name: Release
+
+# A pushed v* tag builds the server (Linux and Windows) and the client hook
+# and publishes them as a GitHub Release; a manual run builds them as workflow
+# artifacts only. Branch pushes do not run it.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  server:
+    name: revoserver (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ubuntu-22.04 links glibc 2.35, so the binary runs on any
+          # distribution at least that new. Not a musl build.
+          - { name: linux-x86_64, os: ubuntu-22.04, exe: revoserver }
+          - { name: windows-x86_64, os: windows-latest, exe: revoserver.exe }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+      - name: Version label
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then v="${GITHUB_REF_NAME}"; else v="dev-${GITHUB_SHA::8}"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - run: cargo build --release -p pes-server
+      - name: Package
+        shell: bash
+        run: |
+          d="revoserver-${VERSION}-${{ matrix.name }}"
+          mkdir "$d"
+          cp "target/release/${{ matrix.exe }}" "$d/"
+          [ "${{ runner.os }}" = Linux ] && strip "$d/revoserver"
+          cp revoserver.toml "$d/revoserver.example.toml"
+          cp LICENSE "$d/LICENSE"
+          cat > "$d/README-first-steps.txt" <<'EOF'
+          RevoServer - first steps
+
+          1. Copy revoserver.example.toml to revoserver.toml and edit it.
+             advertise_ip must be an address the game machine can reach.
+             Enable the [[titles]] entries for the games you want to serve.
+          2. Run:   revoserver --config revoserver.toml
+             (revoserver --help lists the options.)
+          3. Point the game at the server with the client hook
+             (pes-dnshook, a separate download): put dinput8.dll and
+             pes-dnshook.toml in the game directory.
+
+          Full instructions: docs/setup.md in the source repository.
+          EOF
+          (cd "$d" && sha256sum "${{ matrix.exe }}" > SHA256SUMS)
+          if [ "${{ runner.os }}" = Linux ]; then
+            tar czf "$d.tar.gz" "$d"
+          else
+            7z a -tzip "$d.zip" "$d" > /dev/null
+          fi
+          ls -l "$d".*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revoserver-${{ matrix.name }}
+          path: revoserver-*-${{ matrix.name }}.*
+          if-no-files-found: error
+          retention-days: 30
+
+  # Built with the MinGW toolchain, because tools/dnshook/build.rs adds the
+  # linker flag that keeps the 32-bit export names undecorated only for the gnu
+  # target. The MSVC target is not used for the hook.
+  hook:
+    name: client hook (Windows DLL)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu,i686-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: hook
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mingw-w64
+      - name: Version label
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then v="${GITHUB_REF_NAME}"; else v="dev-${GITHUB_SHA::8}"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - run: |
+          cargo build --release -p pes-dnshook --target x86_64-pc-windows-gnu
+          cargo build --release -p pes-dnshook --target i686-pc-windows-gnu
+      - name: Package
+        run: |
+          d="pes-dnshook-${VERSION}-windows"
+          mkdir -p "$d/x86" "$d/x64"
+          cp target/i686-pc-windows-gnu/release/pes_dnshook.dll "$d/x86/dinput8.dll"
+          cp target/x86_64-pc-windows-gnu/release/pes_dnshook.dll "$d/x64/dinput8.dll"
+          i686-w64-mingw32-strip "$d/x86/dinput8.dll"
+          x86_64-w64-mingw32-strip "$d/x64/dinput8.dll"
+          cp tools/dnshook/pes-dnshook.toml "$d/"
+          cp LICENSE "$d/LICENSE"
+          cat > "$d/README-first-steps.txt" <<'EOF'
+          Copy dinput8.dll and pes-dnshook.toml into the game directory.
+          Use x86/dinput8.dll for PES 2013 and PES 2017 (32-bit), and
+          x64/dinput8.dll for PES 2021 (64-bit). Edit pes-dnshook.toml so
+          "to" is the address of your server. On Linux the library must be loaded as a native
+          override of dinput8. Details: tools/dnshook/README.md.
+          EOF
+          (cd "$d" && sha256sum x86/dinput8.dll x64/dinput8.dll > SHA256SUMS)
+          zip -r "$d.zip" "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes-dnshook-windows
+          path: pes-dnshook-*-windows.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [server, hook]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --generate-notes ./*

@@ -1,0 +1,18 @@
+[package]
+name = "pes-storage"
+description = "Durability and write-behind persistence for PES lobby servers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pes-world.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+crc32fast = "1"
+
+[dev-dependencies]
+tempfile = "3"

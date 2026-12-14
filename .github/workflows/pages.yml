@@ -1,0 +1,53 @@
+name: Pages
+
+# Builds the static site in site/ from README.md, STATUS.md, CONTRIBUTING.md and
+# docs/, and publishes it with GitHub Pages. In the repository settings, set
+# Pages > Source to "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "README.md"
+      - "STATUS.md"
+      - "CONTRIBUTING.md"
+      - "docs/**"
+      - "img/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'lazanet/revo-server'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save marked@12.0.2 @fortawesome/fontawesome-free@6.5.2
+      - run: SITE_COPY_IMG=1 node site/build.mjs site/dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    if: github.repository == 'lazanet/revo-server'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

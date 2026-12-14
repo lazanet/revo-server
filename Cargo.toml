@@ -1,0 +1,82 @@
+[workspace]
+resolver = "2"
+members = ["crates/pes-proto", "crates/pes-world", "crates/pes-runtime", "crates/pes-storage", "crates/pes-storage-sqlite", "crates/pes-identity", "crates/pes-era-fixedbinary", "crates/pes-era-keyvalue", "crates/pes-service-gate", "crates/pes-stun", "crates/pes-server", "crates/pes-bench", "crates/pes-proxy", "crates/pes-relay", "crates/pes-turn", "crates/pes-gamedata", "tools/dnshook", "tools/fl27-online"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+authors = ["lazanet / PLAY-Serbia"]
+repository = "https://github.com/lazanet/revo-server"
+
+[workspace.dependencies]
+pes-proto = { path = "crates/pes-proto" }
+pes-world = { path = "crates/pes-world" }
+pes-runtime = { path = "crates/pes-runtime" }
+pes-storage = { path = "crates/pes-storage" }
+pes-storage-sqlite = { path = "crates/pes-storage-sqlite" }
+pes-identity = { path = "crates/pes-identity" }
+pes-era-fixedbinary = { path = "crates/pes-era-fixedbinary" }
+pes-era-keyvalue = { path = "crates/pes-era-keyvalue" }
+pes-service-gate = { path = "crates/pes-service-gate" }
+pes-stun = { path = "crates/pes-stun" }
+pes-relay = { path = "crates/pes-relay" }
+pes-turn = { path = "crates/pes-turn" }
+pes-gamedata = { path = "crates/pes-gamedata" }
+pes-server = { path = "crates/pes-server" }
+pes-bench = { path = "crates/pes-bench" }
+pes-dnshook = { path = "tools/dnshook" }
+md-5 = { version = "0.10", default-features = false }
+sha2 = { version = "0.10", default-features = false }
+aes = "0.8"
+blowfish = "0.9"
+hmac = "0.12"
+base64 = "0.22"
+subtle = "2"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "macros", "sync", "time", "signal", "fs"] }
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+rmpv = "1"
+getrandom = "0.4"
+# Ed25519 verification for the signed login ticket; already in the lock
+# through the relay's TLS stack, so it adds no new package.
+ring = { version = "0.17", default-features = false, features = ["alloc"] }
+argon2 = "0.5"
+password-hash = { version = "0.5", features = ["getrandom"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# rustls, not native-tls: no OpenSSL to cross-build for the ARMv6 target
+# described in docs/architecture-review.md section 8.
+socket2 = "0.6"
+libc = "0.2"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = "1"
+webpki-roots = "1"
+
+# Tuned for the ARMv6 target described in docs/architecture-review.md section 8.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# Unwind, so a panic ends the task it happened in. With abort, one bad packet
+# on one connection would take every game on the server down with it. The
+# runtime tasks that own a World are the exception: main.rs exits the process
+# when one of them ends, so a supervisor restarts it.
+panic = "unwind"
+strip = true
+
+# Argon2 unoptimized takes over a second a hash. Logins share four slots and
+# give up after five seconds (`pes_identity::password::VERIFY_WAIT`), so
+# parallel tests in a debug build occasionally refused a correct password.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

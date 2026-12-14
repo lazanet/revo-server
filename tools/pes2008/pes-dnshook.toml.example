@@ -1,0 +1,57 @@
+# pes-dnshook.toml for PES 2008. Copy it beside PES2008.exe as
+# pes-dnshook.toml, with tools/dnshook's x86 build beside it as dinput8.dll,
+# and put the server's address in `to` and the game's CD key in `code`.
+log = "pes-dnshook.log"
+default = "system"
+mode = "watch"
+# Logs every key the game opens; worth keeping on until a first run has shown
+# which ones PES 2008 reads.
+log_registry = true
+
+# PES 2008. Two of the host names in PES2008.exe (READ) are dialled by the
+# game: the game server, on 11881 (0xb193a2), and the STUN host of its network
+# test, which PES 2009 shares. The third, pes2008web, is a page the game opens
+# in the system browser when a server refuses its version (0xbb5810), so it
+# needs no entry.
+[[server]]
+hosts = [
+    "pes7pcgate-e.winning-eleven.net",
+    "pes7stun-e.winning-eleven.net",
+]
+to = "203.0.113.7"
+exe = ["PES2008.exe"]
+
+# The packed executable fills its import table itself; without this range no
+# lookup reaches the hook (OBSERVED: the network test found no server).
+[[import_table]]
+range = "0xcda000-0xcda800"
+exe = ["PES2008.exe"]
+
+# The save-data worker's timer period, as PES 2009's disk-timer patch.
+[[patch]]
+address = "0xa8a654"
+expect = "6a10"
+bytes = "6a00"
+note = "save-data worker polls instead of waiting on a timer APC"
+exe = ["PES2008.exe"]
+
+# The client's own registration-code check (0xc9d940) rejected the
+# installed retail key (OBSERVED in a debugger; why is not read), and the login
+# form refused it without dialling anything. This makes the check pass; the
+# key is still what the client sends in 0x3003.
+[[patch]]
+address = "0xc9d940"
+expect = "558bec"
+bytes = "b001c3"
+note = "the registration code check accepts the installed key"
+exe = ["PES2008.exe"]
+
+# PES 2008 CD key. The installer writes these three values; `code` is the key
+# without its dashes, 20 characters (OBSERVED in an installed prefix).
+[[registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2008'
+[registry.values]
+code = "XXXXXXXXXXXXXXXXXXXX"
+installdir = "%GAME_DIR%"
+[registry.defaults]
+version = "1.00.0000"

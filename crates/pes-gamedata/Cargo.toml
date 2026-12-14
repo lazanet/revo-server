@@ -1,0 +1,19 @@
+[package]
+name = "pes-gamedata"
+description = "Reads game data out of an operator's own PES 2021 and PES 2013 installs"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+flate2.workspace = true
+thiserror.workspace = true
+
+[[bin]]
+name = "revoserver-gamedata"
+path = "src/bin/pes-gamedata.rs"
+
+[dev-dependencies]
+tempfile = "3"

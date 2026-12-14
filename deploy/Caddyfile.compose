@@ -1,0 +1,26 @@
+# Caddy inside deploy/docker-compose.yml. The site address is https:// so Caddy
+# does not bind port 80, which the key-value discovery service owns; the
+# certificate comes from the TLS-ALPN challenge on 443. CHANGE the hostname.
+{
+	auto_https disable_redirects
+}
+
+https://pes.example.com {
+	encode gzip
+	reverse_proxy revoserver:8080
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+# Plain HTTP for the fixed-binary titles' in-game browser (PES5, WE9, PES6,
+# WE2007), reached by the downloaded toml's move of port 80 to 8081
+# ([web] browser_port). Only the ranking, group and PES5 player pages pass;
+# everything else, including the account panel, answers 404 here.
+http://:8081 {
+	@pages path /ranking/* /pes5ec/ranking/* /pes5ec/pinfo/send_player_info.html
+	handle @pages {
+		reverse_proxy revoserver:8080
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

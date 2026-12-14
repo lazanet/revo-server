@@ -1,0 +1,95 @@
+# pes-dnshook.toml for Pro Evolution Soccer 4 (PC, 1.10).
+#
+# Install tools/dnshook as dinput8.dll beside PES4.exe and copy this file there
+# as pes-dnshook.toml. PES4.exe imports DINPUT8.DirectInput8Create (READ, its
+# import table), and so does settings.exe, so both load the hook and both see
+# the registry answered below. A third-party loader patched into the entry point
+# (LoadLibraryA at 0x9a4fe0) is not a proxy library, so the two do not collide.
+#
+# PES4 resolves no host names in its network path and talks to no server: its
+# only WININET import is InternetGetConnectedState, and the Direct IP address
+# reaches inet_addr as a dotted string (READ, docs/pes4-network.md). So there
+# is no [[server]] entry here. The hook answers the registry, which spares a
+# player the .reg file and an administrator account, and, with the [pes4]
+# table at the end uncommented, pairs the two players through a server's relay
+# so neither needs port forwarding.
+
+log = "pes-dnshook.log"
+default = "system"
+mode = "watch"
+
+# Set to true once to see every key the game opens.
+log_registry = false
+
+# HKLM\SOFTWARE\KONAMI\PES4, the only key PES4.exe reads for itself (READ:
+# RegOpenKeyExA(HKEY_LOCAL_MACHINE, ...) at 0x4022c8 and 0x40234d).
+#
+# installdir (REG_SZ, 0x402f20): the game makes it the current directory and
+# opens installdir + "settings.dat", appended with no separator, so the value
+# needs its trailing backslash. %GAME_DIR% has one. Without the key the game
+# falls back to its own executable's folder plus a backslash, so this value is
+# optional; the scene release's .reg writes "..\Pro Evolution Soccer 4" with no
+# trailing backslash, which puts settings.dat in the parent folder as
+# "Pro Evolution Soccer 4settings.dat" (INFERRED from the string handling, not
+# observed).
+#
+# lang_e, lang_f, lang_g, lang_i, lang_s (REG_DWORD, 0x4023b0): one per
+# language; a language is available when its value is present and not zero.
+#
+# installfrom: written by the release's .reg; no executable in the install
+# contains the name (PES4.exe, settings.exe), so it is left out.
+[[registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES4'
+[registry.values]
+installdir = "%GAME_DIR%"
+lang_e = 1
+lang_f = 1
+lang_g = 1
+lang_i = 1
+lang_s = 1
+
+# Playing through a relay (step one of the plan in docs/coverage.md).
+# Both players name the same code and the same server; one hosts, one joins.
+# The server's [pes4] section runs the pairing service on `server`'s port and
+# hands each side one end of a relay pair (crates/pes-relay/src/rendezvous.rs).
+#
+# Host: plays "host" in the network menu as usual. The hook remembers the
+# socket bound to game_port, punches from it to its relay end (which latches
+# it in the relay and opens its NAT), and sends the accept/decline reply,
+# which PES4 sends from a fresh socket (0x40e220, 0x40e2d0, READ), through
+# that socket so the relay accepts it.
+#
+# Join: the hook writes direct_ip into settings.dat 0x2cc (checksum at offset 2
+# recomputed) before the game reads it; open Direct IP, confirm the address,
+# and join. Datagrams to direct_ip:game_port go to the relay end, and replies
+# from it are reported as coming from direct_ip:game_port, which is what the
+# client's check at 0x8c6cf0 compares (READ). settings.dat must already exist
+# (the game writes it when the Direct IP editor is confirmed); otherwise type
+# direct_ip in the editor once.
+#
+# Environment variables win over the file, so two instances sharing one game
+# folder can be the two players: DNSHOOK_PES4_ROLE=host|join and
+# DNSHOOK_PES4_CODE=<code>.
+#
+# With `seat` set, role, code and server are left out and read from the
+# panel's seat when the game starts. The hook reads the seat again every 15 s
+# and follows a new code there, as when a match's joiner changes. While the
+# panel holds no match (the seat answers 404) the game starts anyway and the
+# hook asks again every 2 s, logging that it waits. The panel's "Download game
+# files" zip carries this file with the player's own seat address.
+# DNSHOOK_PES4_SEAT=<seat-url> wins over the file; a local client-run script sets it
+# for developers.
+#
+# [pes4]
+# seat = "http://panel.example:8080/pes4/seat/917309"   # role, code and server then optional
+# role = "host"                 # "host" or "join"
+# code = "friday-match"         # 1-32 letters, digits, '-', '_' or '.'
+# server = "203.0.113.7:15739"  # the pairing service, an IPv4 address and port;
+#                               # DNSHOOK_PES4_SERVER wins (a local client-run script sets it)
+# game_port = 5739              # settings.dat 0x30c; 5739 unless changed in settings.exe
+# direct_ip = ""                # join: what Direct IP is set to; empty is server's address
+#                               # (required when the seat supplies the server).
+#                               # Any IPv4 works, since replies are reported from it;
+#                               # an unroutable one (192.0.2.1) proves the relay carried it.
+# settings = "settings.dat"     # relative to this folder (installdir above)
+# exe = ["PES4.exe"]            # settings.exe loads the hook too and must not pair

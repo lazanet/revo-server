@@ -1,0 +1,23 @@
+# PES2017.exe (PE32), the retail file on disk.
+# The URL kind (`urltype`) each HTTP command's request carries, by
+# tools/pes2017-command-schema.py --urltypes: the first default after the
+# command's name in its codec block. OBSERVED (static); RANK, DIVISION_RANK
+# and AUTH_STEAM also match a live server's URL list, and PES 2021 installs
+# the same kind for every command the two share
+# (corpus/pes2021/reference/http-urltypes.txt).
+# The client fetches each command from the URL list entry of this kind, so a
+# kind the list does not name fails that command inside the client.
+#
+CMD_AUTH_STEAM AUTH_STEAM
+CMD_END_STEAM_STORE STEAM_STORE_END
+CMD_GET_AVATAR_HTTP AVATAR
+CMD_GET_DIVISION_RANKING DIVISION_RANK
+CMD_GET_DIVISION_RANKING_BYID_CLIENT DIVISION_RANK_BYID
+CMD_GET_DLC_FILELIST FLOW
+CMD_GET_MYCLUB_RANKING MYCLUB_RANKING
+CMD_GET_MYCLUB_RANKING_BYID_CLIENT MYCLUB_RANKING_BYID
+CMD_GET_RANKING RANK
+CMD_GET_RANKING_BYID_CLIENT RANK_BYID
+CMD_GET_STEAM_STORE_STATE STEAM_STORE_STATE
+CMD_SEND_AUTHORIZATION_CODE WEB_API
+CMD_START_STEAM_STORE STEAM_STORE_START

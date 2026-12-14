@@ -1,0 +1,31 @@
+# pes-dnshook.toml for PES 2009, as the account panel generates it for a
+# deployment serving pes2009 with own_ports = { http = 20080, https = 20443 }
+# and stun_port set. Copy it beside pes2009.exe as pes-dnshook.toml, with
+# tools/dnshook's x86 build beside it as dinput8.dll, and put the server's
+# address in `to` and the game's serial in `code`.
+log = "pes-dnshook.log"
+default = "system"
+mode = "watch"
+
+# PES 2009. The game server's host, its web host (HTTP and HTTPS, the TLS
+# stripped so the server's plain web ports take both) and its STUN host.
+[[server]]
+hosts = [
+    "pes09pcgate-e.winning-eleven.net",
+    "pes2009web.winning-eleven.net",
+    "pes7stun-e.winning-eleven.net",
+]
+to = "203.0.113.7"
+tls = "strip"
+ports = { 80 = 20080, 443 = 20443 }
+exe = ["pes2009.exe"]
+
+# PES 2009 CD key. The installer writes these three values (its MSI's
+# Registry table); `code` is the serial as printed, with its dashes.
+[[registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2009'
+[registry.values]
+code = "XXXX-XXXX-XXXX-XXXX-XXXX"
+installdir = "%GAME_DIR%"
+[registry.defaults]
+version = "1.00.0000"

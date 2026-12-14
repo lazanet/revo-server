@@ -1,0 +1,67 @@
+PES 2013 quick match: the introduction's member record, and the search settings.
+
+Read out of the unpacked image, not from traffic. The client builds a field
+descriptor table on the stack at 0x62d3c0, sixteen bytes per entry, holding the
+field name pointer at +0 and a type code at +4. The type codes are the client's
+own: 4 and 5 are integers, 9 is text. Every name below is a string in the
+.rdata cluster at 0x14308a4-0x1430aa4, which holds this command's vocabulary and
+nothing else.
+
+Four fields are listed as unresolved: their type code is written through an
+instruction form this read does not follow, not because the field is in doubt.
+
+member record, in the client's own order
+    pid                  number
+    matching_order       number
+    name                 text
+    nickname_id          number
+    manner               text
+    is_owner             text
+    has_guestplayer      text
+    side                 text
+    is_leader            text
+    is_begin             text
+    rating               number
+    ml_rating            number
+    ml_team_name         text
+    ml_base_team_id      number
+    team_power           number
+    ml_team_type         unresolved
+    country              unresolved
+    area                 unresolved
+    is_restricted        unresolved
+    ntl_nat_type         number
+    host_addr            unresolved
+    reflexive_addr       unresolved
+    relayed_addr         text
+    ping_result          unresolved
+
+alongside the list
+    player_num           the member count, as in the later generations
+    member[              the list separator, so member is a list of records
+    try_info             try_count, ping, ping_add
+    derby_income
+
+qmatchsetting, the search settings the client sends
+    type, player_num, game_time, has_guestplayer, is_rating, is_coach_mode,
+    pass_level, is_pass_level, is_team_power
+    written with the ={ separator at 0x1430920, so it goes out as a nested
+    record rather than as dotted keys.
+
+error tokens, from the command table at 0x1415d08
+    CMD_START_QUICKMATCH_NTL:
+        ERR_QMATCH_STARTMATCHING, ERR_QMATCH_NOTICE, ERR_QMATCH_PRECONNECT,
+        ERR_QMATCH_CANCELED, ERR_QMATCH_CONNECTFAILED, ERR_GETPLAYERFAIL,
+        ERR_PING_FAILED, ERR_PLAYERNOTEXIST, ERR_REFUSED, ERR_CHECK_LANG,
+        ERR_CHECK_GUEST, ERR_CHECK_CPU, ERR_CHECK_NATTYPE,
+        ERR_CHECK_BLACKLIST, ERR_CHECK_PASSLEVEL
+    CMD_CANCEL_STARTQUICKMATCH_NTL:
+        ERR_MATCHPHASE, ERR_NOTFOUNDCLIENT
+    CMD_WATCH_MATCHING_CONDITION:
+        ERR_DATABASE, ERR_INVALIDARG
+
+The command each group belongs to is inferred from .rdata locality and from the
+error table, not observed: the names sit in one contiguous cluster with
+CMD_CANCEL_STARTQUICKMATCH_NTL and qmatchsetting is CMD_START_QUICKMATCH_NTL's
+one request field in the extracted schema. Nothing here has been checked against
+traffic, because no capture of a completed PES 2013 pairing exists.

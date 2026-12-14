@@ -1,0 +1,242 @@
+PES 2014 top menu and server-record tables, read out of the running image
+(image written by tools/dnshook dump_image, 2026-10-22; base 0x400000). Every address is a
+virtual address in that image. Evidence: READ. See docs/pes2014-bringup.md,
+"Why the main menu is offline", for what each table means.
+
+== Top-menu item tables
+   Stride 0x20: id, level (1 MATCH, 2 FOOTBALL LIFE, 3 COMPETITION, 0 gear
+   menu), flags, text id, ..., icon, name pointer. Built into the menu by
+   0x851010 (TopModeSelect, constructor 0x853510); the builder reads five flags
+   (below) and leaves out the items named here. A group ends at id 65535.
+
+-- group at 0x1fe3050
+   0x1fe3050  id   2  level 1  text 0xc80168  name 'exhibition'           
+   0x1fe3070  id   3  level 1  text 0xc8013e  name 'exhibition'           
+   0x1fe3090  id   4  level 1  text 0xc8013e  name 'exhibition'           
+   0x1fe30b0  id   5  level 1  text 0xc8013e  name 'exhibition'           
+   0x1fe30d0  id   6  level 1  text 0xc8013e  name 'exhibition'           
+-- group 2 ends
+   0x1fe3110  id  12  level 1  text 0xc80169  name 'exhibition'           
+   0x1fe3130  id  13  level 1  text 0xc8013f  name 'exhibition'           
+   0x1fe3150  id  14  level 1  text 0xc8013f  name 'exhibition'           
+   0x1fe3170  id  15  level 1  text 0xc8013f  name 'exhibition'           
+   0x1fe3190  id  16  level 1  text 0xc8013f  name 'exhibition'           
+-- group 3 ends
+   0x1fe31d0  id   1  level 1  text 0xc8013a  name ''                     
+   0x1fe31f0  id   7  level 1  text 0xc8013b  name 'quick'                skipped while sys+0x40 == 0
+   0x1fe3210  id   8  level 1  text 0xc80138  name 'freelobby'            skipped while sys+0x40 == 0
+   0x1fe3230  id   9  level 1  text 0xc80165  name 'multilobby'           skipped while sys+0x3c == 0
+   0x1fe3250  id  11  level 1  text 0xc8013c  name ''                     
+-- group 4 ends
+   0x1fe3290  id  19  level 2  text 0xc80141  name 'offnew'               
+   0x1fe32b0  id  20  level 2  text 0xc80141  name 'offload'              
+-- group 5 ends
+   0x1fe32f0  id  22  level 2  text 0xc80142  name 'offnew'               
+   0x1fe3310  id  23  level 2  text 0xc80142  name 'offload'              
+-- group 6 ends
+   0x1fe3350  id  18  level 2  text 0xc80141  name ''                     
+   0x1fe3370  id  21  level 2  text 0xc80142  name ''                     
+   0x1fe3390  id  24  level 2  text 0xc80143  name 'masterleagueonline'   
+-- group 7 ends
+   0x1fe33d0  id  39  level 3  text 0xc8012c  name 'offnew'               
+   0x1fe33f0  id  40  level 3  text 0xc8012c  name 'offload'              
+-- group 8 ends
+   0x1fe3430  id  42  level 3  text 0xc80147  name 'offnew'               
+   0x1fe3450  id  43  level 3  text 0xc80147  name 'offload'              
+-- group 9 ends
+   0x1fe3490  id  48  level 3  text 0xc80148  name 'offnew'               
+   0x1fe34b0  id  49  level 3  text 0xc80148  name 'offload'              
+-- group 10 ends
+   0x1fe34f0  id  45  level 3  text 0x116017e  name 'offnew'               
+   0x1fe3510  id  46  level 3  text 0x116017e  name 'offload'              
+-- group 11 ends
+   0x1fe3550  id  52  level 3  text 0xc80166  name 'offnew'               
+   0x1fe3570  id  53  level 3  text 0xc80166  name 'offload'              
+-- group 12 ends
+   0x1fe35b0  id  55  level 3  text 0xc80167  name 'offnew'               
+   0x1fe35d0  id  56  level 3  text 0xc80167  name 'offload'              
+-- group 13 ends
+   0x1fe3610  id  38  level 3  text 0xc8012c  name ''                     
+   0x1fe3630  id  41  level 3  text 0xc80147  name ''                     
+   0x1fe3650  id  44  level 3  text 0x116017e  name ''                     
+   0x1fe3670  id  47  level 3  text 0xc80148  name ''                     
+   0x1fe3690  id  50  level 3  text 0xc80144  name 'compeonline'          
+   0x1fe36b0  id  51  level 3  text 0xc80166  name ''                     
+   0x1fe36d0  id  54  level 3  text 0xc80167  name ''                     
+-- group 14 ends
+
+   Ids 24 (masterleagueonline) and 50 (compeonline) are the online entries of
+   FOOTBALL LIFE and COMPETITION; the builder code that filters the level 2 and
+   level 3 groups was not traced, only the MATCH loop and the gear menu loop.
+
+== The gear menu (option_* icons)
+   Sub-menu icons by index, strings at 0x1b20f74..: option_information,
+   option_setting, option_online, option_myPes, option_weCrack, option_live,
+   option_exit. The gear items above map to them (info -> information,
+   onlinesettings -> online).
+
+== The five flags
+   Read once per build by 0x851010 from the system object (pointer at
+   0x2101e98, accessor 0xbfca80): +0x40 -> local 1, +0x3f -> 5, +0x3e -> 4,
+   +0x3d -> 3, +0x3c -> 2. The object's constructor (0xbfd140) zeroes all five.
+   The same five bytes also gate 151 save-flag entries (table at 0x1ffd300, 12
+   bytes each: category 0-5, two ids; the walker is at 0x9e81b0), 117 of them
+   category 0 (+0x3c) and 6 of category 4 (+0x40).
+   No instruction in the image was found that writes a non-zero value to them
+   through the accessor (scans of every call site, the common store shapes, and
+   the object's own methods). a local client-run script watches
+   them in a running client instead.
+
+== Mode choice screens (modeMainMenuOn / modeMainMenuOff)
+   0x87dd80  MenuModeChoiceBase constructor; picks its table from sys+0x20 (the
+             scene id); the default is modeMainMenuOff.bin and
+             modeMainMenuOffLicence.bin (descriptor 0x1fe6370).
+   0x9862d0  MenuModeChoiceOnlineBase constructor (vtable 0x1b6400c); descriptor
+             0x1ff7034, modeMainMenuOn.bin.
+   Derived: MainMenuChoiceCompe 0x1b382e4, MainMenuChoiceLeague 0x1b383c4,
+   MainMenuChoiceBL 0x1b8d0f4, MainMenuChoiceMl 0x1b90054 (offline);
+   OnlineCompeMainMenuChoiceBase 0x1b640f4, OnlineMlMainMenuChoice 0x1b955e4,
+   MOMLobbyRoomMainChoice 0x1b95c84, OnlineLobbyRoomMainChoice 0x1b97a7c (online).
+   These are the choice screens under a mode, chosen by which flow created
+   them. They are not the top menu.
+
+== Server records (what the client keeps from CMD_GET_SVRLIST)
+   0xa7e600  result handler of CMD_GET_SVRLIST: for each entry calls 0xab8500
+             (type string, address string, port, svrgid).
+   Records are 0x40 bytes: type string +0x00, address string +0x1c, port +0x38,
+   gid +0x3c. 0xab6270 (type, nth) returns the address, 0xab6320 (type, nth) the
+   port, 0xab61e0 counts the records of a type.
+   Type table at 0x200f050 (used by the connect step 0xacb3e2..0xacb411):
+              id 0 -> GATE, id 1 -> ACCOUNT, id 2 -> MENU
+   Only GATE, ACCOUNT and MENU are looked up. A "VDPCHAT" entry is handed to
+   0x91d7f0 instead (0xab8500 compares the type with the string at 0x1bebdd4). A
+   LOBBY entry is stored and never looked up.
+
+== Version values
+   0xc02970  version singleton (0x2101eec): the game version string at 0x1c4cf38
+             is "1.00", parsed into the integer 100; five data pack slots start
+             at "0.00" (0).
+   0xa7e210  result handler of CMD_GET_SVRVERSION: copies version, patch_version,
+             dlc_version and eula_version into the connection object's strings
+             at +0x0c, +0x28, +0x44, +0x60; 0xab6020 then parses a further string
+             of that object with atof into a float at +8.
+   The comparison that raises "There is a new Data Pack available" was not found.
+
+== Which flag gates which item (READ, 2026-10-23, decompile of 0x851010)
+   The builder copies the five bytes into locals once per build and tests them
+   per table group:
+     +0x40 == 0  skips ids 7 (quick) and 8 (freelobby) in the MATCH group, ids
+                 0x3e and 0x3f (info, onlinesettings) in the gear group, and
+                 selects text id 0xc8016b instead of 0xc8012b for the entries
+                 of the group at 0x1fe3848 when +0x3c is also 0
+     +0x3c == 0  skips id 9 (multilobby)
+     +0x3d == 0  skips id 0x18 (24, masterleagueonline), group at 0x1fe3350
+     +0x3e == 0  skips id 0x32 (50, compeonline), group at 0x1fe3610
+     +0x3f == 0  skips id 0x41 in the gear group
+   So the bytes are per-feature online switches, not one switch.
+
+== Writers of the five bytes (READ, 2026-10-23)
+   The object is 0x104 bytes, built by 0xbfd270 (allocation) and 0xbfd140
+   (constructor, which also stores the global at 0x2101e98 and zeroes +0x3c and
+   +0x40); 0xbfd200 clears the global. The constructor's `[esi]` is a pointer to
+   the string "unknown", not a vtable, and the class has no other method
+   between 0xbf8000 and 0xc08000 that stores at +0x3c..+0x40.
+   Scan of the whole .text (0x401000-0x1a84000): every function that calls
+   0xbfca80 or reads the global and also stores at [reg+0x3c..0x40] is one of
+   14; each was decompiled or disassembled and writes a different object
+   (0x8396d8, 0xb01920, 0xb27f80, 0xc28a30, 0x58bbe0, 0x5ecb60, 0x182b770,
+   0x1826ba0, 0x1757580, 0x1793be0, 0x1756540, ...). A forward scan from every
+   `call 0xbfca80` (40 instructions, following copies of eax) found one store
+   to those offsets, in 0x1756540, again on another object. No store in the
+   image sets any of the five bytes except the constructor's zeroing.
+   Not covered: a block copy into the object, and code outside .text.
+
+== Connect step (READ)
+   0xacb3e2-0xacb423: the connection object's type string (from 0xacaf60 on
+   [state+0x60]) and index ([state+0x64]) are looked up in the server-list
+   records by 0xab6320 (port) and 0xab6270 (address). The only call site in the
+   image is this one, so the record used is whichever type the state names.
+
+== Other readers of the five bytes (READ, 2026-10-23)
+   Scan of every `call 0xbfca80` followed by a load at +0x3c..+0x40, plus the
+   builder and the save-flag walker. Each reads, none writes:
+     0x847dd0  a dialog constructor: stores +0x3f in its own byte and picks one
+               of two text/layout pairs by it
+     0x990900  tests +0x3e
+     0xaa8e0a  creates an 8-byte helper object only when +0x3c is non-zero
+     0xb81bca  compares +0x40 with zero
+     0x9e8170  the save-flag walker (table 0x1ffd300, 151 entries of 12 bytes,
+               first dword = category): category 0 entries always take
+               effect, category 1..5 only when the byte at +0x3b+category is
+               non-zero. 117 entries are category 1 (+0x3c), so +0x3c is read
+               while save-flag entries are set up, which makes it a broad
+               capability, not only Multi Lobby's switch.
+   The object is a scene/mode descriptor: +0x08 and +0x10 hold small modes,
+   +0x18/+0x1c the 0x500 x 0x2d0 size, +0x24 the value 0x3c, +0x20 a scene id
+   that indexes a 0x3a-entry table at 0x2025680 (0xbfd000, 0xbfd020 and
+   0xbfd060 are readers of it). Its methods in 0xbfcf40-0xbfd140 set +0x24,
+   +0x28 and +0x2c (each also sets a dirty byte at +0x30..+0x32) and read the
+   scene; none touches +0x3c..+0x40.
+
+== Block copies (READ, 2026-10-23)
+   The constructor allocates 0x104 bytes (0xbfd270). The only `mov ecx,0x41;
+   rep movs` and `push 0x104` sites near the class (0xbab420, 0xbabf62) copy a
+   std container element, not this object. Whole-image searches for a
+   store at +0x3c..+0x40 in the 250 instructions after any `call 0xbfca80` find
+   only stores to other objects (the match-data builder at 0xb01920 writes its
+   own +0x3c..+0x40 from a 0x778e70 query, through [ebx+0x70]). The only
+   references to the global at 0x2101e98 in the image are the accessor, the
+   constructor's store, the destructor's clear (0xbfd206), a null test
+   (0xbfd2a6), a load in 0xbfd2c4 and one in 0xbfccf6.
+
+== Boot reply fields that could carry a flag (READ, 2026-10-23)
+   command-schema.txt lists, for the five boot replies, only: CMD_GET_SVRLIST
+   server_num, svrlist[svrtype, svraddr, svrport, max_player_num, player_num,
+   svrgid]; CMD_GET_URLLIST url_num, ulist[type, url];
+   CMD_GET_SVRVERSION version, patch_version, dlc_version, eula_version;
+   CMD_GET_SVRTIME date; CMD_GET_GLOBALINFOTITLELIST announce_info_list
+   [announce_type, title, announce_id, date], annnounce_info_list_num. No
+   field is named online, service, status, enable, maintenance, menu or mode.
+
+== Information fetch (READ)
+   0xad2700 builds the info URL from the region record (0x200f5f8 base,
+   per-region suffix, language file); 0xb939a0 downloads it over HTTP into a
+   0x4000-byte buffer with a 20 s timeout, and its caller stores state 2 or 4
+   (in the object at +0x50) from the download's result. What the text feeds is not read yet.
+
+== Start-up inputs (READ, 2026-10-23, second pass)
+   Registry: RegOpenKeyExW / RegQueryValueExW / RegCloseKey have one call site each
+   (wrapper 0xc03890, via IAT slots 0x1a84000, 0x1a84008, 0x1a84004). Its only
+   caller is 0xc04040, which reads the value 'code' (string 0x1c4d7c4) of
+   HKLM\SOFTWARE\KONAMI\PES2014 (string 0x1c4d7ac), keeps letters and digits.
+   0xc04040 is called from 0x586ef0 and 0x586f60 only, both inside the start-up
+   check 0x588040 (error box ids 0x6d, 0x7a, then exit). 'installdir' and
+   'version' are not read by the executable.
+   Settings: 0x588960 reads <Documents>\KONAMI\Pro Evolution Soccer 2014\settings.dat
+   (string 0x1abbcdc, 0x168 bytes at 0x20e2988, magic 'WECF' + 0x67; defaults in
+   0x588af0: 0x500 x 0x2d0, mode bits 0x3c, five 0x40-byte profile slots of a
+   16-byte id and 24 wide chars). 0x585330 (the only caller of 0xbfd270, the
+   system object's allocation) copies +0x08 (display mode, via 0xbbbff0), +0x0c and
+   +0xbd (window flag), +0x10, +0x18 and +0x1c (size) from it and stores its address
+   at sys+0xb8. Nothing reaches sys+0x3c..+0x40. sys+0x00 is overwritten with the
+   build string at 0x1f8c000 ('21884M', 'Aug 22 2013').
+   Information text: state machine 0xb93ba0 (state in obj+0x50); 0xb939a0 downloads
+   into obj+0x58 (0x4000 bytes, 20 s); 0xb93b00 polls it and hands the text as a
+   string to [singleton(0xa0d5c0 -> global 0x20fb808)+0x40] via 0xb93930; the result
+   selects the transition names 'proceed' (0x1c3304c), 'error' (0x1c33054) or
+   'return' (0x1c3305c) for 0xb25e80. State 0 compares the current scene name with
+   'topmenu' (0x1c33044). No flag is set.
+
+== Writer search, second pass (READ, 2026-10-23)
+   No store to sys+0x3c..+0x40 anywhere in the image apart from the constructor's
+   zeroing. Covered: every function that calls 0xbfca80 and stores at [reg+0x39..0x40]
+   (20 functions, each on another object; 0x58bbe0, 0x839690, 0xb01920, 0x7ed1xx
+   and 0x182b810 re-checked), the 49 functions that receive the accessor's result in
+   ecx within 14 instructions, lea of [reg+0x30..0x40] in accessor callers, and the
+   byte stores of 0/1/low-register at [reg+0x3c..0x40] in the whole of .text (451,
+   clustered by address: the only runs of three or more distinct offsets are the
+   record builders at 0x6c74dc, 0x7ed2c9, 0x839822, 0xb01a8d, 0xfc683e, 0xfc7c75, none
+   the system object). About forty scene constructors write the scene id (+0x20)
+   inline after the accessor and nothing else of the object (TopModeSelect: 5,
+   0x853510). Scene ids that MenuModeChoiceBase (0x87dd80) switches on: 9, 10,
+   0x12, 0x13, 0x1a, 0x26-0x2f.

@@ -1,0 +1,18 @@
+PES 2013 avatar image (CMD_SET_AVATAR avatar_data), decoded 2026-10-13.
+
+Evidence: the avatars five retail PES 2013 profiles uploaded to this server
+(profile_data key pes2013.avatar), avatar_data_size 12288, avatar_data as hex
+text (24576 characters), avatar_md5 the client's own digest.
+
+Layout (OBSERVED by decoding, every stored avatar renders as a clean face):
+- 64 x 64 pixels, row by row from the top, 3 bytes a pixel.
+- A pixel's 24 bits, most significant first, are four 6-bit fields:
+  blue, green, red, alpha. v = b0 << 16 | b1 << 8 | b2;
+  B = v >> 18 & 63, G = v >> 12 & 63, R = v >> 6 & 63, A = v & 63.
+- Alpha is 63 in every pixel of every stored avatar (opaque).
+- Scale a 6-bit value to 8 bits as x * 255 / 63.
+
+A blank background pixel is 00 00 3F: black, opaque.
+
+Not read from the client: whether PES 2017 and PES 2021 use the same layout
+(their CMD_SET_AVATAR carries the same three fields).

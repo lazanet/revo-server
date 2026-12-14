@@ -1,0 +1,47 @@
+PES 2021 peer commands: the records members exchange on the game relay's
+data ports (port 15 and others), not the server's CMD_* menu commands.
+
+Evidence: field-name strings that sit beside each command's name in the
+client image (offsets are the command-name string's address). Names are READ;
+types and which member sends are not, except where marked OBSERVED (decoded
+off a retail client's own port 15 records, MessagePack in zlib).
+
+Every record has msgid and rqid.
+
+CMD_REVISION_CHECK     OBSERVED: pid(u32) platform_id(str) np_account_id(0) xuid_one(str)
+                       name revision param_check_sum entry_check_sum is_request(0/1)
+CMD_SELECT_SIDE        OBSERVED: pid side (2 before a choice; 0 and 1 are the two sides)
+CMD_RESULT_SIDE        OBSERVED, sent by the room owner: side_list = [ {pid, side} ... ]
+CMD_READY_FLAG         OBSERVED: flag (u16 0x2000, later 0x6000), no pid
+CMD_ALLREADY_FLAG      OBSERVED, sent by the room owner: flag (13)
+CMD_USER_DATA_SYNC     OBSERVED: pid platform_id name pad_no personal_data side("HOME"/"AWAY")
+                       guest_num guest_list([]) f2p("NO") net_link_type game_mode(27)
+CMD_UPDATE_TEAM_SELECT OBSERVED: home_away(0 home) is_category is_decide(1) category_id(88) team_id(174)
+CMD_COMPLETE_TEAM_SELECT OBSERVED, owner: home_team away_team (team ids)
+CMD_TEAM_DATA_SYNC     OBSERVED: side("HOME"/"AWAY") team_data (base64 text, 1.9 to 6 KB; spans several items)
+CMD_MATCH_MENU_STADIUM_LIST OBSERVED, owner: is_fix(0) stadium_id_list(35 ids)
+CMD_MATCH_MENU_UPDATE  0x142888a58  match_data
+CMD_CHANGE_PK_ORDER    0x142884740  side player1 player2
+CMD_ADD_SELECTING_PLAYER_NUM / CMD_SUB_SELECTING_PLAYER_NUM  choiceNo
+CMD_RESULT_SELECTING_PLAYER_NUM 0x142885690 side position_list cursor_id choiceno
+CMD_SYNC_MATCHPLAN_DATA_SINGLE 0x142c0d038 side member_change_0..5 tacticsPlan_kind
+                       formation matchplan_settings multi_tactics_plan confirmed
+CMD_BL_DATA_SYNC       0x14289ebd0  pid is_usable commentary_name nationality name
+                       name_print name_print_national parameter
+CMD_LOST_GUEST         0x142897be8  lost_cursor_id
+CMD_DEMOCHAT           0x142c0cee8  pid chatNo
+CMD_SYNC_COMMENTARY    0x142888fe8  side (the nearby strings are club-stat names, attribution unclear)
+
+Connect step (READ): the room's connect process (`OnlineLobbyConnectMatchSessionMulti`)
+waits up to 60 s for every room member's pid to be in the session's member
+table, which a member's CMD_REVISION_CHECK fills; see STATUS.md.
+
+READY_FLAG stages the owner reported in order (OBSERVED, flag): 0x2000 0x6000
+0x6001 0x6003 0x6103 0x6107 0x610f 0x630f; the owner answers each round with
+CMD_ALLREADY_FLAG (13, 14, 0, 1, 8, 2, 3, 9). Every member reports the same
+stage (the relay's phantoms echo the flag).
+
+Order of the owner's sends in a phantom-filled 11 vs 11 room (OBSERVED):
+REVISION_CHECK, SELECT_SIDE, READY, RESULT_SIDE, ALLREADY, USER_DATA_SYNC,
+[side leader dialog], UPDATE_TEAM_SELECT, COMPLETE_TEAM_SELECT,
+TEAM_DATA_SYNC, MATCH_MENU_STADIUM_LIST, then silence.

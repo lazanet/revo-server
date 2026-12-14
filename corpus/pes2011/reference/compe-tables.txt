@@ -1,0 +1,152 @@
+# PES 2011: the key tables its competition reply parsers build, from tools/pe32-key-tables.py pes2011.exe 0x55f000 0x56a400 0xc7ae50
+# READ. Every key in a table is required; a type is 9 text, 5 u32, 4 i32, 3 u16, 1 u8. A key the parser reads
+# by itself (counts, rank_num, start_rank, rank_count, date, compe_name, team_name by team id) is not a table
+# row and is not listed. The 2011 and 2012 parsers match PES 2013's key for key except where
+# crates/pes-era-keyvalue/src/pes2013_compe.rs says otherwise (legacy_shapes, legacy_side).
+--- table read at 561d25 call 0xc7ae50
+   compe_name type 9 size 0
+   trophy type 9 size 0
+   name type 9 size 0
+   team_id type 3 size 2
+   pid type 5 size 4
+   npid type 9 size 0
+   gameplayer_id type 1 size 15
+   uniform_number type 1 size None
+   injury_data type 3 size 15
+   injury_all type 0 size 0
+   now_yellow_card_count type 0 size 0
+   now_red_card_count type 0 size 0
+   goal type 0 size 0
+   assist type 0 size 0
+   total_yellow_card type 0 size 0
+   total_red_card type 0 size 0
+--- table read at 561d7b call 0xc7ae50
+   cup_file_name type 9 size 0
+--- table read at 56249d call 0xc7ae50
+   rank type 4 size 4
+   team_id type 3 size 2
+   pid type 5 size 4
+   score type 4 size 4
+   npid type 9 size 0
+   name type 9 size 0
+--- table read at 562b5d call 0xc7ae50
+   rank type 4 size 4
+   team_id type 3 size 2
+   pid type 5 size 4
+   assist type 4 size 4
+   npid type 9 size 0
+   name type 9 size 0
+--- table read at 5634dc call 0xc7ae50
+   rank type 4 size 4
+   rank_by_team type 4 size 4
+   team_id type 3 size 2
+   pid type 5 size 4
+   win_count type 4 size 4
+   lose_count type 4 size 4
+   draw_count type 4 size 4
+   point type 4 size 4
+   score type 4 size 4
+   loss type 4 size 4
+   scorediff type 4 size 4
+   update_date type 5 size 4
+   rating type 4 size 4
+   ml_point type 4 size 4
+   continuous_win type 4 size 4
+   npid type 9 size 0
+   is_qualifier type 9 size 0
+   name type 9 size 0
+--- table read at 563c3f call 0xc7ae50
+   start_time type 4 size 4
+   team_id type 3 size 2
+   pid type 5 size 4
+   compe_name type 9 size 0
+   name type 9 size 0
+   trophy type 9 size 0
+   npid type 9 size 0
+--- table read at 563cf0 call 0xc7ae50
+   banner_file_name type 9 size 0
+--- table read at 563d77 call 0xc7ae50
+   cup_file_name type 9 size 0
+--- table read at 5643a5 call 0xc7ae50
+   pid type 5 size 4
+   team_id type 3 size 2
+   member_num type 3 size 4
+   name type 9 size 0
+--- table read at 564691 call 0xc7ae50
+   injury_all type 3 size 2
+   injury_one type 3 size 2
+   uniform_number type 1 size 1
+   now_yellow_card_count type 1 size 1
+   now_red_card_count type 1 size 1
+   gameplayer_id type 5 size 4
+   goal type 3 size 2
+   assist type 3 size 2
+   total_yellow_card type 3 size 2
+   total_red_card type 3 size 2
+--- table read at 564cb3 call 0xc7ae50
+   pid type 5 size 4
+   manner type 5 size 4
+   rating type 5 size 4
+   team_id type 3 size 2
+   name type 9 size 0
+   division type 9 size 0
+   is_guest_player type 9 size 0
+   npid type 9 size 0
+--- table read at 5651da call 0xc7ae50
+   name type 9 size 0
+   pid type 5 size 4
+   team_id type 3 size 2
+   manner type 4 size 4
+   rating type 4 size 4
+   division type 9 size 0
+   last_result type 4 size 4
+   npid type 9 size 0
+--- table read at 565603 call 0xc7ae50
+   is_end type 9 size 0
+   home_pid type 5 size 4
+   away_pid type 5 size 4
+   win_pid type 5 size 4
+--- table read at 565af5 call 0xc7ae50
+   name type 9 size 0
+   pid type 5 size 4
+   team_id type 3 size 2
+   ex_ip type 9 size 0
+   ex_port type 3 size 2
+   in_ip type 9 size 0
+   in_port type 3 size 2
+   has_guestplayer type 9 size 0
+--- table read at 5660bf call 0xc7ae50
+   compe_kind type 9 size 0
+   compe_name type 9 size 0
+--- table read at 566144 call 0xc7ae50
+   banner_file_name type 9 size 0
+--- table read at 567e1a call 0xc7ae50
+   match_id type 5 size 4
+   game_phase type 9 size 0
+--- table read at 56827c call 0xc7ae50
+   trophy type 9 size 0
+   match_count type 9 size 0
+   player_list_num type 4 size 4
+--- table read at 5682d4 call 0xc7ae50
+   cup_file_name type 9 size 0
+--- table read at 568ad0 call 0xc7ae50
+   date type 5 size 4
+--- table read at 568f44 call 0xc7ae50
+   match_count type 9 size 0
+--- table read at 5694bb call 0xc7ae50
+   compe_name type 9 size 0
+   trophy type 9 size 0
+   entry_count type 4 size 4
+   my_result type 9 size 0
+   my_pre_rank type 4 size 4
+   my_team_id type 3 size 2
+--- table read at 5695ad call 0xc7ae50
+   banner_file_name type 9 size 0
+--- table read at 569634 call 0xc7ae50
+   cup_file_name type 9 size 0
+--- table read at 569966 call 0xc7ae50
+   pid type 5 size 4
+   last_result type 4 size 4
+   team_id type 3 size 2
+   npid type 9 size 0
+   name type 9 size 0

@@ -1,0 +1,14 @@
+# PES 2012 gate: first contact, from a retail client (the compatibility layer, tools/dnshook) against a plain TCP listener on 19010.
+# OBSERVED unless marked READ.
+#
+# host            pes12pcgate-e.winning-eleven.net  (hook log: "connecting to <server>:19010")
+# gate port       19010  (READ: the gate-address builder at 0x543380 in the dumped image sets 0x4a42 = 19010
+#                 for its three regional hosts; the fourth case has an empty host and port 0)
+# other dials     3478 (STUN, pes7stun-*), 80 (id.konami.net / info host, TLS stripped)
+# frame           24-byte prefix, digest verified: parses as the PES 2013 framing (Framing::PES2013),
+#                 packet id 0x0060, count 1, 120 bytes; body is Blowfish-ECB under the PES 2010-2013 key
+#                 (LoginCipher::pes2013), the same as PES 2013's 0x0060 gate packet.
+# first command   decrypted body, after a 9-byte length prefix:
+#   rqid=1,timeout=5,svrtype="GATE",lang="EN",client="NETCLIENT",msg="CMD_GET_SVRLIST"
+# the client reconnects and repeats it with timeout=20 (no answer was sent).
+# version         title screen shows "Ver. 1.00" (installed 1.00, 1.01 patch not applied).

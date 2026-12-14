@@ -1,0 +1,32 @@
+# TLS in front of the account panel (crates/pes-server/src/web.rs).
+#
+# The panel itself speaks plain HTTP only - see WebConfig::port's doc in
+# crates/pes-server/src/config.rs for why: a full TLS/certificate stack is a
+# lot of code for a page this small, and this project already draws that line
+# the same way for game clients (tools/tls-front/). A reverse proxy in front
+# is the smaller, more standard answer for a browser-facing page, since it
+# also gets you automatic certificate renewal for free.
+#
+# Caddy gets HTTPS, HSTS and a valid Let's Encrypt certificate from this file
+# alone - no separate certbot step. Point pes.example.com's DNS at this host,
+# open 80 and 443, and run `caddy run --config Caddyfile`.
+#
+# Match this against revoserver.toml:
+#   [web]
+#   port = 8080
+#   bind = "127.0.0.1"          # only this proxy can reach it directly
+#   secure_cookie = true        # safe once TLS is the only way in
+#   public_url = "https://pes.example.com"
+#   trusted_proxies = ["127.0.0.1"]   # believe this proxy's X-Forwarded-For
+
+pes.example.com {
+	encode gzip
+
+	# Caddy sets X-Forwarded-For itself; nothing to configure for that here.
+	reverse_proxy 127.0.0.1:8080
+
+	# One year, and pre-load eligible: safe once every subdomain this
+	# operator runs is also served over TLS, since a browser will refuse
+	# plain HTTP to the whole domain from the moment it sees this header.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+}

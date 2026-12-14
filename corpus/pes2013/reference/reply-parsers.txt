@@ -1,0 +1,253 @@
+# PES 2013 reply parsers, split into the two kinds the client has.
+# Generated from the dump; see docs/pes2013-bringup.md, 'Three shapes'.
+#
+# A per-command parser sits in the function that also sends the command,
+# so the pairing is read straight off the code. A record parser belongs to
+# no command: it reads one record type, on whatever object holds one, and
+# is reused by every command that carries that record. Asking which
+# command owns a record parser is the wrong question; its fields say what
+# it is.
+
+## per-command parsers (11)
+0x54fdc0	CMD_GET_URLLIST
+0x550da0	CMD_DISCONNECT CMD_GET_HTTP CMD_GET_SVRLIST CMD_GET_SVRTIME CMD_GET_SVRVERSION CMD_GET_URLLIST CMD_REG_SVRLIST
+0x551130	CMD_DISCONNECT CMD_GET_HTTP CMD_GET_SVRLIST CMD_GET_SVRTIME CMD_GET_SVRVERSION CMD_GET_URLLIST CMD_REG_SVRLIST
+0x59a960	CMD_GET_COMMU_INDUCEMENT
+0x59b450	CMD_GET_COMMU_INDUCEMENT
+0x5a8970	CMD_GET_PLAYERINFO
+0x62b650	CMD_WATCH_MATCHING_CONDITION
+0x638e60	CMD_GET_COMMU_CARD
+0x6392f0	CMD_GET_COMMU_CARD
+0x645f60	CMD_ADD_FOUL CMD_ADD_SCORE CMD_CHANGE_GAMEPHASE CMD_LEAVE_GAME CMD_REQ_FORFEITEDGAME_REPLY CMD_SEND_ABNORMALEND CMD_SEND_GIVEUP CMD_SEND_ML_GAMEPLAYERS CMD_SEND_NICE CMD_SEND_NICE_TEAMRANK CMD_SET_COMMU_MATCHINFO CMD_SET_FORFEITEDGAMEEND CMD_SET_GAMEMEMBER CMD_SET_GAMEMEMBERENV CMD_SET_GAMEPLAYER_PLAYTIME CMD_SET_GAMETEAM CMD_SET_INJURYGAMEEND CMD_SET_ML_MYTEAM_PLAYER_RATING CMD_SET_TEAMRANK_EVALUATION CMD_WATCH_ABNORMALEND CMD_WATCH_FORFEITEDGAMEEND CMD_WATCH_GIVEUP CMD_WATCH_INJURYGAMEEND CMD_WATCH_OWNGOALGAMEEND
+0x6a6390	CMD_WATCH_NOTICE
+
+## record parsers (74, 40 with a recovered field set)
+0x54d190
+    team[0]:int32
+    team[1]:int32
+0x54df80
+    ball_type:int32
+    substitution:int32
+0x54e6c0
+    enter_no:int32
+    game_no:int32
+    guest_mpid:uint32
+    mpid:uint32
+    pid:uint32
+    rating:int32
+    xuid:int64
+0x54f460
+    score_1st:int32
+    score_2nd:int32
+    score_ex1st:int32
+    score_ex2nd:int32
+0x550150
+    check_game_ping_max:int32
+    check_lobbygame_ping_diff:int32
+    delay_frame_2players:int32
+    delay_frame_4players:int32
+    green_band:int32
+    green_delay:int32
+    green_loss:int32
+    green_ping:int32
+    invite_num:int32
+    lossframe_match:int32
+    mailcount:int32
+    max_input_delay_frames:int32
+    p2ptimeout:int32
+    red_band:int32
+    red_delay:int32
+    red_loss:int32
+    red_ping:int32
+    useable_team_size:int32
+    yellow_band:int32
+    yellow_delay:int32
+    yellow_loss:int32
+    yellow_ping:int32
+0x551660
+    gamer_num:int32
+    max_players:int32
+    room_id:int32
+0x555720
+    nickname_id:int32
+    pid:uint32
+    rating:int32
+    room_id:int32
+    xuid:int64
+0x55a920
+    evaluation_average:uint32
+    game_entry_no:int32
+    nickname_id:uint32
+    ntl_nat_type:uint32
+    room_player_id:uint32
+    team_match_nice_num:uint32
+0x59deb0
+    draw_count:int32
+    score_get:text
+    win_average:int32
+0x59e910
+    category_id:uint32
+    commu_total_rank:int32
+    complete_num:int32
+    login_member_num:int32
+    member_num:int32
+    one_free_match_num:int32
+    owner_pid:uint32
+    team_free_match_num:int32
+    team_rank_match_num:int32
+    win_average:int32
+0x5a3b20
+    continuous_lose_current:int32
+    continuous_lose_max:int32
+    continuous_win_max:int32
+    draw_count:int32
+    league_win_count:int32
+    lose_count:int32
+    match_count:int32
+    possession_average:int32
+    score_get:text
+    win_average:int32
+    win_count:int32
+0x5a70a0
+    pid:uint32
+0x5b3fc0
+    compe_end_time:uint32
+    compe_fee:uint32
+    compe_id:uint32
+    entry_end_time:uint32
+    entry_limit_team_power_max:uint32
+    entry_limit_team_power_min:uint32
+    entry_start_time:uint32
+    match_end_time:uint32
+    match_start_time:uint32
+    player_capacity:int32
+    player_num:int32
+    usable_ball_final_num:int32
+    usable_ball_playoff_num:int32
+    usable_ball_pre_num:int32
+    useable_team_size:int32
+0x5b8230
+    pid:uint32
+    team_id:uint16
+0x5b8970
+    pid:uint32
+    score:int32
+0x5b9030
+    assist:int32
+    pid:uint32
+0x5b9730
+    continuous_win:int32
+    draw_count:int32
+    lose_count:int32
+    loss:int32
+    ml_point:int32
+    pid:uint32
+    point:int32
+    rating:int32
+    score:int32
+    scorediff:int32
+    team_id:uint16
+    update_date:uint32
+    win_count:int32
+0x5ba080
+    pid:uint32
+    start_time:int32
+    team_id:uint16
+0x5ba990
+    assist:uint16
+    gameplayer_id:uint32
+    goal:uint16
+    injury_all:uint16
+    injury_one:uint16
+    member_num:uint16
+    name:text
+    now_red_card_count:uint8
+    now_yellow_card_count:uint8
+    pid:uint32
+    team_id:uint16
+    tiredness:uint8
+    total_red_card:uint16
+    total_yellow_card:uint16
+    uniform_number:uint8
+0x5bb1a0
+    team_id:uint16
+0x5bb6b0
+    last_result:int32
+    nickname_id:uint32
+    rating:int32
+    team_id:uint16
+0x5bbc70
+    away_pid:uint32
+    home_pid:uint32
+    win_pid:uint32
+0x5bc050
+    ntl_nat_type:uint32
+0x5bf5f0
+    player_list_num:int32
+0x5c0950
+    entry_count:int32
+    last_result:int32
+    team_id:uint16
+0x5c2e70
+    score_ex1st:int32
+    score_ex2nd:int32
+    score_pk:int32
+0x5c30d0
+    level:int32
+    level_no_self_conscious:int32
+    part:int32
+    symptom:int32
+0x6256c0
+    score_1st:int32
+    score_2nd:int32
+    score_ex1st:int32
+    score_ex2nd:int32
+    score_pk:int32
+0x6258f0
+    pid:int32
+    team_id:int32
+    xuid:int64
+0x625cb0
+    room_id:int32
+0x62f660
+    ping:int32
+    try_count:int32
+0x6a38c0
+    nickname_id:uint32
+    ntl_nat_type:uint32
+    pid:uint32
+0x10e4340
+    ping_add:int8
+0x10e6d30
+    pass_level:int32
+0x10e75d0
+    derby_income:int32
+    from_area:int32
+    from_country:int32
+    member_num:int32
+    ml_base_team_id:int32
+    ml_rating:int32
+    nickname_id:int32
+    ntl_nat_type:uint32
+    rating:int32
+    team_power:uint32
+0x10e90f0
+    userCount:int32
+0x10ea980
+    ping_add:int8
+0x10ecfa0
+    pass_level:int32
+0x10eda70
+    ex_ip:text
+    ex_port:int32
+    from_area:int32
+    from_country:int32
+    in_ip:text
+    in_port:int32
+    ml_base_team_id:int32
+    ml_rating:int32
+    nickname_id:int32
+    rating:int32
+    team_power:int32
+0x12e3130
+    url:text

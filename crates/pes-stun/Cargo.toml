@@ -1,0 +1,21 @@
+[package]
+name = "pes-stun"
+description = "A minimal STUN binding responder, so peer-to-peer works without an external STUN server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+tokio = { workspace = true, optional = true }
+thiserror.workspace = true
+tracing.workspace = true
+
+[features]
+# The UDP listener. Off by default so the encoding can be used and tested with
+# no runtime at all.
+listener = ["dep:tokio"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "net", "macros", "time"] }

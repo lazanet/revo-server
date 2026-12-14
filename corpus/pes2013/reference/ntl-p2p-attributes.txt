@@ -1,0 +1,67 @@
+# PES 2013 -- the peer-to-peer protocol's STUN attributes, by the client's names.
+#
+# Evidence: OBSERVED (static), from FUN_004b0840 in a dump of the running
+# client, which maps an attribute type to its name for logging. The game embeds
+# a standard RFC 5389 STUN stack around 0x4b0000 (0x4b51c0 checks the magic
+# cookie 0x2112a442; 0x9204xx decodes XOR-MAPPED-ADDRESS) and carries its own
+# peer protocol in vendor attributes 0x9090-0x909d.
+#
+# OBSERVED on the wire (corpus/pes2013/raw/phantom-stun-2026-09-26.jsonl): a
+# client in a room it created, told of a second member at 192.168.0.149:5740,
+# sent that endpoint a Binding Request (0x0001) from its NTL port 5730 carrying
+# only RP_P2P_HEADER, 24 bytes:
+#     02 00 00 01  00 00 00 00  31 00 00 00  00 00 00 00 00 00 00 00 00 00 00 00
+# and retransmitted it, same transaction id, at 1, 1, 2 and 3 seconds.
+#
+# OBSERVED on the wire (corpus/pes2013/raw/phantom-binding-answered-2026-09-26.jsonl):
+# answered once with a Binding Success Response (0x0101, same transaction id,
+# XOR-MAPPED-ADDRESS, the request's RP_P2P_HEADER echoed), the client stops
+# retransmitting and sends that endpoint nothing further. Its next
+# CMD_SEND_P2PSTATUS still reports p2p_player_num=1 with only its own entry, so
+# a transaction match alone does not make the peer a member of its session.
+
+0x0000  RESERVED
+0x0001  MAPPED_ADDRESS
+0x0006  USERNAME
+0x0008  MESSAGE_INTEGRITY
+0x0009  ERROR_CODE
+0x0012  XOR_PEER_ADDRESS
+0x0014  REALM
+0x0015  NONCE
+0x0020  XOR_MAPPED_ADDRESS
+0x0022  RESERVATION_TOKEN
+0x8020  XOR_MAPPED_ADDRESS_3489
+0x8022  SOFTWARE
+0x8028  FINGERPRINT
+0x802b  RESPONSE_ORIGIN
+
+0x9090  RP_P2P_HEADER
+0x9091  RP_RELIABILITY
+0x9092  RP_AMF_DATA
+0x9093  RP_JSON_DATA
+0x9094  RP_HOST_ADDRESS
+0x9095  RP_REFLEXIVE_ADDRESS
+0x9096  RP_RELAYED_ADDRESS
+0x9097  RP_NAT_TYPE
+0x9098  RP_SYNC_POINT
+0x9099  RP_ENTRY_IDX
+0x909a  RP_PEER_STATUS
+0x909b  RP_RAND_SEED
+0x909c  RP_RELIABILITY_ECHO
+0x909d  UHP_FINALIZE_RET
+0x9999  TERM
+#
+# The handshake, OBSERVED on the wire
+# (corpus/pes2013/raw/phantom-uhp-2026-09-26.jsonl) with the phantom run by
+# tools/pes13/phantom-peer.py:
+#   client -> peer   0x0001 RP_P2P_HEADER{TO 0x0200, FROM 1, SEQ 0, SIGN "1"}
+#   peer -> client   0x0101 same txn
+#   peer -> client   0x0001 RP_P2P_HEADER{TO 0x0200, FROM 1, SEQ 0, SIGN "900"}
+#   client -> peer   0x0101 same txn, its own header
+#   client -> peer   0x0001 x3 carrying PADDING (0x0026, 1020 bytes), answered
+#   client -> peer   0x080a UHP_FINALIZE with RP_P2P_HEADER
+#   peer -> client   0x090a UHP_FINALIZE_RET=0x00040000
+#   client -> peer   0x0001 every 20 s with RP_RELIABILITY (keepalive)
+# SIGN is the sender's pid as decimal text, NUL-padded to 16 bytes; the client
+# drops a peer request whose SIGN is not the pid the room list gave it
+# (INFERRED from RecvHandler 0x4b5ee0; the "900" request was accepted).

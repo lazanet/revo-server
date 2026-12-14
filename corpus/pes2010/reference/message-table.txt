@@ -1,0 +1,287 @@
+# PES 2010 client message table, read from pes2010.exe (the retail build,
+# not packed) by tools/pes2010/message-table.py.
+#
+# send <name> <site> <key:shape>...   the client builds and sends this command
+# ref  <name> <site>...               any other code reference to the name
+#
+# READ: every row is a literal in the client's own code; see the tool's
+# header for what a send row's keys are and what a ref row is not.
+send CMD_ADD_BLACKLIST 0x7aa653 client:text svrtype:text target_pid:number target_npid:number
+send CMD_ADD_FOUL 0x7c2a2a client:text svrtype:text total_comb:number max_comb:number client:text svrtype:text card_pid:number card_side:text card_gameplayer_id:number card_kind:text injury_side:text injury_gameplayer_id:number injury_all:number injury_one:number
+send CMD_ADD_SCORE 0x7c2712 client:text svrtype:text goal_side:text goal_gameplayer_id:number goal_player_side:text assist_side:text assist_gameplayer_id:number assist_player_side:text goal_player_pid:number
+send CMD_APPLY_COMMU_MATCH 0x76fdfe client:text svrtype:text match_id:number room_id:number
+send CMD_AUTH_GAMEID 0x7c6aac gameid:text gameid_password:text gameid_url_num:number
+send CMD_CANCEL_COMMU_MATCH 0x76ffa5 client:text svrtype:text match_id:number
+send CMD_CANCEL_DECIDE_QUICKMATCH 0x7c4023 client:text svrtype:text
+send CMD_CANCEL_STARTQUICKMATCH 0x7c3189 client:text svrtype:text
+send CMD_CHANGE_GAMEPHASE 0x7c23fb client:text svrtype:text phase:text
+send CMD_CHANGE_ROOMNAME 0x7b66ee client:text svrtype:text name:text passwd:text
+send CMD_CHECK_STRING 0x7ac645 client:text svrtype:text str:text
+send CMD_CHECK_STRING 0x7c7f03 client:text svrtype:text str:text
+send CMD_CREATEJOIN_ROOM 0x7b9c7c client:text svrtype:text name:text match_type:text team_category:text lang:text max_players:number is_invite_limit:text password:text enable_guest:text
+send CMD_CREATE_COMMU 0x76decf client:text svrtype:text commu_name:text commu_description:text password:text invite_only:text
+send CMD_CREATE_COMMU_LEAGUE 0x76ea7b client:text svrtype:text compe_name:text match_time:text injury:text ball_type:number home_and_away:text
+send CMD_CREATE_PLAYER 0x7aed8c svrtype:text name:text
+send CMD_DEL_BLACKLIST 0x7ab631 client:text svrtype:text target_pid:number
+send CMD_DEL_COMMU 0x76df4a client:text svrtype:text
+send CMD_DEL_COMMU_LEAGUEMEMBER 0x76fb05 client:text svrtype:text pid:number
+send CMD_DEL_COMMU_MEMBER 0x76dddf client:text svrtype:text commu_id:number pid:number
+send CMD_DEL_FRIEND 0x7bfe83 client:text svrtype:text from_pid:number
+send CMD_DEL_FRIENDREQ 0x7bf585 client:text svrtype:text to_pid:number
+send CMD_DEL_PLAYER 0x7af2b6 svrtype:text
+send CMD_DEL_SENDSHORTMAIL 0x7bbbb5 client:text svrtype:text smail_id:number
+send CMD_DEL_SHORTMAIL 0x7bb625 client:text svrtype:text smail_id:number
+send CMD_DISCONNECT 0x7af1aa client:text svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7b1b72 client:text svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7bcc1b svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7bde13 svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7be4b8 svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7c4dda svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7c6bf0 svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x7c7970 svrtype:text logoutstat:text
+send CMD_DISCONNECT 0x90776a svrtype:text logoutstat:text
+send CMD_END_COMMU_LEAGUE 0x76fb95 client:text svrtype:text compe_id:number
+send CMD_ENTRY_COMMU_LEAGUECELL 0x76ecda client:text svrtype:text cell_id:number
+send CMD_ENTRY_COMMU_LEAGUECELL 0x76f64d client:text svrtype:text cell_id:number
+send CMD_ENTRY_GAME 0x7b79a8 client:text svrtype:text entry:text side:text
+send CMD_ENTRY_GAME 0x7b7cdd client:text svrtype:text entry:text side:text
+send CMD_GET_BLACKLIST 0x77dd22 client:text svrtype:text pid:number lang:text
+send CMD_GET_BLACKLIST 0x7aa6f7 client:text svrtype:text pid:number
+send CMD_GET_BLACKLIST 0x7ab919 client:text svrtype:text pid:number
+send CMD_GET_BLOCKLIST 0x7bcf0e svrtype:text lang:text
+send CMD_GET_BLOCKLIST 0x7bd857 svrtype:text lang:text
+send CMD_GET_COMMU_ASSISTRANKING 0x77078d client:text svrtype:text compe_id:number
+send CMD_GET_COMMU_COMPERANKING 0x77095c client:text svrtype:text
+send CMD_GET_COMMU_COMPERANKING 0x77351a client:text svrtype:text
+send CMD_GET_COMMU_COMPERESULT 0x770b2c client:text svrtype:text
+send CMD_GET_COMMU_COMPERESULT 0x77361a client:text svrtype:text
+send CMD_GET_COMMU_GOALRANKING 0x7705ad client:text svrtype:text compe_id:number
+send CMD_GET_COMMU_INFO 0x770f3d client:text svrtype:text commu_id:number
+send CMD_GET_COMMU_LEAGUEENTRYCELLINFO 0x76eafc client:text svrtype:text
+send CMD_GET_COMMU_LEAGUEENTRYCELLINFO 0x772bca client:text svrtype:text
+send CMD_GET_COMMU_LEAGUELIST 0x76e81c client:text svrtype:text
+send CMD_GET_COMMU_LEAGUELIST 0x772aca client:text svrtype:text
+send CMD_GET_COMMU_MEMBERRANKING 0x77172b ranking_type:text client:text svrtype:text
+send CMD_GET_COMMU_MEMBERSRESULTS 0x77126d client:text svrtype:text pid:number
+send CMD_GET_COMMU_MEMBERSRESULTS_VS 0x771468 client:text svrtype:text commu_id:number base_pid:number oppo_pid:number uri:text
+send CMD_GET_COMMU_PASTLEAGUELIST 0x76e46c client:text svrtype:text
+send CMD_GET_COMMU_PASTLEAGUERESULT 0x76e64d client:text svrtype:text compe_id:number
+send CMD_GET_COMMU_TEAM 0x770d1d client:text svrtype:text cell_id:number
+send CMD_GET_COMMU_TEAMLIST 0x77190a client:text svrtype:text
+send CMD_GET_COMMU_TEAMRANKING 0x771e4b ranking_type:text client:text svrtype:text
+send CMD_GET_COMMU_TEAMRESULTS 0x7719ad client:text svrtype:text team_id:number
+send CMD_GET_COMMU_TEAMRESULTS_VS 0x771b88 client:text svrtype:text commu_id:number base_team_id:number oppo_team_id:number uri:text
+send CMD_GET_COMPLG_ASSISTRANKING 0x741379 client:text svrtype:text compe_id:number start_rank:number get_count:number get_pid:number
+send CMD_GET_COMPLG_COMMENDATION_DATA 0x740df5 compe_id:number client:text svrtype:text
+send CMD_GET_COMPLG_GOALRANKING 0x741299 client:text svrtype:text compe_id:number start_rank:number get_count:number get_pid:number
+send CMD_GET_COMPLG_INFO 0x73eb3c client:text svrtype:text compe_id:number
+send CMD_GET_COMPLG_KIND_LIST 0x7432ed client:text svrtype:text
+send CMD_GET_COMPLG_LIST 0x73ea40 client:text svrtype:text compe_list_kind:text compe_kind:text
+send CMD_GET_COMPLG_MYENTRY_COMPEID 0x73e7ad client:text svrtype:text
+send CMD_GET_COMPLG_MYRESULTS 0x741abd client:text svrtype:text
+send CMD_GET_COMPLG_PLAYOFF_MATCH 0x7421ad client:text svrtype:text
+send CMD_GET_COMPLG_PLAYOFF_PLAY_OK 0x740d94 client:text svrtype:text has_guestplayer:text
+send CMD_GET_COMPLG_PLAYOFF_RESULTS 0x74220f client:text svrtype:text compe_id:number
+send CMD_GET_COMPLG_PRE_RESULTS 0x74148b client:text svrtype:text compe_id:number start_rank:number get_count:number get_pid:number get_cl_pid:number
+send CMD_GET_COMPLG_TEAM_DATA 0x741b1f client:text svrtype:text pid:number
+send CMD_GET_COMPLG_TITLEHOLDER 0x7414cd client:text svrtype:text
+send CMD_GET_COMPLG_TOURNAMENT 0x7411bf client:text svrtype:text compe_id:number
+send CMD_GET_DIVISIONUPDATE 0x7c61a0 svrtype:text mypid:number
+send CMD_GET_EULA 0x7c10de uri:text
+send CMD_GET_EULA 0x7c751f uri:text
+send CMD_GET_FD_GAMERESULTS 0x7c018b client:text svrtype:text pid:number
+send CMD_GET_FRIENDLIST 0x77dbe3 client:text svrtype:text target_pid:number
+send CMD_GET_FRIENDLIST 0x7bec06 client:text svrtype:text target_pid:number
+send CMD_GET_FRIENDLIST 0x7bfb4a client:text svrtype:text target_pid:number
+send CMD_GET_GAMEADDPOINT 0x7c1f08 client:text svrtype:text
+send CMD_GET_GAMEADDPOINT 0x90b36e client:text svrtype:text
+send CMD_GET_GAMERESULTS 0x7c03f9 client:text svrtype:text pid:number
+send CMD_GET_INFORMATIONLIST 0x7c4cef svrtype:text lang:text
+send CMD_GET_INFORMATIONLIST 0x7c779f svrtype:text lang:text
+send CMD_GET_IPANDPORT 0x76327e client:text svrtype:text pid:number
+send CMD_GET_IPANDPORT 0x7b8f73 client:text svrtype:text pid:number
+send CMD_GET_JOINEDCOMMULIST 0x76d787 client:text svrtype:text
+send CMD_GET_PLAYERINFO 0x7abfe3 client:text svrtype:text pid:number
+send CMD_GET_PLAYERINFO 0x7bd142 svrtype:text pid:number
+send CMD_GET_PLAYERINFO 0x7c4561 client:text svrtype:text pid:number
+send CMD_GET_PLAYERINFO 0x7c5762 client:text svrtype:text pid:number
+send CMD_GET_PLAYERINFO 0x7c5a58 client:text svrtype:text pid:number
+send CMD_GET_PLAYERLIST 0x7c5fcc svrtype:text
+send CMD_GET_PLAYERLIST 0x7c6dec svrtype:text
+send CMD_GET_PLAYERNUMBERS 0x78f3cf client:text svrtype:text
+send CMD_GET_PRIVATEINFO 0x7c60d1 svrtype:text pid:number
+send CMD_GET_QUICKMATCHNUMBERS 0x78f45d client:text svrtype:text
+send CMD_GET_QUICKMATCHNUMBERS 0x78f961 client:text svrtype:text
+send CMD_GET_RANKING 0x7bc4a7 uri:text data:text
+send CMD_GET_SENDSHORTMAIL 0x7bbe52 client:text svrtype:text smail_id:number
+send CMD_GET_SENDSHORTMAILLIST 0x7bef53 client:text svrtype:text
+send CMD_GET_SHORTMAIL 0x7bb8c2 client:text svrtype:text smail_id:number
+send CMD_GET_SHORTMAILLIST 0x7bf25d client:text svrtype:text
+send CMD_GET_SVRLIST 0x7be3ca timeout:number svrtype:text lang:text
+send CMD_GET_SVRLIST 0x7c7470 timeout:number svrtype:text lang:text
+send CMD_GET_SVRTIME 0x7c76b2 svrtype:text
+send CMD_GET_SVRVERSION 0x7c75fd svrtype:text
+send CMD_GET_URLLIST 0x7c789a svrtype:text lang:text
+send CMD_GET_URLLIST 0x907681 svrtype:text lang:text
+send CMD_GET_WEEKLYRANKINGDATELIST 0x7b83d6 client:text svrtype:text
+send CMD_JOIN_BLOCK 0x7bd079 svrtype:text index:number ex_ip:text ex_port:number in_ip:text in_port:number nat:number
+send CMD_JOIN_BLOCK 0x7bd586 svrtype:text index:number ex_ip:text ex_port:number in_ip:text in_port:number nat:number
+send CMD_JOIN_COMMU 0x76e3f0 client:text svrtype:text commu_id:number password:text
+send CMD_JOIN_COMMU_LEAGUE 0x76f6e5 client:text svrtype:text compe_id:number
+send CMD_JOIN_COMMU_LEAGUE 0x76f8b5 client:text svrtype:text compe_id:number
+send CMD_JOIN_COMPLG 0x73f845 client:text svrtype:text compe_id:number
+send CMD_JOIN_ROOM 0x7b8d86 client:text svrtype:text room_id:number is_invited:text password:text
+send CMD_KICK_ROOMMEMBER 0x7b6172 client:text svrtype:text target_pid:number
+send CMD_LEAVE_COMMU_LEAGUE 0x76fa74 client:text svrtype:text
+send CMD_LEAVE_COMMU_LEAGUE 0x772d4c client:text svrtype:text
+send CMD_LEAVE_COMPLG 0x73fae7 client:text svrtype:text
+send CMD_LEAVE_ROOM 0x7b6d1e client:text svrtype:text
+send CMD_LEAVE_ROOM 0x7b9591 client:text svrtype:text
+send CMD_LEAVE_ROOM 0x7b9f5b client:text svrtype:text
+send CMD_LEAVE_ROOM 0x7c1636 client:text svrtype:text
+send CMD_LEAVE_ROOM 0x7c4080 client:text svrtype:text
+send CMD_LOGIN 0x7c51d8 svrtype:text platform:text style:text loginid:text loginid_password:text use_regcode:text loginid:text loginid_password:text use_regcode:text regcode:text patchver:text dlcver:text parahash:text entryhash:text dont_check_heartbeat:text
+send CMD_REG_SVRLIST 0x7bdd03
+send CMD_REG_SVRLIST 0x7c73a6
+send CMD_REG_SVRLIST 0x7c7a38
+send CMD_REG_SVRLIST 0x9075c5
+send CMD_REPLY_COMMU_MATCH 0x76ff13 client:text svrtype:text match_id:number reply:text
+send CMD_REPLY_FRIENDREQ 0x7bf825 client:text svrtype:text from_pid:number answer:text
+send CMD_REQ_FORFEITEDGAME_REPLY 0x7c223f client:text svrtype:text
+send CMD_RESET_CURRENT_COMMU 0x76e34c client:text svrtype:text
+send CMD_RESET_CURRENT_COMMU 0x77291a client:text svrtype:text
+send CMD_SEARCH_COMMU 0x76e0c3 client:text svrtype:text keyword:text target:text lang:text has_friends:text target_pid:number
+send CMD_SEARCH_PLAYER 0x7be804 client:text svrtype:text option:text pname:text
+send CMD_SEND_ABNORMALEND 0x7c2d5c client:text svrtype:text is_sync_failed:text client:text svrtype:text is_sync_failed:text
+send CMD_SEND_ABNORMALEND 0x7c2db9 client:text svrtype:text is_sync_failed:text
+send CMD_SEND_ABNORMALEND 0x7c2e94 client:text svrtype:text is_sync_failed:text
+send CMD_SEND_FRIENDREQ 0x7c4353 client:text svrtype:text to_pid:number mes_body:text
+send CMD_SEND_PCSPEC 0x7c6642 uri:text pcspec:text
+send CMD_SEND_SHORTMAIL 0x7b817f client:text svrtype:text to_pid:number to_npid:number mes_subject:text mes_body:text
+send CMD_SEND_TEXTCHAT 0x74a3f4 client:text svrtype:text scene:text channel:text statement:text list_flg:text
+send CMD_SET_COMMU_MATCHINFO 0x90b4a4 client:text svrtype:text possession_average_h:number shot_h:number suffer_shot_h:number possession_average_a:number shot_a:number suffer_shot_a:number
+send CMD_SET_COMMU_OPTION 0x771177 client:text svrtype:text commu_name:text commu_description:text password:text invite_only:text
+send CMD_SET_COMMU_TEAM 0x76f4fb client:text svrtype:text
+send CMD_SET_COMPLG_TEAM 0x740471 client:text svrtype:text
+send CMD_SET_CURRENTPLAYER 0x7bce10 svrtype:text lang:text frame_rate:text pcspec:text
+send CMD_SET_CURRENTPLAYER 0x7bdfda svrtype:text lang:text frame_rate:text pcspec:text
+send CMD_SET_CURRENT_COMMU 0x76e2c5 client:text svrtype:text commu_id:number
+send CMD_SET_FDPROFILE 0x7c56a9 client:text svrtype:text player_name:text selfreport_level:text automatch_want:text beginnermark:text position_want:text
+send CMD_SET_FORFEITEDGAMEEND 0x7c2c6f client:text svrtype:text
+send CMD_SET_GAMEENV 0x7b63fa client:text svrtype:text
+send CMD_SET_GAMEENV 0x7b9dab client:text svrtype:text
+send CMD_SET_GAMEMEMBER 0x7c254a client:text svrtype:text
+send CMD_SET_GAMEMEMBERENV 0x7c2480 client:text svrtype:text
+send CMD_SET_GAMETEAM 0x7c24ef client:text svrtype:text home_team_id:number away_team_id:number
+send CMD_SET_GUEST 0x7b6b10 client:text svrtype:text has_guestplayer:text
+send CMD_SET_GUEST 0x7b72dc client:text svrtype:text has_guestplayer:text
+send CMD_SET_GUEST 0x7b7687 client:text svrtype:text has_guestplayer:text
+send CMD_SET_INJURYGAMEEND 0x7c2c14 client:text svrtype:text side:text
+send CMD_SET_LANGUAGE 0x7aee5a svrtype:text lang:text
+send CMD_SET_LANGUAGE 0x7c6ee7 svrtype:text lang:text
+send CMD_SET_PLAYERPROFILE 0x7abcc7 svrtype:text
+send CMD_START_QUICKMATCH 0x7c3806 client:text svrtype:text my_pid:number
+send CMD_UPDATE_ROOMSTATE 0x7c2ad3 client:text svrtype:text status:text
+send CMD_UPDATE_ROOMSTATE 0x7c2b74 client:text svrtype:text status:text
+send CMD_WATCH_ABNORMALEND 0x7c2031 client:text svrtype:text
+send CMD_WATCH_BLOCK_PLAYERLIST 0x7c0c63 client:text svrtype:text
+send CMD_WATCH_BLOCK_PLAYERLIST 0x7c0df7 client:text svrtype:text
+send CMD_WATCH_COMMU_MATCH 0x7701fc client:text svrtype:text
+send CMD_WATCH_COMMU_MATCH 0x7730da client:text svrtype:text
+send CMD_WATCH_COMMU_MATCHLIST 0x7703dd client:text svrtype:text compe_id:number
+send CMD_WATCH_COMMU_MATCH_WAITING 0x77002c client:text svrtype:text
+send CMD_WATCH_COMMU_MATCH_WAITING 0x772fcc client:text svrtype:text
+send CMD_WATCH_COMMU_MEMBERLIST 0x76d980 client:text svrtype:text type:text commu_id:number
+send CMD_WATCH_COMMU_MEMBERLIST 0x76dba1 client:text svrtype:text type:text compe_id:number commu_id:number
+send CMD_WATCH_COMMU_PLAYABLEMATCHLIST 0x76fc14 client:text svrtype:text
+send CMD_WATCH_COMMU_PLAYABLEMATCHLIST 0x772dd4 client:text svrtype:text
+send CMD_WATCH_COMPLG_END 0x74068a client:text svrtype:text
+send CMD_WATCH_COMPLG_END_MATCH 0x740b21 client:text svrtype:text
+send CMD_WATCH_COMPLG_MATCHLIST 0x74115d client:text svrtype:text
+send CMD_WATCH_COMPLG_MATCHNOTICE 0x740acd client:text svrtype:text
+send CMD_WATCH_COMPLG_MATCH_START 0x7408d4 client:text svrtype:text
+send CMD_WATCH_DECIDE_GAMEENV 0x7bad3e client:text svrtype:text
+send CMD_WATCH_DECIDE_GAMEPLAYER 0x7bad69 client:text svrtype:text
+send CMD_WATCH_DECIDE_GAMEPLAYERENV 0x7bad94 client:text svrtype:text
+send CMD_WATCH_DISCON_PLAYERENV 0x7badbf client:text svrtype:text
+send CMD_WATCH_DISCON_PLAYERMATCH 0x7badea client:text svrtype:text
+send CMD_WATCH_EMERGENCY 0x754904 client:text svrtype:text
+send CMD_WATCH_ENTRY_GAME 0x7bae15 client:text svrtype:text
+send CMD_WATCH_FORFEITEDGAMEEND 0x7c205c client:text svrtype:text
+send CMD_WATCH_FRIENDLIST 0x77ddd8 client:text svrtype:text
+send CMD_WATCH_FRIENDREQ 0x77de03 client:text svrtype:text
+send CMD_WATCH_INJURYGAMEEND 0x7c2087 client:text svrtype:text
+send CMD_WATCH_IPANDPORT 0x754968 client:text svrtype:text
+send CMD_WATCH_MAINTETIME 0x7548d2 client:text svrtype:text
+send CMD_WATCH_OWNGOALGAMEEND 0x7c20b2 client:text svrtype:text
+send CMD_WATCH_ROOMLIST 0x7c0c95 client:text svrtype:text
+send CMD_WATCH_ROOMLIST 0x7c0e22 client:text svrtype:text
+send CMD_WATCH_ROOMLIST 0x7c8d06 svrtype:text
+send CMD_WATCH_ROOMLIST 0x7c8eea svrtype:text
+send CMD_WATCH_ROOMPLAYERLIST 0x7c858b client:text svrtype:text room_id:number
+send CMD_WATCH_ROOMSTATE 0x7548a0 client:text svrtype:text
+send CMD_WATCH_SHORTMAIL 0x754936 client:text svrtype:text
+send CMD_WATCH_TEXTCHAT 0x74a4cb client:text svrtype:text
+send CMD_WATCH_UPDATE_GAMERECORD 0x7bae40 client:text svrtype:text
+send CMD_WITHDRAW_COMMU 0x76dd75 client:text svrtype:text commu_id:number
+ref  CMD_AUTH_GAMEID 0xbc81c6
+ref  CMD_CANCEL_STARTQUICKMATCH 0xbc0c83
+ref  CMD_CHECK_STUN 0xbc820d
+ref  CMD_COMMON_SENDRECV 0xbc8254
+ref  CMD_COMMON_WATCH 0xbc829b
+ref  CMD_CONNECT_SVR 0xbc87b8
+ref  CMD_DISCONNECT 0xbc3466,0xbc82e2
+ref  CMD_DOWNLOAD_AD 0xbc8329
+ref  CMD_GET_COMMU_MEMBERSRESULTS_VS 0xbc846d
+ref  CMD_GET_COMMU_TEAMRESULTS_VS 0xbc84b5
+ref  CMD_GET_EULA 0xbc8370
+ref  CMD_GET_MYPLATFORMID 0xbc83b7
+ref  CMD_GET_RANKING 0xbc8425
+ref  CMD_JOIN_COMPLG 0x73fa25
+ref  CMD_LEAVE_QUICKMATCH 0xbc84fc
+ref  CMD_LOGIN 0xbc8543
+ref  CMD_REG_SVRLIST 0xbc8588
+ref  CMD_SEND_ABNORMALEND 0x7c2cd8
+ref  CMD_SEND_PCSPEC 0xbc85cd
+ref  CMD_SEND_STRING 0xbc8614
+ref  CMD_SET_DUMMYSVR_REPLY 0xbc865b
+ref  CMD_START_QUICKMATCH 0xbc869e
+ref  CMD_UPDATE_COMBINATION 0x7c279e
+ref  CMD_WATCH_BLOCK_PLAYERLIST 0xbc86e3
+ref  CMD_WATCH_COMMU_MATCHLIST 0xbc87ff
+ref  CMD_WATCH_COMMU_MEMBERLIST 0xbc8846
+ref  CMD_WATCH_COMMU_PLAYABLEMATCHLIST 0xbc888d
+ref  CMD_WATCH_COMPLG_MATCHLIST 0xbc88d4
+ref  CMD_WATCH_ROOMLIST 0xbc872a
+ref  CMD_WATCH_ROOMPLAYERLIST 0xbc8771
+ref  MSG_AUTHRESULT 0xbbc520
+ref  MSG_BLOCKPLAYERLISTADD 0x106b97c
+ref  MSG_BLOCKPLAYERLISTDATA 0x106be86
+ref  MSG_BLOCKPLAYERLISTDEL 0x106b994
+ref  MSG_BLOCKPLAYERLISTEND 0x106c199
+ref  MSG_BLOCKPLAYERLISTSTART 0x106bd0c
+ref  MSG_BLOCKPLAYERLISTUPDATE 0x106b966
+ref  MSG_CHALLENGE 0xbbc388
+ref  MSG_COMMU_MATCHLIST 0xbb794f
+ref  MSG_COMMU_MEMBERLIST 0xbb2c9f
+ref  MSG_COMMU_PLAYABLEMATCHLIST 0xbb68af
+ref  MSG_GET_COMMU_MATCHLIST 0xbb7225,0xbb7a46
+ref  MSG_GET_COMMU_MEMBERLIST 0xbb2370,0xbb2d91
+ref  MSG_GET_COMMU_PLAYABLEMATCHLIST 0xbb6207,0xbb69a1
+ref  MSG_GET_COMPLG_MATCHLIST 0xbb899f
+ref  MSG_QUICK_ACCEPT_MATCH_OFFER 0xbbd827,0xbbd873,0xbc0da9
+ref  MSG_QUICK_ACCEPT_MATCH_OFFER_RES 0xbc0364
+ref  MSG_QUICK_MATCHING_RES 0xbc018b
+ref  MSG_QUICK_MATCHING_START_RES 0xbbed7e
+ref  MSG_QUICK_MATCH_MEMBER_NOTICE 0xbbf216
+ref  MSG_QUICK_MATCH_MEMBER_REPLY 0xbbde5e,0xbbe03b,0xbc0dc4
+ref  MSG_QUICK_REQ_MATCHING_START 0xbbe4dd,0xbbe7e7,0xbbe9c6,0xbc0d8e
+ref  MSG_REQAUTH 0xbbbd74,0xbbc721
+ref  MSG_REQBLOCKPLAYERLIST 0x106c2a6
+ref  MSG_REQCCODE 0xbbc111,0xbbc6a2
+ref  MSG_REQRMEMBERLIST 0xbb4025,0xbb59b1
+ref  MSG_REQ_COMPLG_MATCHLIST 0xbb8a91
+ref  MSG_RMEMBEREND 0xbb58fb
+ref  MSG_RMEMBERLIST 0xbb5447
+ref  MSG_RMEMBERLISTSTART 0xbb51d8
+ref  MSG_ROOMINNOTICE 0xbb4dcc

@@ -1,0 +1,120 @@
+# PES 2009 requests whose meaning was unread, read from pes2009.exe
+#
+# Evidence: the executable whose code sections are decrypted on disk (see
+# tools/pes2009/message-table.py); addresses are virtual addresses in it, file
+# offset = address - 0x400000. READ means a literal or a code path in that
+# image; INFERRED means a reading drawn from READ facts with no traffic or
+# client run behind it. No client was run for this file.
+#
+# How the client is built, from what was read:
+#
+# - A request is built by a sender that stores the id at +0, zeroes a 0x400
+#   byte body at +0x20 and appends fields at +0x20 + length (+0x434). u32 values
+#   are written big-endian (0xceaa00 and 0xceaae0); bytes and raw four-byte
+#   groups are copied as they are.
+# - Most senders come in pairs picked by one facade (0xd3a7a0 .. 0xd3c1e0 and
+#   0xd37b50, 0xd39850): a room sender and a quick match sender, chosen by the
+#   session byte at +0x61025 (1 is a quick match). Where the pair is known it
+#   is named below as "twin".
+# - A reply is parsed by a per-id function (the "parser" column of
+#   message-table.txt); the switch at 0xd2b8b0-0xd2bc00 stores each parsed
+#   value at session +0x3b68 and returns the id. The reply router at 0xd191c0
+#   then acts on a small set of ids (jump table 0xd1ac70 indexed by the bytes
+#   at 0xd1acbc from id 0x4316; 0xd1afb0 indexed from 0x6022 at 0xd1afdc).
+#
+# Columns: request id; body; reply id and body; screen or feature; evidence.
+#
+# 0x4164  12 raw bytes: [0x1f4], [0x1f5], [0x1f6] of the match-result record
+#         (0xd3e600), the end-of-match kind mapped by 0xcfe6a0 (0x1f7 from 5 to
+#         13 to 0..8), then eight per-kind flags (0xcfe5e0, bytes 0x1fd-0x204,
+#         1 where the kind is the one that ended the match).  Reply 0x4165, u32
+#         status (0xd1fe60).  Sent by olMenuResult (a method pointer at 0x10026c8,
+#         update 0xd94410) via 0xd35070 and builder 0xd09160.  INFERRED: how the match
+#         ended, for the result screen.
+# 0x4340  room only. u32 (0xd25c00, via 0xd39850 from the olMenuInputInformation
+#         task at 0x81eaa0, value at task +0x128). Reply 0x4341, u32 status
+#         (0xd1de40).  Meaning of the u32 not read.
+# 0x437e  empty (0xd25090). The client sends it the instant it reads a server
+#         0x437d (u32, parser 0xd1d9d0): reply-router case 0xd19f66, index 13
+#         for id 0x437d. Reply 0x437f, u32 (0xd1c420). The server never sends
+#         0x437d. Its quick match twin is 0x60c7 / 0x60c4 / 0x60c8 (none).
+# 0x43c1  room. One byte, one of 4, 5, 6, 10 (0xd3a726 maps a state 0..5), twin
+#         of the quick match's 0x6070 (0xd23510).  No reply id exists in the
+#         client (no 0x43c2).  INFERRED: the room's per-player ready/phase
+#         byte.
+# 0x43d0  byte, u32 (0xd09bb0 / 0xd25820), twin of 0x6150 (0xd25750), through
+#         facade 0xd3ac10 from a script-called native (0xe73f82; u32 is a field
+#         at +0x60 of an object from 0xcf19f0). Reply 0x43d1, u32 status
+#         (0xd1db50).  Meaning not read.
+# 0x43f0  empty (0xd09cf0 / 0xd22f20); twin 0x6180 (0xd12240), facade 0xd37cb0
+#         from the network message menu (olMenuNetMessageSub, a method pointer at 0x1004d98)
+#         and three other callers (0xe757ba, 0xed1804, 0xed2643).  Reply 0x43f1,
+#         u32 (0xd1b1c0): stored at session +0x3b68 with a "new" flag at +0x3b58
+#         that menus poll and clear (0xd3d710, 0xd3d6f0).  INFERRED: an unread
+#         mail count or flag; 0 is a valid "nothing".  The quick twin has no
+#         reply id.
+# 0x4410  byte, then eight (u32, four raw bytes) entries (0xd09050; 65 bytes).
+#         Twin 0x6102 with four entries (0xd12410; 33 bytes).  Facade 0xd3bee0,
+#         called with 0x4420 / 0x6101 and the readiness native 0xd3a810 by the
+#         in-match event handlers 0xd4ae20-0xd4b6d0 and 0xd9b0a0-0xd9bb50.
+#         Reply 0x4411, u32 status (0xd1fe30); quick 0x6103 (0xd1fe00).  The
+#         others are pushed 0x4412 (byte + eight entries, parser 0xd1fdd0 /
+#         0xd068c0) and quick 0x6104 (four entries, parser 0xd1fda0 / 0xd11db0).
+#         The room has eight slots (ROOM_SLOTS) and a quick match four points
+#         entries, which is the entry count's likely origin (INFERRED).  The
+#         source file names in the image include olDemoChat, olDemoReady and
+#         olDemoChatPlayerStatus: INFERRED, the in-match demo chat state.
+# 0x4420  u32 (0xd08fd0; twin 0x6101, 0xd12520).  Reply 0x4421, u32 status
+#         (0xd1fd70).  Pushed to the others as 0x4422, empty (0xd1fd10); the
+#         quick match pushes 0x6105 (u32, 0xd1fd40) and 0x6106 (empty,
+#         0xd1fcd0).  Same callers as 0x4410.
+# 0x4e10  two u32 (0xd08f40; twin 0x6140, 0xd0fde0), both bounded by the
+#         native that calls the facade 0xd3ab80 (0xe73df1): the first from 1 to
+#         100000, the second from 0 to 9999999.  Reply 0x4e11, u32 (0xd1daf0);
+#         quick 0x6141 (0xd1dac0).  Meaning not read.
+# 0x4e20  u32 profile id, byte mode (0 or 1), u32, u32 (0xd0a070 via 0xd22da0,
+#         0xd36360 and 0xd3f3b0).  The profile id is the player's own
+#         (session +0x18b00) unless the task sets one.  Sent from two ranking
+#         tasks, olMenuNetRankSub (update method 0xd48ac0, in the vtable at 0x1007960, whose file-name string
+#         follows it) and a
+#         sibling at 0xd93e70, whose requests are driven by task fields +0x20,
+#         +0x24, +0x28.  Reply 0x4e21 (parser 0xd1b0f0 into 0x3988 bytes via
+#         0xd08280): a status; the page is not in it (read 2026-10-30).  The
+#         records are 0x4e22 pushes (parser 0xd211d0), one 559-byte wire
+#         record per packet (0xd07a60 reads it), appended up to 20.  0x4e23
+#         (0xd1b0b0) is an empty marker.  The reply router converts the page
+#         to the screen's when 0x4e21 arrives with status 0 (0xd1a277,
+#         0xd16030) and again on 0x4e23, which also sets the done flag
+#         (0xd1a6c9).  A wire record is a u32 date, eight u32 ids, eight
+#         48-byte names, two u16 teams, eight slot bytes, twenty bytes (five
+#         goal bytes per side), eight 8-byte values, eight slot bytes, two u32
+#         and twenty-seven bytes.  INFERRED: a ranking-match page.  An empty page
+#         (the default status) stores error 43 on the screen (0xd488c0).
+# 0x60c5  u32 (0xd12390; room twin 0x437b, 0xd25230, facade 0xd3a810).  Reply
+#         0x60c6, u32 status (0xd1b690).  INFERRED: the quick match's lag-out.
+#         The body is the XOR of per-connection values (0xd3a89d-0xd3a8b7); the
+#         room's 0x437b ignores its body in this server.
+# 0x60c7  empty ack of a server 0x60c4 (u32, parser 0xd1b6c0, router index 7 at
+#         id 0x60c4).  No reply id.
+# 0x6101  u32; twin of 0x4420.  The client has no 0x6102 reply; the only status
+#         in this run of ids is 0x6103.
+# 0x6110  one byte, a boolean (0xd24330, facade 0xd3a930 from a script-called
+#         native 0xe73e60 with a flag argument); twin of the room's 0x4387
+#         (0xd24420), which PES6 and PES 2008 also send.  Reply 0x6111, u32
+#         (0xd1c560); room 0x4388 (0xd1c610).  Meaning not read.
+# 0x6131  i32 code, and a u32 profile id when the code is not zero (0xd0f710).
+#         Sent with code -1033 (0xfffffbf7) at 12 sites in 0xd321d0 and
+#         0xd338f0, where a peer connection attempt gives up.  No reply id.
+# 0x6140  see 0x4e10.
+# 0x6150  see 0x43d0.  Reply 0x6151 (0xd1db20).
+# 0x6160  empty (0xd122a0), quick match only (facade 0xd3aa20, from
+#         olMenuRoomSelectRank, method pointer at 0x10056e0, update 0xd5d960).  Reply
+#         0x6161, u32 (0xd1fca0).  Meaning not read.
+# 0x6180  see 0x43f0.
+#
+# Observed 2026-10-30 (two clients, a Quick Match and a room match to full
+# time, the lobby menus): 0x6160 was sent empty by both clients on returning
+# to the lobby from a Quick Match; 0x43b0, which is in no table above, arrived
+# once from the room owner between the game settings and the first 0x4377.
+# 0x4e20, 0x43f0, 0x4164, 0x4340, 0x4387, 0x43d0, 0x4e10, 0x6110, 0x6140 and
+# 0x6150 were not sent.

@@ -1,0 +1,1150 @@
+# PES 2019 command schema, extracted from a dump of the running PES2019.exe (PE32+, image base 0x140000000,
+# Steam app 770240, dumped 2026-10-20). Produced by tools/pes2019-command-schema.py on the unmapped dump.
+# OBSERVED (static) field names, split into what the client sends (the Option class's own encoder) and what it
+# reads back (the Result class's decoder). Field types are NOT extracted. Format as corpus/pes2018/reference/command-schema.txt.
+CMD_ABSTAIN_COMPLG
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_ACCEPT_CLAN_ENTRY
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result
+CMD_ACCEPT_CLAN_INVITE
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result
+CMD_ADD_FOUL
+    sends: msgid, rqid, svrtype, client, card_pid, card_side, card_gameplayer_id_info, gameplayer_unique_id, gameplayer_id, card_kind, injury_pid, injury_side, injury_gameplayer_id, injury_data, part, symptom, level, level_no_self_conscious, mcount_left, injury_all, injury_one, gtimer
+    reads: msgid, rqid, result
+CMD_ADD_MYCLUB_AUCTION_WATCH_LIST
+    sends: msgid, rqid, svrtype, client, pid, product_id
+    reads: msgid, rqid, result
+CMD_ADD_MYCLUB_AUCTION_WISH_LIST
+    sends: msgid, rqid, svrtype, client, pid, agent, wishlist_id, skill, skill_category, skill_id, grade, is_exhibited
+    reads: msgid, rqid, result
+CMD_ADD_SCORE
+    sends: msgid, rqid, svrtype, client, goal_side, goal_gameplayer_id_info, gameplayer_unique_id, gameplayer_id, goal_player_side, goal_player_pid, assist_side, assist_gameplayer_id_info, assist_player_side, assist_player_pid, gtimer
+    reads: msgid, rqid, result
+CMD_AUTH_NPTICKET
+    sends: msgid, rqid, svrtype, client, np_ticket_size, np_ticket, has_onlinepass, package_type
+    reads: msgid, rqid, result, account_id
+CMD_AUTH_STEAM
+    sends: msgid=, &, rqid=, urltype=, ticket=, steamid=, package_type=
+    reads: msgid, rqid, result
+CMD_BUY_MYCLUB_MARKET_COACH
+    sends: msgid, rqid, svrtype, client, pid, coach_id, use_pes_point, is_coach_texture_use
+    reads: msgid, rqid, result, gp, pes_point, coach, coach_unique_id, coach_id, contract_term, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, overall, management, adaptability_rate, sell_gp, contract_gp, contract_pes_point, current_point_division, current_point_sim, current_point_vscom, is_use_variable_formation, is_coach_texture_use, team_id, is_first
+CMD_CANCEL_CLAN_ENTRY
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result
+CMD_CANCEL_CLAN_INVITE
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result
+CMD_CANCEL_COOP_GROUP_MATCHING
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_CANCEL_COOP_MATCHING
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_CANCEL_MATCHING
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_CHANGE_GAMEPHASE
+    sends: msgid, rqid, svrtype, client, phase, gtimer
+    reads: msgid, rqid, result
+CMD_CHECK_CHEAT
+    sends: msgid, rqid, svrtype, client, pid, dlc_version, dlc_type, param_check_sum, entry_check_sum
+    reads: msgid, rqid, result
+CMD_CHECK_MYCLUB_STORE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, is_enable
+CMD_CHECK_STRING
+    sends: msgid, rqid, svrtype, client, str
+    reads: msgid, rqid, result
+CMD_CONFIRM_CLAN_REQUEST
+    sends: msgid, rqid, svrtype, client, pid, request_list, type, status, is_new, appliciant_user_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, date, applicant_clan_name
+    reads: msgid, rqid, result
+CMD_COPY_MYCLUB_SQUAD
+    sends: msgid, rqid, svrtype, client, pid, copy_squad_id, name
+    reads: msgid, rqid, result, squad_id
+CMD_CREATEJOIN_COOP_ROOM
+    sends: msgid, rqid, svrtype, client, pid, basic_settings, room_id, room_name, clan_name, clan_owner_info, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, is_com_match, is_use_chat, is_same_level, team_level, coop_level, is_same_manner, coop_manner, room_entry_restriction, password, lang, match_settings, user_team_id, enemy_team_id, cpu_level, kind
+    reads: msgid, rqid, result, room_id
+CMD_CREATEJOIN_ROOM
+    sends: msgid, rqid, svrtype, client, name, match_type, lang, max_players, is_invite_limit, password, enable_guest, vs_com, use_original_player, is_anyplayers, is_select_gk, auto_start_num, game_rating_limit
+    reads: msgid, rqid, result, room_id
+CMD_CREATE_CLAN
+    sends: msgid, rqid, svrtype, client, pid, clan_name
+    reads: msgid, rqid, result
+CMD_CREATE_MYCLUB_SQUAD
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id, name
+    reads: msgid, rqid, result, squad_id
+CMD_CREATE_MYCLUB_STAFF
+    sends: msgid, rqid, svrtype, client, pid, player_info_list, gameplayer_unique_id, gameplayer_base_id, gameplayer_id, gameplayer_level, registared_position, position, stronger_foot, overall, ability, play_style, nation_id, club_team_id, is_use_cloud_match
+    reads: msgid, rqid, result, staff_info_list, id, base_player_info, gameplayer_unique_id, gameplayer_base_id, gameplayer_id, gameplayer_level, registared_position, position, stronger_foot, overall, ability, play_style, nation_id, club_team_id, base_exp
+CMD_CREATE_MYCLUB_TEAM
+    sends: msgid, rqid, svrtype, client, pid, team_name, team_name_short, base_team_id, coach_id, rental_gameplayer_id, is_check_team_name, is_check_team_name_short, is_coach_texture_use, team_name_commentary_id, home_town, nation_id, label, name
+    reads: msgid, rqid, result
+CMD_CREATE_PLAYER
+    sends: msgid, rqid, svrtype, client, name
+    reads: msgid, rqid, result
+CMD_DELETE_MYCLUB_AUCTION_WATCH_LIST
+    sends: msgid, rqid, svrtype, client, pid, product_id, is_all
+    reads: msgid, rqid, result
+CMD_DELETE_MYCLUB_AUCTION_WISH_LIST
+    sends: msgid, rqid, svrtype, client, pid, agent, wishlist_id, skill, skill_category, skill_id, grade, is_exhibited
+    reads: msgid, rqid, result
+CMD_DELETE_MYCLUB_SQUAD
+    sends: msgid, rqid, svrtype, client, pid, squad_id
+    reads: msgid, rqid, result
+CMD_DISCONNECT
+    sends: msgid, rqid, svrtype, client, logoutstat
+    reads: msgid, rqid, result
+CMD_END_STEAM_STORE
+    sends: msgid=, &, rqid=, urltype=, ticket=, steamid=, package_type=, orderid=, itemid=, pid=
+    reads: msgid, rqid, result
+CMD_END_STORE_TRANSACTION
+    sends: msgid, rqid, svrtype, client, pid, product_id, transaction_id
+    reads: msgid, rqid, result
+CMD_ENTRY_CLAN
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result
+CMD_ENTRY_GAME
+    sends: msgid, rqid, svrtype, client, entry, side
+    reads: msgid, rqid, result, entryflag, gameNum
+CMD_ENTRY_MYCLUB_WEEKLY_RANKING
+    sends: msgid, rqid, svrtype, client, pid, is_entry
+    reads: msgid, rqid, result
+CMD_EXPEL_CLAN_MEMBER
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result
+CMD_EXTEND_MYCLUB_COACH
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id, use_pes_point
+    reads: msgid, rqid, result, contract_term, gp, pes_point
+CMD_EXTEND_MYCLUB_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id_list, use_pes_point
+    reads: msgid, rqid, result, contract_term_list, gameplayer_unique_id, gameplayer_id, contract_term, gp, pes_point
+CMD_EXTEND_MYCLUB_ITEM_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id
+    reads: msgid, rqid, result, contract_term, gameplayer_unique_id, gameplayer_id, extend_ticket
+CMD_FINISH_SEASON
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_FOLLOW_USER
+    sends: msgid, rqid, svrtype, client, pid, follow_user_id_list, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, unfollow_user_id_list
+    reads: msgid, rqid, result
+CMD_GET_AVATAR_HTTP
+    sends: msgid=, &, rqid=, urltype=, client=, pid=
+    reads: msgid, rqid, result, avatar_data_size, avatar_data, avatar_md5
+CMD_GET_BLOCKLIST
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, count, bklist, name, player_num, max_player_num, block_id
+CMD_GET_CHALLENGECODE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, challenge_code
+CMD_GET_CLAN_INFO
+    sends: msgid, rqid, svrtype, client, pid, owner_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted
+    reads: msgid, rqid, result, clan_info, basic_settings, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned, clan_members, clan_member_num, clan_stats_online, current_division, current_rating, season_match_stats, match_count, win_count, draw_count, lose_count, win_s, win_s_max, goal, lost_goal, total_match_stats, season_win_count, residual_div_first_count, clan_stats_myclub
+CMD_GET_CLAN_LIST
+    sends: msgid, rqid, svrtype, client, pid, search_options, clan_name, enable_request, is_joined_clan, start_index
+    reads: msgid, rqid, result, clan_list, basic_settings, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned, clan_members, clan_member_num, clan_stats_online, current_division, current_rating, season_match_stats, match_count, win_count, draw_count, lose_count, win_s, win_s_max, goal, lost_goal, total_match_stats, season_win_count, residual_div_first_count, clan_stats_myclub, clan_list_num, all_list_num, start_index
+CMD_GET_CLAN_MEMBER_MODE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, clan_members, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, clan_member_num
+CMD_GET_CLAN_PENDING_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, pending_info_list, type, status, is_new, appliciant_user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, date, applicant_clan_name, pending_info_list_num
+CMD_GET_CLAN_RANKING
+    sends: msgid=, &, rqid=, urltype=, pid=, is_old_season=, division=, start_index=, is_myclub=
+    reads: msgid, rqid, result, clan_ranking, rank, rating, division_change_type, basic_settings, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned, match_stats, match_count, win_count, draw_count, lose_count, win_s, win_s_max, goal, lost_goal, clan_ranking_num, clan_ranking_all_list_num, date
+CMD_GET_CLAN_RANKING_BYID
+    sends: msgid=, &, rqid=, urltype=, pid=, xuid_one=, np_account_id=, is_old_season=, division=, is_myclub=
+    reads: msgid, rqid, result, clan_ranking, rank, rating, division_change_type, basic_settings, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned, match_stats, match_count, win_count, draw_count, lose_count, win_s, win_s_max, goal, lost_goal, clan_ranking_num, clan_ranking_all_list_num, date
+CMD_GET_CLAN_REQUEST_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, request_info_list, type, status, is_new, appliciant_user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, date, applicant_clan_name, request_info_list_num
+CMD_GET_CLAN_SETTINGS
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, clan_basic_settings, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned
+CMD_GET_CLAN_SIMPLE_INFO_LIST
+    sends: msgid, rqid, svrtype, client, pid, owner_pid_list
+    reads: msgid, rqid, result, clan_simple_info_list, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, clan_simple_info_list_num
+CMD_GET_COMPEV_INFO
+    sends: msgid, rqid, svrtype, client, pid, compe_mode, compe_id
+    reads: msgid, rqid, result, compe_data, compe_info, compe_kind, compe_id, compe_start_time, compe_end_time, compe_name, status, entry_type, entry_national_id, entry_team_id, entry_player_num, entry_teamspirit_min, entry_teamspirit_max, entry_teamstrength_min, entry_teamstrength_max, entry_coach_id, player_num, banner_file_name, list_banner_file_name, compe_cpu_level, add_limit_vscom_win_rate, add_limit_rating_min, add_limit_rating_max, is_squad_bonus, add_limit_match_num_min, add_limit_match_num_max, is_cleared, is_coop_match, is_locked, difficulty, clear_match_num, clear_win_point, ad_file_name, logo_file_name, event_compe_reward_list, cleared_count, compe_reward, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, is_compe_reward_exist, usable_ball_id, is_same_team_power_level, is_limited_matching_target, precondition_compe_id, precondition_compe_name, is_exist_unlocked_compe_by_cleared, squad_bonus, is_squad_bonus_reward_exist, reward, squad_bonus_rate
+CMD_GET_COMPEV_LIST
+    sends: msgid, rqid, svrtype, client, pid, compe_list_kind, compe_mode
+    reads: msgid, rqid, result, compe_list_kind, compe_num, compe_list, compe_kind, compe_id, compe_start_time, compe_end_time, compe_name, status, entry_type, entry_national_id, entry_team_id, entry_player_num, entry_teamspirit_min, entry_teamspirit_max, entry_teamstrength_min, entry_teamstrength_max, entry_coach_id, player_num, banner_file_name, list_banner_file_name, compe_cpu_level, add_limit_vscom_win_rate, add_limit_rating_min, add_limit_rating_max, is_squad_bonus, add_limit_match_num_min, add_limit_match_num_max, is_cleared, is_coop_match, is_locked, difficulty
+CMD_GET_COMPEV_MAINMENU_INFO
+    sends: msgid, rqid, svrtype, client, pid, compe_mode, compe_id, target_pid
+    reads: msgid, rqid, result, status, compe_result, win_point, progress_game_count, vscom_team_id, cpu_level, clear_count
+CMD_GET_COMPEV_MYENTRY_COMPEID
+    sends: msgid, rqid, svrtype, client, pid, compe_mode
+    reads: msgid, rqid, result, compe_mode, compe_id, compe_cpu_level, progress_game_count
+CMD_GET_COMPLG_ASSISTRANKING
+    sends: msgid, rqid, svrtype, client, compe_id, start_rank, get_count, get_pid
+    reads: msgid, rqid, result, date, rank_count, start_rank, rank_num, rank_list, rank, team_id, team_name, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, assist
+CMD_GET_COMPLG_COMMENDATION_DATA
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, compe_name, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, team_id, team_name
+CMD_GET_COMPLG_GOALRANKING
+    sends: msgid, rqid, svrtype, client, compe_id, start_rank, get_count, get_pid
+    reads: msgid, rqid, result, date, rank_count, start_rank, rank_num, rank_list, rank, team_id, team_name, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, score
+CMD_GET_COMPLG_INFO
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, compe_data, compe_kind, compe_license, compe_id, entry_start_time, entry_end_time, match_start_time, match_end_time, compe_end_time, compe_name, status, category, entry_limit, entry_limit_division, entry_limit_rating_min, entry_limit_rating_max, entry_limit_team_level_min, entry_limit_team_level_max, player_capacity, player_num, guest_count, use_national, use_club, useable_team_size, useable_team_id, ad_file_name, banner_file_name, logo_file_name, usable_ball_pre_num, usable_ball_pre_list, usable_ball_playoff_num, usable_ball_playoff_list, usable_ball_final_num, usable_ball_final_list, gametime, is_coach_mode, is_random_selection, condition, reward_list, compe_result, compe_reward, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, is_e_sports, is_equalization
+CMD_GET_COMPLG_LIST
+    sends: msgid, rqid, svrtype, client, compe_list_kind, compe_kind, compe_mode
+    reads: msgid, rqid, result, compe_list_kind, compe_kind, compe_num, compe_list, compe_license, compe_id, entry_start_time, entry_end_time, match_start_time, match_end_time, compe_end_time, compe_name, status, category, entry_limit, entry_limit_division, entry_limit_rating_min, entry_limit_rating_max, entry_limit_team_level_min, entry_limit_team_level_max, player_capacity, player_num, guest_count, is_coach_mode, is_random_selection, condition, banner_file_name, list_banner_file_name
+CMD_GET_COMPLG_MYENTRY_COMPEID
+    sends: msgid, rqid, svrtype, client, is_myclub
+    reads: msgid, rqid, result, compe_id
+CMD_GET_COMPLG_MYRESULTS
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, my_rank, team_id, team_name, match_result_num, match_result_list, home, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, rating, is_guest_player, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, away, date, gameend_reason
+CMD_GET_COMPLG_PLAYOFF_MATCH_NTL
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, match_count, match_table_num, match_table, home, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, team_id, team_name, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, has_guestplayer, ml_team_type, away
+CMD_GET_COMPLG_PLAYOFF_PLAY_OK
+    sends: msgid, rqid, svrtype, client, has_guestplayer
+    reads: msgid, rqid, result
+CMD_GET_COMPLG_PLAYOFF_RESULTS
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, compe_name, banner_file_name, entry_count, player_list_num, player_list, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, rating, team_id, team_name, last_result, nickname_id, game_result_1, is_end, home_score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, away_score, home_pid, away_pid, win_pid, game_result_2, game_result_3, game_result_4, my_result, my_pre_rank, my_team_id
+CMD_GET_COMPLG_PRE_RESULTS
+    sends: msgid, rqid, svrtype, client, compe_id, start_rank, get_count, get_pid, get_cl_pid
+    reads: msgid, rqid, result, compe_name, date, rank_count, start_rank, rank_num, rank_list, rank, rank_by_team, team_id, team_name, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, win_count, lose_count, draw_count, point, ml_point, score, loss, scorediff, update_date, rating, continuous_win, is_qualifier
+CMD_GET_COMPLG_TEAMRANKING
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, rank_list_num, rank_list, team_id, user_num
+CMD_GET_COMPLG_TEAM_DATA
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, pid, team_id, team_name, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, member_num, member, injury_data, part, symptom, level, level_no_self_conscious, mcount_left, injury_all, injury_one, uniform_number, now_yellow_card_count, now_red_card_count, gameplayer_id, goal, assist, total_yellow_card, total_red_card, tiredness, gameplayer_unique_id
+CMD_GET_COMPLG_TOURNAMENT
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, match_count, player_list_num, player_list, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, rating, team_id, team_name, last_result, nickname_id, game_result_1, is_end, home_score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, away_score, home_pid, away_pid, win_pid, game_result_2, game_result_3, game_result_4
+CMD_GET_COOP_LEVEL_RESULT
+    sends: msgid, rqid, svrtype, client, pid, match_id
+    reads: msgid, rqid, result, coop_level_user_list, status, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_clan_owner, is_coop_beginner, is_follow, evalution, reference, point, before_point, after_point, before_level, after_level
+CMD_GET_COOP_MAINMENU_INFO
+    sends: msgid, rqid, svrtype, client, pid, online_mode, is_check_season_end
+    reads: msgid, rqid, result, is_coop_banned, is_season_end, division, pre_season_rank, pre_season_rank_all_clan_num, division_change_type, is_exist_owner_clan, is_exist_new_request, is_exist_new_pending
+CMD_GET_COOP_MATCH_DATA
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, match_data_size, match_data
+CMD_GET_COOP_PROFILE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, user_info, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_profile_data, is_coop_begginer, is_follow, coop_level, coop_level_point, follower, coop_manner, online_match, vscom_match, match_data_size, match_data
+CMD_GET_COOP_QUICKMATCHOPTION
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, is_vscom, force_alone, cpu_level_min, cpu_level_max
+CMD_GET_COOP_REJECT_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, reject_list, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, reject_list_num
+CMD_GET_COOP_ROOMLIST
+    sends: msgid, rqid, svrtype, client, pid, search_options, room_id, use_password, vs_setting, team_level, coop_level, coop_manner, cpu_level_min, cpu_level_max, can_entry, kind, compe_id, round_id, start_index
+    reads: msgid, rqid, result, room_list, basic_settings, room_id, room_name, clan_name, clan_owner_info, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, is_com_match, is_use_chat, is_same_level, team_level, coop_level, is_same_manner, coop_manner, room_entry_restriction, password, lang, match_settings, user_team_id, enemy_team_id, cpu_level, user_num, kind, compe_id, round_id, is_game, room_list_num, all_room_num
+CMD_GET_COOP_ROOM_MEMBER
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result, list_data, player_index, user_info, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_owner, is_coop_beginner, coop_level, is_clan_member, is_follow, is_guest, guest_info, is_platform_guest, is_ready, list_num
+CMD_GET_COOP_ROOM_OPTION
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result, basic_settings, room_id, room_name, clan_name, clan_owner_info, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, is_com_match, is_use_chat, is_same_level, team_level, coop_level, is_same_manner, coop_manner, room_entry_restriction, password, lang, match_settings, user_team_id, enemy_team_id, cpu_level, is_game, room_phase, is_start_count_down, countdown_end_time, is_stop_countdown, is_start_matching
+CMD_GET_DIVISION_INFO
+    sends: msgid, rqid, svrtype, client, pid, is_season_end
+    reads: msgid, rqid, result, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division_info, division, demotion_point, promotion_point, doublerank_promotion_point, other_match_num, match_record, win_count, draw_count, lose_count, win_s_max, rating, match_history_list, division_point, enemy_team_id, home_score, away_score, enemy_side, enemy_name, is_finished_match, win_lose, enemy_cpu_level
+CMD_GET_DIVISION_POINT_INFO
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, server_num, division_list, division_type, point, rank
+CMD_GET_DIVISION_RANKING
+    sends: msgid=, &, rqid=, urltype=, start_index=, division=
+    reads: msgid, rqid, result, date, rank_list, user, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division, favoriteTeam, favoritePlayer, intro, manner, match_record, win_count, draw_count, lose_count, win_s_max, rating, rank, point, total_rank_num
+CMD_GET_DIVISION_RANKING_BYID
+    sends: msgid=, &, rqid=, urltype=, pid=, xuid_one=, np_account_id=, division=
+    reads: msgid, rqid, result, date, rank_list, user, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division, favoriteTeam, favoritePlayer, intro, manner, match_record, win_count, draw_count, lose_count, win_s_max, rating, rank, point, total_rank_num
+CMD_GET_DLC_FILELIST
+    sends: msgid=, &, rqid=, urltype=, file_type=, region=, pid=
+    reads: msgid, rqid, result, dlcfile_list_count, dlcfile_list, name, size, url, hash, dlc_version, required_program_version, variation_file_list_count, variation_file_list
+CMD_GET_DMM_NOTIFICATION
+    sends: msgid, rqid, svrtype, client, pid, lang, region, package_type, kind
+    reads: msgid, rqid, result, info_list, date, id, type, title, body, compe_name, compe_time, link_url, panel_body, storelinkinfo, link, service_id, movie_panel_url, movie_full_url, info_list_num
+CMD_GET_ENTRY_GAME
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, entry_count, entrygame, pid, entryNum, gameNum
+CMD_GET_EULA_NATION_CODE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, nation_code
+CMD_GET_EULA_NATION_LIST
+    sends: msgid, rqid, svrtype, client, lang
+    reads: msgid, rqid, result, nation_list, nation_code, is_gdpr, name, nation_list_num
+CMD_GET_EVENT_CATEGORY_LIST
+    sends: msgid, rqid, svrtype, client, pid, is_myclub
+    reads: msgid, rqid, result, event_category_list, event_category, open_event_num, not_cleared_event_num, recent_event_start_time, first_compe_kind, banner_file_name
+CMD_GET_FOLLOW_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, follow_list, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_locked, is_coop_beginner, is_clan_member, follow_list_num
+CMD_GET_GAMEPLAN
+    sends: msgid, rqid, svrtype, client, pid, mode
+    reads: msgid, rqid, result, gameplan_data_size, gameplan_data
+CMD_GET_GAMERELAY
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, gamerelay, gamerelay_index, ip_addr, port, grid, game_sycom
+CMD_GET_GAMERELAY_QUALITYCHECKLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, quality_check_data_list, gamerelay_index, ip_addr, port, grid, quality_check_data_num, quality_threshold_1, quality_threshold_2, quality_list, quality, last_update, quality_list_num
+CMD_GET_GAMERESULTS
+    sends: msgid, rqid, svrtype, client, pid, game_res_type, pesleague_compe_id, pesleague_round_id
+    reads: msgid, rqid, result, rlist_num, rlist, date, ex_type, pk_flag, no_match, player, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, side, is_com, cpu_level, is_beginner, is_follow, is_guest, team, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, match_category, gameend_reason
+CMD_GET_GAME_SCORE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, team, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk
+CMD_GET_GAME_TEAM_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, team_list, team_id, team_class, division_point, team_list_num
+CMD_GET_GLOBALINFOTITLELIST
+    sends: msgid, rqid, svrtype, client, lang, region, package_type, kind
+    reads: msgid, rqid, result, announce_info_list, announce_type, title, announce_id, date, annnounce_info_list_num
+CMD_GET_GP_ACHIEVEMENT
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, all_gp, all_achievement_bit_array, pes_point
+CMD_GET_HEROSTATS
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, total_match_num, is_current_match_win, is_current_match_lose, division_match_num, division_win_num, myclub_division_match_num, myclub_division_win_num, myclub_division_sim_match_num, myclub_division_sim_win_num, total_win_num, total_lose_num, total_goal_num, total_lostgoal_num
+CMD_GET_INFOBODY
+    sends: msgid, rqid, svrtype, client, pid, announce_id, is_private, lang, region
+    reads: msgid, rqid, result, announce_info, announce_basic_info, announce_type, title, announce_id, date, text_1, text_2, param_1, param_2, link_url
+CMD_GET_IPANDPORT_NTL
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, pid
+CMD_GET_IS_JOIN_COOP_ROOM
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, is_join_coop_room
+CMD_GET_IS_KONAMIID_COOPERATION
+    sends: msgid=, &, rqid=, urltype=, steam_id=, xuid=, xuid_one=, account_id=, platform=, region=
+    reads: msgid, rqid, result, is_cooperation
+CMD_GET_IS_KONAMIID_REGISTRATION_AGE
+    sends: msgid=, &, rqid=, urltype=, steam_id=, xuid=, xuid_one=, account_id=, platform=, region=
+    reads: msgid, rqid, result, is_registration, is_eula_agreement
+CMD_GET_KONAMIID_FUNCTIONAL_BLOCKADE
+    sends: msgid=, &, rqid=, urltype=
+    reads: msgid, rqid, result, is_blocked
+CMD_GET_LOBBYINFO
+    sends: msgid, rqid, svrtype, client, lobby_id
+    reads: msgid, rqid, result, has_info, title, sentence_info, sentence_intro
+CMD_GET_LOBBYLIST
+    sends: msgid, rqid, svrtype, client, lobby_type, lang
+    reads: msgid, rqid, result, lobby_list_num, lobby_list, lobby_id, name, player_num, player_num_max, gamerelay_index
+CMD_GET_MAINTENANCE_INFO
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, maintenance_warn, maintenance_time
+CMD_GET_MANNER_WARN
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, warn_kind
+CMD_GET_MATCHREJECTLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, reject_list, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, reject_list_num
+CMD_GET_MATCH_ANALYZE
+    sends: msgid, rqid, svrtype, client, pid, target_pid, analyze_data_type
+    reads: msgid, rqid, result, analyze_data_size, analyze_data_list, game_res, favorite_play_first, favorite_play_second, favorite_play_third, posession, pass_count, pass_success_count, cross_count, cross_success_count, pass_cut_count, tackle_count, tackle_success_count, dribble_distance, attack_time, deffence_time, pass_distance, match_up_distance, foul_count, offside_count, shoot_count, inframe_shoot_count, suffer_shoot_count, suffer_inframe_shoot_count, score_dribble_count, score_pass_count, score_cross_count, score_through_pass_count, score_set_play_count, score_other, score_loss_dribble_count, score_loss_pass_count, score_loss_cross_count, score_loss_through_pass_count, score_loss_set_play_count, score_loss_other, attack_area_left, attack_area_middle, attack_area_right, intercept_area, concept_arrange_offence_first, concept_arrange_offence_second, concept_arrange_defence_first, concept_arrange_defence_second
+CMD_GET_MATCH_ANALYZE_ENV
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, posession, passtype, deffence, match_up, favorite_play, favorite_play_rate
+CMD_GET_MYCLUB_ACHIEVEMENTLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, achievement_list, achievement_category, milestone_list, target_value, present, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, milestone_list_num, received_all, value, received_milestone_level, is_new, achievement_list_num
+CMD_GET_MYCLUB_AGENT_BOX_INFO
+    sends: msgid, rqid, svrtype, client, pid, agent_id
+    reads: msgid, rqid, result, agent_info, agent, agent_id, name, name_jp, target_level, type, token_list, level, count, token_list_num, bgm_id, uniform, get_player_num, is_draw_checked, is_buy_gp_pes_point, pes_point, gp, agent_end_time, agent_token_end_time, banner_file_name, skill, skill_category, skill_id, limit_count, use_count, box_size, box_pack_num, reset_remain_count, main_player_rarity_info, rarity, sub1_player_rarity_info, sub2_player_rarity_info, is_use_reset
+CMD_GET_MYCLUB_AGENT_DRAW_RATE
+    sends: msgid, rqid, svrtype, client, pid, agent_id
+    reads: msgid, rqid, result, main, rate_table, rate_player_num, sub1, sub2
+CMD_GET_MYCLUB_ALL_COOP_MEMBER_LIST
+    sends: msgid, rqid, svrtype, client, pid, coop_player_list
+    reads: l, x, msgid, rqid, result, coop_memberlist, pid, gameplayer_unique_id, gameplayer_id, parameters, coop_memberlist_num
+CMD_GET_MYCLUB_AUCTION_PRICE_RANKING
+    sends: msgid, rqid, svrtype, client, pid, ranking_kind
+    reads: msgid, rqid, result, auction_price_ranking, product_id, rank, scout_id, grade, skill, skill_category, skill_id, price, end_time, auction_price_ranking_num
+CMD_GET_MYCLUB_AUCTION_REPORT_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, auction_report_list, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, bid_num, time_limit, finalround_end_time, auction_state, is_bid_user_max, update_time, is_highest_bider, is_register_watchlist, is_bid, total_auction_report_list_num
+CMD_GET_MYCLUB_AUCTION_SCOUT_DETAIL
+    sends: msgid, rqid, svrtype, client, pid, product_id
+    reads: msgid, rqid, result, auction_scout_detail, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, price_start, bid_num, auction_state, auction_start_time, auction_end_time, finalround_end_time, is_bid, is_highest_bidder, is_bid_user_max, is_reservation, second_price, third_price, my_price, reservation_price
+CMD_GET_MYCLUB_AUCTION_SCOUT_TENDER_USERINFOLIST
+    sends: msgid, rqid, svrtype, client, pid, product_id
+    reads: msgid, rqid, result, auction_tender_userlist, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, auction_tender_userlist_num
+CMD_GET_MYCLUB_AUCTION_SUCCESSFUL_BID_INFO
+    sends: msgid, rqid, svrtype, client, pid, scout_id, grade, skill, skill_category, skill_id
+    reads: msgid, rqid, result, auction_successful_bid_list, auction_successful_bid_list_num, best_bid_amount_price, best_bid_amount_day, average_bid_price
+CMD_GET_MYCLUB_AUCTION_WATCH_LIST
+    sends: msgid, rqid, svrtype, client, pid, is_auction_state_changed
+    reads: msgid, rqid, result, auction_info_list, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, bid_num, time_limit, finalround_end_time, auction_state, is_bid_user_max, update_time, is_highest_bider, is_register_watchlist, is_bid, total_auction_info_list_num
+CMD_GET_MYCLUB_AUCTION_WISH_LIST
+    sends: msgid, rqid, svrtype, client, pid, start_index
+    reads: msgid, rqid, result, wish_info_list, NO, wishlist_id, skill, skill_category, skill_id, grade, is_exhibited, total_wish_info_list_num
+CMD_GET_MYCLUB_CLOUDMATCH_BONUS
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, cloud_bonus, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, match_num, win_num, lose_num, draw_num, match_list, ex_type, pk_flag, no_match, player, pid, pname, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, side, is_com, cpu_level, is_beginner, is_follow, is_guest, team, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, match_category, gameend_reason, match_list_num
+CMD_GET_MYCLUB_CLOUD_SQUADID
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, squad_id
+CMD_GET_MYCLUB_COACHLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, coach_list, coach_unique_id, coach_id, contract_term, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, overall, management, adaptability_rate, sell_gp, contract_gp, contract_pes_point, current_point_division, current_point_sim, current_point_vscom, is_use_variable_formation, is_coach_texture_use, team_id, coach_list_num
+CMD_GET_MYCLUB_COACH_CONTRACT_NORMA
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id
+    reads: msgid, rqid, result, current_point_division, current_point_sim, current_point_vscom, norma_point_division, norma_point_sim, norma_point_vscom, is_contract_end
+CMD_GET_MYCLUB_COMMENTARY_INFO
+    sends: msgid, rqid, svrtype, client, pid, match_category, team_spirit, team_power_level
+    reads: msgid, rqid, result, team_spirit_prematch, team_power_level_prematch, total_match_num, cont_win_num, cont_win_max, coach_match_num, is_coach_norma_clear, coach_extended, gameplayer_extended_list, gameplayer_unique_id, gameplayer_id, is_compe_winner, division_num, division_stats, division, win_num, lose_num, draw_num, promotion, demotion, get_player_result, num
+CMD_GET_MYCLUB_COM_MATCH_INFO
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, match_stats, division, rating, max_weekly_point, current_weekly_point, match_num, win_num, lose_num, draw_num, contWin_num, contWinMax_num, goal, lostGoal
+CMD_GET_MYCLUB_CONFIRM_COOP_SQUAD
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, my_team, team_name, team_name_short, base_team_id, team_data, squad_id, name, member_list, gameplayer_unique_id, gameplayer_id, uniform_number, player_level, parameters, default_rarity, member_num, is_entry_compe, coach_id_list, coach_unique_id_list, gameplan_data_size, gameplan_data, team_name_commentary_id, elected_myplayerlist, elected_myplayerlist_num
+CMD_GET_MYCLUB_DEFAULT_COACHLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, default_coach_list, coach_id, gp, pes_point, overall, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, is_locked, management, adaptability_rate, is_use_variable_formation, default_coach_list_num
+CMD_GET_MYCLUB_DEFAULT_RENTAL_GAMEPLAYERLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, rental_gameplayer_list, gameplayer, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id, gp, pes_point, open_date, close_date, rental_gameplayer_list_num
+CMD_GET_MYCLUB_EVENT_FEED
+    sends: msgid, rqid, svrtype, client, pid, lang, region, package_type
+    reads: msgid, rqid, result, news_info, kind, announce_id, begin_date, end_date, match_num, text, category, news_user, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, target_id, agent_type
+CMD_GET_MYCLUB_FEATURE_PLAYER_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, gameplayer_list, gameplayer_list_num, hold_gameplayer_list, hold_gameplayer_list_num
+CMD_GET_MYCLUB_GAMEPLAYERLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, gameplayer_list, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id, gameplayer_list_num, gameplayer_list_max
+CMD_GET_MYCLUB_GAMEPLAYER_EXPERIENCE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, exp_list, gameplayer_unique_id, exp_match, exp_info_prematch, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, exp_info_postmatch, exp_list_num
+CMD_GET_MYCLUB_GAME_BONUS
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, gain_gp, gp, scout, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp, special_match_bonus_list, present_id, name, name_jp, title, body, entity_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, pes_point_price, date, squad_bonus_item_list, gp_bonus_list, bonus_kind, bonus_rate, gp_bonus_list_num, gp_bonus_elected_myplayer_num, base_gp, game_res, match_num, new_cpu_level, old_cpu_level, is_first_win
+CMD_GET_MYCLUB_HISTORYLIST
+    sends: msgid, rqid, svrtype, client, pid, start_index
+    reads: msgid, rqid, result, myclub_history_list, date, history_data_kind, history_data_in, data_type, entity_id, count, name, item_data, item_type, item_variation, item_effect_arg, pes_point_price, history_data_out, myclub_history_list_num, index, myclub_history_list_total
+CMD_GET_MYCLUB_INCREASED_COINLIST
+    sends: msgid, rqid, svrtype, client, pid, start_index
+    reads: msgid, rqid, result, increased_pes_point_list, pes_point, no_use_pes_point, pes_point_type, gain_date, expiration_date, increased_pes_point_list_num, pes_point_buy, pes_point_free, index, increased_coin_list_total, use_expiration_date
+CMD_GET_MYCLUB_IS_FIRST_AGENT_MULTIPLE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, is_first
+CMD_GET_MYCLUB_IS_FIRST_MEMBERLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, is_first
+CMD_GET_MYCLUB_IS_MARKET_COACH_AVAILABLE
+    sends: msgid, rqid, svrtype, client, pid, coach_id
+    reads: msgid, rqid, result, is_get
+CMD_GET_MYCLUB_ITEMLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, item_list, item_type, item_variation, item_effect_arg, count, pes_point_price, item_list_num
+CMD_GET_MYCLUB_LEGEND_GAMEPLAYERLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, gameplayer_list, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id, gameplayer_list_num
+CMD_GET_MYCLUB_LOGIN_BONUS
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, login_bonus_list, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, login_bonus_list_num, today_bonus_number, is_bonus
+CMD_GET_MYCLUB_MAINMENU_INFO
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, com_countWin_num, com_match_num, cpu_level, oppo_level, weekly_group_rank, weekly_group_rank_total_num, rank, rank_total_num, rank_coach, rank_coach_total_num, present_num, scount_num, staff_num, is_free_enable, is_coop_enable, game_result_wdl, team_id, game_result, is_auction_state_changed, achievement_info, achievement_not_recieved_num, achievement_num, achievement_total_num, agent_panel_filename, liveevent_panel_filename
+CMD_GET_MYCLUB_MAIN_SQUAD
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result, squad, squad_id, name, member_list, gameplayer_unique_id, gameplayer_id, uniform_number, player_level, parameters, default_rarity, member_num, is_entry_compe, coach_id_list, coach_unique_id_list, gameplan_data_size, gameplan_data, gameplayer_list, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, team_id, gameplayer_list_num, coach_list, coach_unique_id, coach_id, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, overall, management, adaptability_rate, current_point_division, current_point_sim, current_point_vscom, is_use_variable_formation, is_coach_texture_use, coach_list_num, team_name, base_team_id
+CMD_GET_MYCLUB_MARKET_AGENTLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, market_agent_list, agent, agent_id, name, name_jp, target_level, type, token_list, level, count, token_list_num, bgm_id, uniform, get_player_num, is_draw_checked, is_buy_gp_pes_point, pes_point, gp, agent_end_time, agent_token_end_time, banner_file_name, skill, skill_category, skill_id, limit_count, use_count, market_agent_list_num
+CMD_GET_MYCLUB_MARKET_COACHLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, market_coach_list, coach_id, gp, pes_point, overall, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, is_locked, management, adaptability_rate, is_use_variable_formation, market_coach_list_num, now_time, end_time
+CMD_GET_MYCLUB_PLAYER_NUMBER_FIXATION
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, player_number_list, player_id, number, player_number_list_num
+CMD_GET_MYCLUB_PRESENTLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, present_list, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, present_list_num
+CMD_GET_MYCLUB_PROCURABLE_GAMEPLAYERLIST
+    sends: msgid, rqid, svrtype, client, pid, is_top_agent, agent_id
+    reads: msgid, rqid, result, gameplayer_list, NO, gameplayer_id, level_limit, is_draw, gameplayer_list_num
+CMD_GET_MYCLUB_PROCURABLE_GAMEPLAYERLIST_RARITY
+    sends: msgid, rqid, svrtype, client, pid, rarity
+    reads: msgid, rqid, result, gameplayer_list, NO, gameplayer_id, level_limit, is_draw, gameplayer_list_num
+CMD_GET_MYCLUB_PROCURABLE_GAMEPLAYERLIST_SCOUT
+    sends: msgid, rqid, svrtype, client, pid, scout_list, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp, scout_list_num
+    reads: msgid, rqid, result, gameplayer_list, NO, gameplayer_id, level_limit, is_draw, gameplayer_list_num, rate, rate_table, rate_player_num
+CMD_GET_MYCLUB_PROCURABLE_SCOUTLIST_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, gameplayer
+    reads: msgid, rqid, result, scout_list, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp, scout_list_num
+CMD_GET_MYCLUB_RANKING
+    sends: msgid=, &, rqid=, urltype=, start_index=, sort=, order=, is_coach=
+    reads: msgid, rqid, result, date, rank_list, user, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division, favoriteTeam, favoritePlayer, intro, manner, match_record, win_count, draw_count, lose_count, win_s_max, rating, rank, team_id, team_name, total_rank_num
+CMD_GET_MYCLUB_RANKING_BYID
+    sends: msgid=, &, rqid=, urltype=, pid=, xuid_one=, np_account_id=, sort=, order=, is_coach=
+    reads: msgid, rqid, result, date, rank_list, user, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division, favoriteTeam, favoritePlayer, intro, manner, match_record, win_count, draw_count, lose_count, win_s_max, rating, rank, team_id, team_name, total_rank_num
+CMD_GET_MYCLUB_REFINE_SEARCH_AUCTION_LIST
+    sends: msgid, rqid, svrtype, client, pid, refine_search_auction, grade_list, is_settings_rarity, price_min, price_max, is_settings_price, time_limit_min, time_limit_max, is_settings_time_limit, bid_min, bid_max, is_settings_tender, skill_list, skill_category, skill_id, skill_list_num, is_settings_agent_skill, start_index, is_auction_state_changed
+    reads: msgid, rqid, result, auction_info_list, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, bid_num, time_limit, finalround_end_time, auction_state, is_bid_user_max, update_time, is_highest_bider, is_register_watchlist, is_bid, total_auction_info_list_num
+CMD_GET_MYCLUB_RENTAL_GAMEPLAYERLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, rental_gameplayer_list, gameplayer, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id, gp, pes_point, open_date, close_date, rental_gameplayer_list_num
+CMD_GET_MYCLUB_SCOUTLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, scout_list, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp, scout_list_num
+CMD_GET_MYCLUB_SERVER_ENV
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, license_out_player_list, license_out_coach_list, special_coach_list, coach_id, nationality_id, coach_name, coach_name_jpn, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, market_scout_list, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp
+CMD_GET_MYCLUB_SQUADLIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, squad_list, squad_id, name, member_list, gameplayer_unique_id, gameplayer_id, uniform_number, player_level, parameters, default_rarity, member_num, is_entry_compe, coach_id_list, coach_unique_id_list, gameplan_data_size, gameplan_data, squad_list_num, main_squad_id, cloud_squad_id
+CMD_GET_MYCLUB_SQUAD_BONUS_TARGET_PLAYERLIST
+    sends: msgid, rqid, svrtype, client, pid, compe_id
+    reads: msgid, rqid, result, gameplayer_id_list, gameplayer_id_list_num, need_player_num
+CMD_GET_MYCLUB_SQUAD_GAMEPLAN
+    sends: msgid, rqid, svrtype, client, pid, squad_id
+    reads: msgid, rqid, result, gameplan_data_size, gameplan_data
+CMD_GET_MYCLUB_STAFF_LIST
+    sends: msgid, rqid, svrtype, client, pid, player_info, gameplayer_unique_id, gameplayer_base_id, gameplayer_id, gameplayer_level, registared_position, position, stronger_foot, overall, ability, play_style, nation_id, club_team_id
+    reads: msgid, rqid, result, staff_list_num, staff_list, id, base_player_info, gameplayer_unique_id, gameplayer_base_id, gameplayer_id, gameplayer_level, registared_position, position, stronger_foot, overall, ability, play_style, nation_id, club_team_id, base_exp
+CMD_GET_MYCLUB_USER_INFO
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, gp, pes_point, progress_status, team_name, team_name_short, base_team_id, total_get_player_num, norma_point_division, norma_point_sim, norma_point_vscom, team_name_commentary_id, home_town, nation_id, label, name
+CMD_GET_MYCLUB_VSCOM_OPPONENT
+    sends: msgid, rqid, svrtype, client, pid, is_coach_mode, is_team_power_lv
+    reads: msgid, rqid, result, side, cpu_level, team_name, team_name_short, base_team_id, team_data, squad_id, name, member_list, gameplayer_unique_id, gameplayer_id, uniform_number, player_level, parameters, default_rarity, member_num, is_entry_compe, coach_id_list, coach_unique_id_list, gameplan_data_size, gameplan_data, pes_pname, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, coach_adaptability_rate, concept_data, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, team_name_commentary_id
+CMD_GET_MYCLUB_WEEKLYPOINT_RESULT
+    sends: msgid, rqid, svrtype, client, pid, oppo_pid
+    reads: msgid, rqid, result, weekly_point_info, NO, weekly_point, old_weekly_point, oppo_skill_rank, gain_point_by_skill_rank, weekly_point_rate, gain_point_by_weekly_point, is_entry_weekly_myclub, hi_score, old_hi_score, hi_score_rank, old_hi_score_rank, is_hi_score
+CMD_GET_MYCLUB_WEEKLY_RANKING
+    sends: msgid=, &, rqid=, urltype=, group_search_target_pid=, start_index=, is_group_ranking=, is_old_season=
+    reads: msgid, rqid, result, date, rank_list, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, rank, max_weekly_point, total_rank_num, group_number, division, reward_list, reward, present_id, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price
+CMD_GET_MYCLUB_WEEKLY_RANKING_BASIC_INFO
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, basic_info, eura_url, is_beginner, is_join, is_rejected, is_season_end, reward, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, division, division_change_type, is_no_play_season, is_group_rank_1st
+CMD_GET_OFFMODE_PLAYER_PARAMETERLIST
+    sends: msgid, rqid, svrtype, client, pid, home_player_list, gameplayer_unique_id, gameplayer_id, away_player_list, is_equalization
+    reads: msgid, rqid, result, home_param_playerlist, away_param_playerlist
+CMD_GET_OFTEN_USED_TEAM_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, used_team_id_list, used_team_id_list_num, last_used_team_id
+CMD_GET_ONLINE_AD_FILE
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, ad_banner_file_name, ad_signage_file_name
+CMD_GET_PESLEAGUE_1VS1_MAINMENU_INFO
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, matching_first_date, matching_time, matching_interval, compe_end_time, team_id, team_name, point, win_count, lose_count, draw_count, match_num, regulation_match_num, rank_type
+CMD_GET_PESLEAGUE_COMPE_INFO
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, compe_data, compe_id, round_id, compe_name, compe_type, match_type, start_date, end_date, entry_limit_date, match_end_date, entry_user_limit, entry_user_num, entry_user_max, entry_limit_division, entry_limit_division_min, entry_limit_division_max, banner_file_name, is_exist_overview_info, is_exist_participation_right, is_exist_rewardInfo, compe_license, use_ball_id, is_e_sports, is_pesleague_stadium, is_efootball_pro_stadium, entry_compe, team_id, clan_info, basic_settings, clan_name, owner_info, user_id, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned, clan_members, clan_member_num, clan_stats_online, current_division, current_rating, season_match_stats, match_count, win_count, draw_count, lose_count, win_s, win_s_max, goal, lost_goal, total_match_stats, season_win_count, residual_div_first_count, clan_stats_myclub, compe_regulation, match_time, condition, ranking_match_num, trade_num, extra_time, pk, guest, is_equalization, is_3member_coop, eula_url
+CMD_GET_PESLEAGUE_COMPE_LIST
+    sends: msgid, rqid, svrtype, client, pid, mode, start_index, is_end, is_join_only
+    reads: msgid, rqid, result, mode, compe_list, compe_id, round_id, compe_name, type, match_type, start_date, end_date, entry_limit_date, match_end_date, entry_user_limit, entry_user_num, entry_user_max, entry_limit_division, entry_limit_division_min, entry_limit_division_max, is_end, banner_file_name, list_banner_file_name, is_entry, compe_license, list_num, list_max, is_no_check
+CMD_GET_PESLEAGUE_COMPE_OVERVIEW_INFO
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, overview_info
+CMD_GET_PESLEAGUE_COMPE_PARTICIPATION_RIGHT
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, participation_right, compe_id, round_id, compe_name, banner_file_name, compe_type, start_date, end_date, need_match_num, need_point, player_point, clan_name, clan_owner_pid, clan_owner_name, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_get
+CMD_GET_PESLEAGUE_COMPE_RANKING
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id, start_index
+    reads: msgid, rqid, result, rank_list, pid, entry_name, team_id, clan_owner_name, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, point, rank, win_count, draw_count, lose_count, match_num, get_score, lose_score, diff_score, recode_date, continuous_win, is_get_participation_right, is_mydata, rank_type, list_num, list_max, update_date
+CMD_GET_PESLEAGUE_COMPE_RANKING_BYID
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, rank_list, pid, entry_name, team_id, clan_owner_name, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, point, rank, win_count, draw_count, lose_count, match_num, get_score, lose_score, diff_score, recode_date, continuous_win, is_get_participation_right, is_mydata, rank_type, list_num, list_max, update_date
+CMD_GET_PESLEAGUE_COMPE_RESULT_LIST
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id, is_unconfirm_list
+    reads: msgid, rqid, result, result_list, compe_id, round_id, compe_name, banner_file_name, compe_type, start_date, end_date, player_rank, entry_user_num, clan_name, clan_owner_pid, clan_owner_name, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_participation_get, update_division, before_division, is_confirm, is_get_reward, compe_license, result_list_num
+CMD_GET_PESLEAGUE_COMPE_REWARD_INFO
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, reward_info
+CMD_GET_PESLEAGUE_COMPE_REWARD_LIST
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, reward_list, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, reward_list_num
+CMD_GET_PESLEAGUE_COMPE_TEAM_LIST
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, team_list, team_list_num
+CMD_GET_PESLEAGUE_MAINMENU_INFO
+    sends: msgid, rqid, svrtype, client, pid, mode
+    reads: msgid, rqid, result, division, new_result
+CMD_GET_PLATFORM_SESSION
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result, data_size, session
+CMD_GET_PLAYERINFO
+    sends: msgid, rqid, svrtype, client, pid, user_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted
+    reads: msgid, rqid, result, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, manner, disconnect_rate, favoriteTeam, favoritePlayer, intro, rankmatch_stats, division, rating, max_weekly_point, current_weekly_point, match_num, win_num, lose_num, draw_num, contWin_num, contWinMax_num, goal, lostGoal, rankmatch_teamLog, regist_team_info, base_team_id, team_name, hometown, nation_id, label, active_squad_power, active_squad_level, cloud_squad_power, cloud_squad_level, skill_rank, myclub_stats, myclub_coach_stats, list_num, compe_list, compe_name, compe_kind, join_num, prize_num, playoff_num, ranking, banner_file_name, mode, position_rating, position, game_count, total_position_rating, total_position_match_num, coop_profile_data, is_coop_begginer, is_follow, coop_level, coop_level_point, follower, coop_manner, online_match, vscom_match, match_data_size, match_data
+CMD_GET_PLAYERLIST
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, player_count, player_data, pid, date, point, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, match_num, division, rating
+CMD_GET_PLAYER_PARAMETERLIST
+    sends: msgid, rqid, svrtype, client, pid, player_list, gameplayer_unique_id, gameplayer_id, is_equalization
+    reads: msgid, rqid, result, param_playerlist
+CMD_GET_POSITION_RATING
+    sends: msgid, rqid, svrtype, client, pid, target_pid
+    reads: msgid, rqid, result, pos_rating_list, position, rating, game_count, total_position_rating, total_position_match_num
+CMD_GET_PRIVATEINFOTITLELIST
+    sends: msgid, rqid, svrtype, client, pid, lang, region
+    reads: msgid, rqid, result, announce_info_list, announce_type, title, announce_id, date, annnounce_info_list_num
+CMD_GET_QUICKMATCHOPTION
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, is_pass_level, rating_level, ping_level, team_class, is_league, is_team_power_lv
+CMD_GET_RANDOMSELECTION_LOTTERY_LIST
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id
+    reads: msgid, rqid, result, gameplayer_list, gameplayer_list_num, trade_num
+CMD_GET_RANKING
+    sends: msgid=, &, rqid=, urltype=, start_index=, sort=, order=
+    reads: msgid, rqid, result, date, rank_list, user, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division, favoriteTeam, favoritePlayer, intro, manner, match_record, win_count, draw_count, lose_count, win_s_max, rating, rank, point, total_rank_num
+CMD_GET_RANKING_BYID
+    sends: msgid=, &, rqid=, urltype=, pid=, xuid_one=, np_account_id=, sort=, order=
+    reads: msgid, rqid, result, date, rank_list, user, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, division, favoriteTeam, favoritePlayer, intro, manner, match_record, win_count, draw_count, lose_count, win_s_max, rating, rank, point, total_rank_num
+CMD_GET_ROOM_BESTPLAYER
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: p2, P-, msgid, rqid, result, position_best_player, pid, rating, game_count
+CMD_GET_SERVER_ENV
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, normalend_all_rate_level, normalend_10_rate_level, manner_warning_at_login, manner_warning_at_result, ntl_allow_rtt_peak, ntl_allow_rtt_avg, proto_opt, max_division, teamlobby_game_rating_border_normal, teamlobby_game_rating_border_hard, matching_retry_max, ps3_use_http_only, cheat_border_time, is_revision_check, quality_check_wait_sec, trigger_keep_alive, matchrejectpid_max, match_client_timeout_load_timeout, match_client_timeout_long_outofplay, match_client_timeout_init_not_end, match_client_timeout_cmd_lack, is_check_myclub_level, log_update_level
+CMD_GET_STEAM_STORE_STATE
+    sends: msgid=, &, rqid=, urltype=, pid=, ticket=, steamid=, package_type=, orderid=
+    reads: msgid, rqid, result, state
+CMD_GET_STORELINK
+    sends: msgid=, &, rqid=, urltype=, region=
+    reads: msgid, rqid, result, storelinkinfo
+CMD_GET_STORE_PRODUCT_LIST
+    sends: msgid, rqid, svrtype, client, license_area
+    reads: msgid, rqid, result, product_list, product_id, psn_product_id, psn_entitlement_id, live_offer_id, live_asset_id, live_product_id, total_point, base_point, bonus_point, is_purchasable, steam_item_id, steam_dlc_id, is_consumable, product_list_num
+CMD_GET_STORE_TRANSACTION_STATE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, state, product_id, use_num, possession_num, live_transaction_id, transaction_id, used_present_product_id_list, used_present_product_id_list_num, steam_order_id
+CMD_GET_SVRLIST
+    sends: msgid, rqid, svrtype, client, timeout, lang, patch_version, dlc_version
+    reads: msgid, rqid, result, server_num, svrlist, svrtype, svrport, svraddr, max_player_num, player_num, svrgid
+CMD_GET_SVRTIME
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, date
+CMD_GET_SVRVERSION
+    sends: msgid, rqid, svrtype, client, patch_version, dlc_version, livedata_version
+    reads: msgid, rqid, result, version, patch_version, dlc_version, eula_version, eula_myclub_version, livedata_version, eula_privacy_policy_version, eula_privacy_notice_version
+CMD_GET_TRIAL_URLLIST
+    sends: msgid=, &, rqid=, urltype=, lang=, platform=, region=, type=
+    reads: msgid, rqid, result, url_num, ulist, type, url
+CMD_GET_URGENT_ANNOUNCEMENT
+    sends: msgid, rqid, svrtype, client, pid, package_type, online_mode, announcement_type, lang, region
+    reads: msgid, rqid, result, is_announcement, announcement_data, online_mode, announcement_type, announcement_id, read_check, title, body
+CMD_GET_URLLIST
+    sends: msgid, rqid, svrtype, client, lang, region, patch_version, dlc_version
+    reads: msgid, rqid, result, url_num, ulist, type, url
+CMD_INVITE_CLAN
+    sends: msgid, rqid, svrtype, client, pid, target_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted
+    reads: msgid, rqid, result
+CMD_JOIN_BLOCK
+    sends: msgid, rqid, svrtype, client, block_id
+    reads: msgid, rqid, result
+CMD_JOIN_COMPEV
+    sends: msgid, rqid, svrtype, client, pid, compe_mode, compe_id, compe_cpu_level
+    reads: msgid, rqid, result
+CMD_JOIN_COMPEV_MODE
+    sends: msgid, rqid, svrtype, client, pid, compe_mode
+    reads: msgid, rqid, result
+CMD_JOIN_COMPLG
+    sends: msgid, rqid, svrtype, client, compe_id, is_entry
+    reads: msgid, rqid, result, is_select_team
+CMD_JOIN_COMPLG_MODE
+    sends: msgid, rqid, svrtype, client, jdlc_type
+    reads: msgid, rqid, result
+CMD_JOIN_COOP_ROOM
+    sends: msgid, rqid, svrtype, client, pid, room_id, password, is_invite
+    reads: msgid, rqid, result
+CMD_JOIN_LOBBY
+    sends: msgid, rqid, svrtype, client, lobby_id
+    reads: msgid, rqid, result, gamerelay_web_url
+CMD_JOIN_ONLINE_MODE
+    sends: msgid, rqid, svrtype, client, pid, online_mode, patch_version, dlc_version, livedata_version
+    reads: msgid, rqid, result
+CMD_JOIN_PESLEAGUE_COMPE
+    sends: msgid, rqid, svrtype, client, pid, compe_id, round_id, team_id
+    reads: msgid, rqid, result
+CMD_JOIN_PESLEAGUE_COMPE_MODE
+    sends: msgid, rqid, svrtype, client, pid, compe_mode
+    reads: msgid, rqid, result
+CMD_JOIN_ROOM_NTL
+    sends: msgid, rqid, svrtype, client, room_id, is_invited, password
+    reads: msgid, rqid, result, room_owner, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, room_stat
+CMD_LEAVE_BLOCK
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_LEAVE_CLAN
+    sends: msgid, rqid, svrtype, client, pid, owner_pid
+    reads: msgid, rqid, result
+CMD_LEAVE_COMPEV
+    sends: msgid, rqid, svrtype, client, pid, compe_mode
+    reads: msgid, rqid, result
+CMD_LEAVE_COMPEV_MODE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_LEAVE_COMPLG
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result
+CMD_LEAVE_COMPLG_MODE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result
+CMD_LEAVE_COOP_ROOM
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result
+CMD_LEAVE_GAME
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_LEAVE_LOBBY
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result
+CMD_LEAVE_MYCLUB_AUCTION_SCOUT_DETAIL
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_LEAVE_ONLINE_MODE
+    sends: msgid, rqid, svrtype, client, pid, online_mode
+    reads: msgid, rqid, result
+CMD_LEAVE_PESLEAGUE_COMPE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_LEAVE_PESLEAGUE_COMPE_MODE
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_LEAVE_ROOM
+    sends: msgid, rqid, svrtype, client, error_code
+    reads: msgid, rqid, result
+CMD_LOCK_FOLLOW_USER
+    sends: msgid, rqid, svrtype, client, pid, target_pid, is_lock
+    reads: msgid, rqid, result
+CMD_LOGIN
+    sends: msgid, rqid, svrtype, client, username, hash, platform, another, parabin, player_hash, entry_hash, version, registration_code, patch_version, dlc_version, check_heartbeat, np_account_id, livedata_version, package_type, sku, dp_file_list, dp_file_list_num, pairwise_id, net_link_type
+    reads: msgid, rqid, result
+CMD_LOGIN_TRIAL
+    sends: msgid=, &, rqid=, urltype=, steam_id=, xuid=, xuid_one=, account_id=, platform=, region=, lang=, type=
+    reads: msgid, rqid, result
+CMD_RECV_MYCLUB_ACHIEVEMENT_BONUS
+    sends: msgid, rqid, svrtype, client, pid, achievement_category, is_all
+    reads: msgid, rqid, result, recv_achievement_list, achievement_category, achievement_bonus, present, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, achievement_id, received_all, received_milestone_level
+CMD_RECV_MYCLUB_PRESENT
+    sends: msgid, rqid, svrtype, client, pid, present_id, is_all
+    reads: msgid, rqid, result, receive_result_list, item, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, contract_term, present_type, item_type, item_variation, item_effect_arg, count, pes_point_price, date, receive_result_list_num
+CMD_REENTRY_COMPEV
+    sends: msgid, rqid, svrtype, client, pid, compe_id
+    reads: msgid, rqid, result
+CMD_REJECT_CLAN_REQUEST
+    sends: msgid, rqid, svrtype, client, pid, request_list, type, status, is_new, appliciant_user_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, date, applicant_clan_name
+    reads: msgid, rqid, result
+CMD_RENT_MYCLUB_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_id, use_pes_point
+    reads: msgid, rqid, result, gp, pes_point, gameplayer, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id
+CMD_REQWATCHL_BLOCK_MATCH_LIST
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, list_type, list_num, list_key_name, list_data, room_name, home, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, team_id, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, away, game_phase, match_id, room_id, room_number
+CMD_REQWATCHL_COMPLG_MATCHLIST
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, list_type, list_num, list_key_name, list_data, home, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, rating, is_guest_player, team_id, team_name, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, away, game_phase, match_id, match_count
+CMD_REQWATCHL_COOP_ROOM_MEMBER
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result, list_type, list_num, list_key_name, list_data, player_index, user_info, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_owner, is_coop_beginner, coop_level, is_clan_member, is_follow, is_guest, guest_info, is_platform_guest, is_ready
+CMD_REQWATCHL_ROOMLIST
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, list_type, list_num, list_key_name, list_data, room_id, status, game_phase, name, gameenv, cpuLevel, gametime, injury, ball_type, exGame, pkOnOff, substitution, limitTime, gamer_num, gamer, pid, is_room_owner, side, enter_no, game_no, is_passwd, max_players, is_invite_limit, dlcontent, is_original_player, vs_com, owner_pname, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, owner_lang, room_user_count, is_anyplayers, is_select_gk, auto_start_num, room_number, game_rating_limit
+CMD_REQWATCHL_ROOMPLAYERLIST_NTL
+    sends: msgid, rqid, svrtype, client, room_id
+    reads: msgid, rqid, result, list_type, list_num, list_key_name, list_data, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, pid, room_player_id, room_entry_no, game_entry_no, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, lang, is_owner, side, is_quality_bad, has_guest, guest_info, is_platform_guest
+CMD_REQWATCH_COMPLG_PLAYERNUM
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, player_num
+CMD_REQWATCH_ERROR_COOP_ROOM_TO_MATCHING
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result, is_error, error_kind
+CMD_REQWATCH_MYCLUB_AUCTION_REFUNDED_GP
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, refunded_gp_list, product_id, skill, skill_category, skill_id, gp
+CMD_REQWATCH_ROOM_XUIDONE_LIST
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result, list_size, xuid_one_list
+CMD_REQ_GAMEADDPOINT
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_RESET_MYCLUB_AGENT_BOX
+    sends: msgid, rqid, svrtype, client, pid, agent_id
+    reads: msgid, rqid, result
+CMD_RESET_MYCLUB_TEAM
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_RETURN_COOP_ROOM
+    sends: msgid, rqid, svrtype, client, pid, room_id
+    reads: msgid, rqid, result
+CMD_ROLLBACK_STORE_TRANSACTION
+    sends: msgid, rqid, svrtype, client, pid, transaction_id
+    reads: msgid, rqid, result
+CMD_SELL_MYCLUB_COACH
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id
+    reads: msgid, rqid, result, gain_gp, gp
+CMD_SELL_MYCLUB_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id_list, is_use_cloud_match
+    reads: msgid, rqid, result, gain_gp, gp
+CMD_SELL_MYCLUB_SCOUT
+    sends: msgid, rqid, svrtype, client, pid, scout_list, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp
+    reads: msgid, rqid, result, gain_gp, gp
+CMD_SEND_ABNORMALEND
+    sends: msgid, rqid, svrtype, client, reason, error_code
+    reads: msgid, rqid, result
+CMD_SEND_ALIVE
+    sends: msgid, rqid, svrtype, client, pid, reason
+    reads: msgid, rqid, result
+CMD_SEND_ALIVEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, pid_list, pid_list_num
+    reads: msgid, rqid, result
+CMD_SEND_AUTHORIZATION_CODE
+    sends: msgid=, &, rqid=, urltype=, client=, authorization_code=, issuer_id=, pid=, onlineid_data=, onlineid_term=, onlineid_dummy=[, ,, ]&, region=, package_type=
+    reads: msgid, rqid, result, account_id
+CMD_SEND_COOP_ALIVE
+    sends: msgid, rqid, svrtype, client, pid, group_id
+    reads: msgid, rqid, result
+CMD_SEND_DOWNLOAD_STATS_DATA
+    sends: msgid, rqid, svrtype, client, pid, filename, file_hash, download_type, download_time, downloaded_size, average_bps, max_bps, min_bps, result_kind
+    reads: msgid, rqid, result
+CMD_SEND_GAME_RESULT
+    sends: msgid, rqid, svrtype, client, pid, gameend_reason, error_code, game_phase, side, home_score, away_score, home_team_id, away_team_id, is_cheat, abnormalend_reason, communication_time, link_type, rtt_max, rtt_mean, rtt_var, rx_packet_loss_rate_max, rx_packet_loss_rate_mean, rx_recently_packet_loss_rate_max, rx_recently_packet_loss_rate_mean, receive_idle_time, transport_rtt_max, transport_rtt_mean, transport_rtt_var, match_time, cursor_data_list, cursor_id, name, cursor_executed_command_count, cursor_executed_command_count_in_mc_active, input_delay_in_mc_active_mean, input_delay_in_mc_active_max, input_delay_buffer_fatal_cond_determn_time_max, match_delay_mean, match_delay_max, match_delay_mean_inactive, match_delay_max_inactive, match_stop_count_self_buffer_empty_in_mc_active, cursor_data_list_num, match_stop_count_buffer_empty_in_mc_active, executed_command_count, executed_command_count_in_mc_active, match_hz_min, match_hz_mean, match_hz_variance, base_private_network_quality, base_network_quality, private_network_quality, network_quality, is_quality_bad, is_quality_check_failed, is_degrade_private_network, is_degrade_network, pes_srv_rtt_nums, pes_srv_rtt_mean, pes_srv_rtt_variance, pes_srv_rtt_min, pes_srv_rtt_max
+    reads: msgid, rqid, result
+CMD_SEND_HEARTBEAT
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result
+CMD_SEND_IPANDPORT_NTL
+    sends: msgid, rqid, svrtype, client, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, xnaddr, ina, ina_online, port_online, ab_enet, ab_online
+    reads: msgid, rqid, result
+CMD_SEND_MATCHING_RESULT
+    sends: msgid, rqid, svrtype, client, member, pid, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, vs_member, error_code, game_sycom, gamerelay_ip_addr, gamerelay_ip_port
+    reads: msgid, rqid, result
+CMD_SEND_MATCH_ANALYZE
+    sends: msgid, rqid, svrtype, client, pid, analyze_data_type, analyze_data, game_res, favorite_play_first, favorite_play_second, favorite_play_third, posession, pass_count, pass_success_count, cross_count, cross_success_count, pass_cut_count, tackle_count, tackle_success_count, dribble_distance, attack_time, deffence_time, pass_distance, match_up_distance, foul_count, offside_count, shoot_count, inframe_shoot_count, suffer_shoot_count, suffer_inframe_shoot_count, score_dribble_count, score_pass_count, score_cross_count, score_through_pass_count, score_set_play_count, score_other, score_loss_dribble_count, score_loss_pass_count, score_loss_cross_count, score_loss_through_pass_count, score_loss_set_play_count, score_loss_other, attack_area_left, attack_area_middle, attack_area_right, intercept_area, concept_arrange_offence_first, concept_arrange_offence_second, concept_arrange_defence_first, concept_arrange_defence_second
+    reads: msgid, rqid, result
+CMD_SEND_MATCH_TEAM_INFO
+    sends: msgid, rqid, svrtype, client, pid, match_team_info, team_spirit, cpu_level, is_cost_over, chemistry, player_role_list, role, is_use_variable_formation, starting_order, gameplayer_id_info, gameplayer_unique_id, gameplayer_id, level, condition, stamina
+    reads: msgid, rqid, result
+CMD_SEND_MYCLUB_MATCH_RATING
+    sends: msgid, rqid, svrtype, client, pid, rating_list, gameplayer_id_info, gameplayer_unique_id, gameplayer_id, rating, opponent_rating_list, rating_num, opponent_rating_num
+    reads: msgid, rqid, result
+CMD_SEND_MYCLUB_PROGRESS_STATUS
+    sends: msgid, rqid, svrtype, client, pid, status
+    reads: msgid, rqid, result, next_status
+CMD_SEND_MYCLUB_READ_ACHIEVEMENTLIST
+    sends: msgid, rqid, svrtype, client, pid, achievement_category_list
+    reads: msgid, rqid, result
+CMD_SEND_NOTICE
+    sends: msgid, rqid, svrtype, client, pid_list_num, pid_list, data
+    reads: msgid, rqid, result
+CMD_SEND_PSID
+    sends: msgid, rqid, svrtype, client, psid_high, psid_low, xb1_device_id
+    reads: msgid, rqid, result
+CMD_SEND_STATS_DATA
+    sends: msgid, rqid, svrtype, client, pid, match_id, stats, side, inframe_shoot_num, freekick_num, cornerkick_num, tackle_success_num, save_num, pass_success_num, cut_num, possesion
+    reads: msgid, rqid, result
+CMD_SEND_STORE_TRANSACTION_ERROR_INFO
+    sends: msgid, rqid, svrtype, client, pid, error_code, transaction_id, product_id, use_num, possession_num, psn_service_entitlement_id, live_asset_id, live_product_id, live_transaction_id
+    reads: msgid, rqid, result
+CMD_SEND_SYSTEM_NOTICE
+    sends: msgid, rqid, svrtype, client, pid_list_num, pid_list, data
+    reads: msgid, rqid, result
+CMD_SEND_TAMPER_DATA
+    sends: msgid, rqid, svrtype, client, pid, match_category, data, error_code
+    reads: msgid, rqid, result
+CMD_SEND_TEXTCHAT
+    sends: msgid, rqid, svrtype, client, channel, statement, list_flg, list_pid
+    reads: msgid, rqid, result
+CMD_SEND_TRIAL_AUTHORIZATION_CODE_CLIENT
+    sends: msgid=, &, rqid=, urltype=, authorization_code=, issuer_id=, onlineid_data=, onlineid_term=, onlineid_dummy=[, ,, ]&, platform=, region=, type=
+    reads: msgid, rqid, result, account_id
+CMD_SEND_TRIAL_ID
+    sends: msgid=, &, rqid=, urltype=, steam_id=, xuid=, xuid_one=, account_id=, platform=, region=, type=
+    reads: msgid, rqid, result
+CMD_SET_AVATAR
+    sends: msgid, rqid, svrtype, client, pid, avatar_data_size, avatar_data, avatar_md5
+    reads: msgid, rqid, result
+CMD_SET_CLAN_SETTINGS
+    sends: msgid, rqid, svrtype, client, pid, clan_basic_settings, clan_name, owner_info, user_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, coop_level, is_coop_beginner, is_follow, last_login, current_online_mode, is_join_online_mode, enable_request, clan_comment, is_banned
+    reads: msgid, rqid, result
+CMD_SET_COMPLG_TEAM
+    sends: msgid, rqid, svrtype, client, team_id, team_name, member_num, member, injury_data, part, symptom, level, level_no_self_conscious, mcount_left, injury_all, injury_one, uniform_number, now_yellow_card_count, now_red_card_count, gameplayer_id, goal, assist, total_yellow_card, total_red_card, tiredness, gameplayer_unique_id
+    reads: msgid, rqid, result
+CMD_SET_COOP_MATCH_DATA
+    sends: msgid, rqid, svrtype, client, pid, match_stats, grade, match_data_size, match_data
+    reads: msgid, rqid, result
+CMD_SET_COOP_MATCH_READY
+    sends: msgid, rqid, svrtype, client, pid, room_id, is_ready
+    reads: msgid, rqid, result
+CMD_SET_COOP_PLAYER_GRADE
+    sends: msgid, rqid, svrtype, client, pid, grade_list, grade, oppo_grade_list
+    reads: msgid, rqid, result
+CMD_SET_COOP_QUICKMATCHOPTION
+    sends: msgid, rqid, svrtype, client, pid, is_vscom, cpu_level_min, cpu_level_max
+    reads: msgid, rqid, result
+CMD_SET_COOP_REJECT
+    sends: msgid, rqid, svrtype, client, pid, set_reject_pid_list, unset_reject_pid_list
+    reads: msgid, rqid, result, reject_list, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, reject_list_num
+CMD_SET_COOP_ROOM_GUEST
+    sends: msgid, rqid, svrtype, client, pid, room_id, guest_info_list, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_platform_guest
+    reads: msgid, rqid, result
+CMD_SET_COOP_ROOM_OPTION
+    sends: msgid, rqid, svrtype, client, pid, room_id, basic_settings, room_name, clan_name, clan_owner_info, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, is_com_match, is_use_chat, is_same_level, team_level, coop_level, is_same_manner, coop_manner, room_entry_restriction, password, lang, match_settings, user_team_id, enemy_team_id, cpu_level
+    reads: msgid, rqid, result
+CMD_SET_COOP_ROOM_TO_MATCHING
+    sends: msgid, rqid, svrtype, client, pid, room_id, to_match_pid_list
+    reads: msgid, rqid, result
+CMD_SET_CURRENTPLAYER
+    sends: msgid, rqid, svrtype, client, lang, region, pcspec, np_account_id, xuid_one, name, bias, self_no_chat, dlc_dl_status, abnormal_disocn, discon_game_mode, cmd_err, discon_kind, rtt_nums, rtt_mean, rtt_variance, rtt_min, rtt_max, disconnect_utc_unixtime, dp_file_list, dp_file_list_num, nation_code_ip, nation_code_select, stun_addr, stun_time
+    reads: msgid, rqid, result, useable_team_size, useable_team_id, mailcount, newmail, chat_probi, camera_probi, voice_probi, band_probi, green_ping, green_band, green_loss, yellow_ping, yellow_band, yellow_loss, red_ping, red_band, red_loss, green_delay, yellow_delay, red_delay, p2ptimeout, lossframe_match, invite_num, check_lobbygame_ping_diff, check_game_ping_max, delay_frame_2players, delay_frame_4players, max_input_delay_frames, key, key_size
+CMD_SET_DMM_NOTIFICATION_ACTION
+    sends: msgid, rqid, svrtype, client, pid, notification_id, action_kind
+    reads: msgid, rqid, result
+CMD_SET_DMM_NOTIFICATION_READ
+    sends: msgid, rqid, svrtype, client, pid, id_list_size, id_list
+    reads: msgid, rqid, result
+CMD_SET_GAMEENV
+    sends: msgid, rqid, svrtype, client, game_env, cpuLevel, gametime, injury, ball_type, exGame, pkOnOff, substitution, limitTime
+    reads: msgid, rqid, result
+CMD_SET_GAMEMEMBER
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result
+CMD_SET_GAMEMEMBERENV
+    sends: msgid, rqid, svrtype, client, list_num, envlist, pid, side, sideLeader
+    reads: msgid, rqid, result
+CMD_SET_GAMEPLAN
+    sends: msgid, rqid, svrtype, client, pid, mode, gameplan_data_size, gameplan_data
+    reads: msgid, rqid, result
+CMD_SET_GAMEPLAYER_PLAYTIME
+    sends: msgid, rqid, svrtype, client, player_list_num, player_list, gameplayer_id_info, gameplayer_unique_id, gameplayer_id, play_time, position, opponent_player_list_num, opponent_player_list
+    reads: msgid, rqid, result
+CMD_SET_GAMERELAY_CHECK_RES
+    sends: msgid, rqid, svrtype, client, pid, game_sycom, error_code, gamerelay, gamerelay_index, ip_addr, port, grid, failed_reason, is_special_match_confirm
+    reads: msgid, rqid, result
+CMD_SET_GAMERELAY_ERROR
+    sends: msgid, rqid, svrtype, client, pid, error_code, gamerelay, gamerelay_index, ip_addr, port, grid
+    reads: msgid, rqid, result
+CMD_SET_GAMERELAY_MATCH_QUALITY
+    sends: msgid, rqid, svrtype, client, pid, match_quality
+    reads: msgid, rqid, result
+CMD_SET_GAMERELAY_QUALITY
+    sends: msgid, rqid, svrtype, client, pid, quality_list, gamerelay_index, quality, last_update
+    reads: msgid, rqid, result
+CMD_SET_GAMETEAM
+    sends: msgid, rqid, svrtype, client, home_team_id, away_team_id
+    reads: msgid, rqid, result
+CMD_SET_GP_ACHIEVEMENT
+    sends: msgid, rqid, svrtype, client, pid, new_achievement_bit_array
+    reads: msgid, rqid, result, all_gp, all_achievement_bit_array
+CMD_SET_GUEST
+    sends: msgid, rqid, svrtype, client, has_guestplayer, guest_info, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_platform_guest
+    reads: msgid, rqid, result
+CMD_SET_KONAMIID_EULA_AGREEMENT
+    sends: msgid=, &, rqid=, urltype=, steam_id=, xuid=, xuid_one=, account_id=, platform=, region=, birthday_ymd=, is_agreement=
+    reads: msgid, rqid, result
+CMD_SET_LANGUAGE
+    sends: msgid, rqid, svrtype, client, lang
+    reads: msgid, rqid, result
+CMD_SET_MATCHREJECTPID
+    sends: msgid, rqid, svrtype, client, pid, reject_pid, is_reject
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_ACHIEVEMENT
+    sends: msgid, rqid, svrtype, client, pid, achievement_category
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_CLOUD_SQUAD
+    sends: msgid, rqid, svrtype, client, pid, cloud_squad_id, team_power, team_level, is_use_cloud_match
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_COOP_MEMBER_LIST
+    sends: msgid, rqid, svrtype, client, pid, member_list, gameplayer_unique_id, gameplayer_id, parameters, member_list_num
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_HOMETOWN
+    sends: msgid, rqid, svrtype, client, pid, home_town, nation_id, label, name
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_MAIN_SQUAD
+    sends: msgid, rqid, svrtype, client, pid, squad_id, team_power, team_level
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_PLAYER_NUMBER_FIXATION
+    sends: msgid, rqid, svrtype, client, pid, player_number_list, player_id, number, player_number_list_num
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_PROTECTED_DISABLE
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id_list
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_PROTECTED_ENABLE
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id_list
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_SQUAD_COACH
+    sends: msgid, rqid, svrtype, client, pid, squad_id, coach_unique_id, tacticsPlanKind, gameplan_data_size, gameplan_data
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_SQUAD_GAMEPLAN
+    sends: msgid, rqid, svrtype, client, pid, squad_id, gameplan_data_size, gameplan_data
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_SQUAD_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, squad_id, member_list, gameplayer_unique_id, gameplayer_id, uniform_number, player_level, parameters, default_rarity, member_list_num, is_over_cost, team_power, team_level
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_SQUAD_NAME
+    sends: msgid, rqid, svrtype, client, pid, squad_id, name
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_TEAM_BASE
+    sends: msgid, rqid, svrtype, client, pid, base_team_id
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_TEAM_NAME
+    sends: msgid, rqid, svrtype, client, pid, team_name, team_name_short, is_check_team_name, is_check_team_name_short, team_name_commentary_id
+    reads: msgid, rqid, result
+CMD_SET_MYCLUB_VSCOM_GAMERESULT
+    sends: msgid, rqid, svrtype, client, pid, cpu_level, gameend_reason, winner_side, ex_flag, pk_flag, team, score, score_1st, score_2nd, score_ex1st, score_ex2nd, score_pk, goal_player_list, gameplayer_unique_id, gameplayer_id, assist_player_list, yellow_player_list, red_player_list, injury_player_list, gameplayer_id_info, injury_data, part, symptom, level, level_no_self_conscious, mcount_left, injury_all, injury_one, gameplayer_played_info_list, play_time, rating, position, is_coach_mode, error_code, pes_srv_rtt_nums, pes_srv_rtt_mean, pes_srv_rtt_variance, pes_srv_rtt_min, pes_srv_rtt_max, past_game_played_pid, is_interrupt, detail, cheat, control_side, player_list, in, out, goal, red, injury, param_sum_tmpdb, param_sum_base, param_sum_game, time, is_own, dist
+    reads: msgid, rqid, result, player_data, pid, pes_pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, rating_type, rating, oldrating, rating_boost_type, rating_boost_rate, rating_compe, team_id, side, contWin_num, skill_rank, is_rankup_skill_rank, is_first_skillrank, is_first, gameend_reason
+CMD_SET_MYCLUB_WISHLIST_AT_TOP
+    sends: msgid, rqid, svrtype, client, pid, wishlist_id
+    reads: msgid, rqid, result
+CMD_SET_PLATFORM_SESSION
+    sends: msgid, rqid, svrtype, client, pid, data_size, session
+    reads: msgid, rqid, result
+CMD_SET_PLAYERPROFILE
+    sends: msgid, rqid, svrtype, client, profile, date, favorite_team, favorite_player, intro, is_enable_myPES
+    reads: msgid, rqid, result, error_favorite_team, error_favorite_player, error_intro
+CMD_SET_POSITION_RATING
+    sends: msgid, rqid, svrtype, client, pid, position, rating
+    reads: msgid, rqid, result
+CMD_SET_QUICKMATCHOPTION
+    sends: msgid, rqid, svrtype, client, pid, is_pass_level, rating_level, ping_level, team_class, is_league, is_team_power_lv
+    reads: msgid, rqid, result
+CMD_SET_ROOM_OPTION
+    sends: msgid, rqid, svrtype, client, pid, name, password, is_anyplayers, auto_start_num, game_rating_limit
+    reads: msgid, rqid, result
+CMD_START_COOP_GROUP_MATCHING
+    sends: msgid, rqid, svrtype, client, pid, matching_type, is_good_reputation, com_level_min, com_level_max, retry_num
+    reads: msgid, rqid, result
+CMD_START_COOP_MATCHING
+    sends: msgid, rqid, svrtype, client, pid, matching_type, coop_player_info_list, is_good_reputation, guest_kind, user_id, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, owner_pid, use_team_id, retry_num
+    reads: msgid, rqid, result
+CMD_START_COOP_VSCOM_OPPONENT
+    sends: msgid, rqid, svrtype, client, pid, is_myclub_mode, com_level_min, com_level_max, user_data, guest_kind, owner_pid, my_team_id, vs_team_id
+    reads: msgid, rqid, result
+CMD_START_MATCHING
+    sends: msgid, rqid, svrtype, client, pid, matching_type, has_guestplayer, guest_info, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_platform_guest, pass_level, is_pass_level, is_coach_mode, rating_level, ping_level, class_type, use_team_class_type, is_team_power_lv, retry_num, is_good_reputation
+    reads: msgid, rqid, result
+CMD_START_STEAM_STORE
+    sends: msgid=, &, rqid=, urltype=, ticket=, steamid=, package_type=, pid=, itemid=, language=
+    reads: msgid, rqid, result, orderid
+CMD_START_STORE_TRANSACTION
+    sends: msgid, rqid, svrtype, client, pid, product_id, use_num, possession_num, live_transaction_id, np_ticket, np_ticket_size, steam_order_id
+    reads: msgid, rqid, result, transaction_id
+CMD_SYNC_COMPEV_PROGRESS
+    sends: msgid, rqid, svrtype, client, pid, target_pid, room_id
+    reads: msgid, rqid, result
+CMD_TENDER_MYCLUB_AUCTION_SCOUT
+    sends: msgid, rqid, svrtype, client, pid, product_id, tender_gp, is_finalround
+    reads: msgid, rqid, result, auction_scout_detail, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, price_start, bid_num, auction_state, auction_start_time, auction_end_time, finalround_end_time, is_bid, is_highest_bidder, is_bid_user_max, is_reservation, second_price, third_price, my_price, reservation_price, gp
+CMD_TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION
+    sends: msgid, rqid, svrtype, client, pid, product_id, tender_gp
+    reads: msgid, rqid, result, auction_scout_detail, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, price_start, bid_num, auction_state, auction_start_time, auction_end_time, finalround_end_time, is_bid, is_highest_bidder, is_bid_user_max, is_reservation, second_price, third_price, my_price, reservation_price, gp
+CMD_TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION_CANCEL
+    sends: msgid, rqid, svrtype, client, pid, product_id
+    reads: msgid, rqid, result, auction_scout_detail, product_id, scout_id, grade, skill, skill_category, skill_id, price_now, price_start, bid_num, auction_state, auction_start_time, auction_end_time, finalround_end_time, is_bid, is_highest_bidder, is_bid_user_max, is_reservation, second_price, third_price, my_price, reservation_price, gp, gain_gp
+CMD_TRADE_MYCLUB_GAMEPLAYER
+    sends: msgid, rqid, svrtype, client, pid, my_player_trade_list, target_trade_player
+    reads: msgid, rqid, result, gameplayer, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id
+CMD_UPDATE_MYCLUB_COACH_CONTRACT
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id
+    reads: msgid, rqid, result, next_norma, contract_term
+CMD_USE_MYCLUB_ADAPTABILITY_RATE_ITEM
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id, use_count
+    reads: msgid, rqid, result, coach, coach_unique_id, coach_id, contract_term, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, overall, management, adaptability_rate, sell_gp, contract_gp, contract_pes_point, current_point_division, current_point_sim, current_point_vscom, is_use_variable_formation, is_coach_texture_use, team_id
+CMD_USE_MYCLUB_ADD_POSITION_APTITUDE_ITEM
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id, use_count
+    reads: msgid, rqid, result, result_parameters
+CMD_USE_MYCLUB_ADD_SKILL_ITEM
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id
+    reads: msgid, rqid, result, result_parameters, add_skill_id
+CMD_USE_MYCLUB_AGENT
+    sends: msgid, rqid, svrtype, client, pid, agent_id, use_pes_point, use_token, use_token_level
+    reads: msgid, rqid, result, gameplayer_list, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id, gameplayer_list_num, agent_bonus_item_list, present_id, name, name_jp, title, body, entity_id, grade, skill, skill_category, skill_id, type, player_level, present_type, item, item_type, item_variation, item_effect_arg, count, pes_point_price, date, pes_point, gp
+CMD_USE_MYCLUB_ITEM_RECOVERY
+    sends: msgid, rqid, svrtype, client, pid, gameplayer_unique_id_list, is_all, use_pes_point
+    reads: msgid, rqid, result, pes_point
+CMD_USE_MYCLUB_MANAGEMENT_ITEM
+    sends: msgid, rqid, svrtype, client, pid, coach_unique_id, use_count
+    reads: msgid, rqid, result, coach, coach_unique_id, coach_id, contract_term, offensive_main_concept, transition, build_up, attacking_area, mobility, defence_type, press_rule, first_df, passsupport_dist, offence_num, defence_line, defence_compact, defence_num, defensive_main_concept, formation_data, overall, management, adaptability_rate, sell_gp, contract_gp, contract_pes_point, current_point_division, current_point_sim, current_point_vscom, is_use_variable_formation, is_coach_texture_use, team_id
+CMD_USE_MYCLUB_SCOUT
+    sends: msgid, rqid, svrtype, client, pid, scout_list, agent_id, skill, skill_category, skill_id, grade, count, rate, rate_table, rate_player_num, target_level, sell_gp, scout_list_num
+    reads: msgid, rqid, result, gameplayer, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id
+CMD_USE_MYCLUB_STAFF
+    sends: msgid, rqid, svrtype, client, pid, player_info, gameplayer_unique_id, gameplayer_base_id, gameplayer_id, gameplayer_level, registared_position, position, stronger_foot, overall, ability, play_style, nation_id, club_team_id, staff_info_list, id, base_player_info, base_exp, use_item_list, item_variation, count
+    reads: msgid, rqid, result, gameplayer_unique_id, exp_added, exp_info_pre, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, exp_info_post, sell_gp, contract_gp, contract_pes_point, traning_result, m_offense_decision, m_trap, m_dribble, m_short_pass, m_long_pass, m_shot, m_place_kicking, m_ball_spin_control, m_heading, m_defense_decision, m_intercept, m_kick_power, m_speed, m_agility, m_body_control, m_body_balance, m_jump, m_gk_decision, m_catching, m_clearances, m_collapsing, m_deflecting, m_stamina, traning_result_num
+CMD_USE_MYCLUB_TACTICAL_TRAINING
+    sends: msgid, rqid, svrtype, client, pid, squad_id, coach_unique_id, is_offensive_formation, use_count
+    reads: msgid, rqid, result, gameplayer_list, gameplayer_unique_id, gameplayer_id, games, goal, assist, tiredness, contract_term, gameplayer_cost, rating, concept, transition_counter, transition_possession, build_up_long, build_up_short, attacking_area_side, attacking_area_center, mobility_fix, mobility_float, defence_type_forecheck, defence_type_retreat, press_rule_net_defence, press_rule_seal_off, first_df_aggressive, first_df_safety, is_rental, sell_gp, contract_gp, contract_pes_point, uniform_number, player_level_need_exp, level_info, level, level_limit, exp_total, exp_current_level, exp_to_next_level, parameters, add_skill_id, is_protected, redcard_info_list, redcard_game_kind, mcountLeft, default_overall, default_rarity, team_id
+CMD_WATCH_BREAKUP_COOP_ROOM
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result
+CMD_WATCH_CHECK_ALIVE_PLAYER
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result
+CMD_WATCH_COMPLG_ABORT
+    sends: msgid, rqid
+    reads: msgid, rqid, result
+CMD_WATCH_COMPLG_END
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, end_kind, is_disqualified, my_last_result
+CMD_WATCH_COMPLG_END_MATCH
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, win_pid, end_kind, is_pk, is_draw, is_degradeNum
+CMD_WATCH_COMPLG_END_PRE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, is_pre_end
+CMD_WATCH_COMPLG_MATCH_START
+    sends: msgid, rqid, svrtype, client, compe_id
+    reads: msgid, rqid, result, is_match_start, time_limit
+CMD_WATCH_COMPLG_MATCH_START_TIME
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, is_waiting_time, match_start_time
+CMD_WATCH_COOP_GROUP_MATCHING
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, member_list, member, matching_order, is_owner, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, has_guestplayer, rating, manner, team_power_lv, division, guest_info, is_platform_guest, side, retry_num, base_team_id, team_name, hometown_info, nation_id, label, game_result_wdl, LOSE, team_id, game_result, is_pes_league_mode, skill_rank, is_entry_weekly_myclub, weekly_point, guest_kind, is_coop_beginner, is_follow, coop_level, coop_manner, member_list_num, matching_state, com_level_min, com_level_max
+CMD_WATCH_COOP_MATCHING
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, group_list, member_list, member, matching_order, is_owner, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, has_guestplayer, rating, manner, team_power_lv, division, guest_info, is_platform_guest, side, retry_num, base_team_id, team_name, hometown_info, nation_id, label, game_result_wdl, LOSE, team_id, game_result, is_pes_league_mode, skill_rank, is_entry_weekly_myclub, weekly_point, guest_kind, is_coop_beginner, is_follow, coop_level, coop_manner, member_list_num, use_team_id, owner_pid, group_id, group_list_num, matching_state
+CMD_WATCH_COOP_MATCHING_CONDITION
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, manner_min, manner_max, coop_play_level_min, coop_play_level_max, team_power_level_min, team_power_level_max
+CMD_WATCH_COOP_ROOM_OPTION
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, basic_settings, room_id, room_name, clan_name, clan_owner_info, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, is_coop_beginner, is_follow, is_com_match, is_use_chat, is_same_level, team_level, coop_level, is_same_manner, coop_manner, room_entry_restriction, password, lang, match_settings, user_team_id, enemy_team_id, cpu_level, is_game, room_phase, is_start_count_down, countdown_end_time, is_stop_countdown, is_start_matching
+CMD_WATCH_COOP_ROOM_TO_MATCHING_MEMBER
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, player_index_list
+CMD_WATCH_COOP_VSCOM_OPPONENT
+    sends: msgid, rqid, svrtype, client, pid
+    reads: msgid, rqid, result, my_team, team_name, team_name_short, base_team_id, team_data, squad_id, name, member_list, gameplayer_unique_id, gameplayer_id, uniform_number, player_level, parameters, default_rarity, member_num, is_entry_compe, coach_id_list, coach_unique_id_list, gameplan_data_size, gameplan_data, team_name_commentary_id, com_team, side, com_level, pes_pname, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, pid, owner_pid
+CMD_WATCH_DECIDE_GAMEENV
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, game_env, cpuLevel, gametime, injury, ball_type, exGame, pkOnOff, substitution, limitTime
+CMD_WATCH_ENTRY_GAME
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, entry_count, entrygame, pid, entryNum, gameNum
+CMD_WATCH_GAMEADDPOINT
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, player_count, player_list, pid, pes_pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, rating_type, rating, oldrating, rating_boost_type, rating_boost_rate, rating_compe, team_id, side, contWin_num, skill_rank, is_rankup_skill_rank, is_first_skillrank, winner_side, gameend_reason, is_pk
+CMD_WATCH_GAMERELAY_CHECK_RES
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, error_code
+CMD_WATCH_MATCHING
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, player_num, member, matching_order, is_owner, pid, pname, name, xuid_one, psn_user_id, account_id, online_id, is_valid_cache, is_deleted, host_addr, address_family, sa_data, reflexive_addr, relayed_addr, ntl_nat_type, has_guestplayer, rating, manner, team_power_lv, division, guest_info, is_platform_guest, side, retry_num, base_team_id, team_name, hometown_info, nation_id, label, game_result_wdl, LOSE, team_id, game_result, is_pes_league_mode, skill_rank, is_entry_weekly_myclub, weekly_point, matching_state, is_special_match, special_match_rate, ping, is_first_rookie_match
+CMD_WATCH_MATCHING_CONDITION
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, rating_min, rating_max, manner_min, manner_max
+CMD_WATCH_MYCLUB_AUCTION_SCOUT_DETAIL
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, update_auction_scout_detail, auction_agent_id, price_now, bid_num, auction_state, is_finished, successful_bid_pid, is_bid_user_max, second_price, third_price, my_price, reservation_price
+CMD_WATCH_NOTICE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, data
+CMD_WATCH_ROOMSTATE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, event, owner_pid, state, password
+CMD_WATCH_SERVERMATCHEND
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, limit_time
+CMD_WATCH_SYSTEM_NOTICE
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, data
+CMD_WATCH_TEXTCHAT
+    sends: msgid, rqid, svrtype, client
+    reads: msgid, rqid, result, channel, from_pid, name, statement

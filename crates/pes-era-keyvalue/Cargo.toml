@@ -1,0 +1,26 @@
+[package]
+name = "pes-era-keyvalue"
+description = "The key-value era: PES 2010 through 2013, and on present evidence PES 2021"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+base64.workspace = true
+flate2.workspace = true
+getrandom.workspace = true
+md-5.workspace = true
+pes-proto.workspace = true
+pes-runtime.workspace = true
+pes-world.workspace = true
+pes-identity.workspace = true
+pes-gamedata.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+pes-storage.workspace = true
+pes-storage-sqlite.workspace = true

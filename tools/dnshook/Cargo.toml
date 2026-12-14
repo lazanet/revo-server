@@ -1,0 +1,20 @@
+[package]
+name = "pes-dnshook"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+# The file name is the mechanism: the game loads a library of this name from its
+# own directory before the system one, so no injector is needed. Which name to
+# use is the operator's choice, so this exports the full surface of every
+# supported proxy target at once and the built file is renamed on install. An
+# export nothing asks for costs nothing, and the forwarders load their real
+# library lazily, so the unused set never touches disk.
+[lib]
+name = "pes_dnshook"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { workspace = true }
+toml = { workspace = true }

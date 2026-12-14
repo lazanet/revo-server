@@ -1,0 +1,39 @@
+# pes-dnshook.toml for PES 2010. Copy it beside pes2010.exe as
+# pes-dnshook.toml, with tools/dnshook's x86 build beside it as dinput8.dll,
+# and put the server's address in `to` and the game's CD key in `code`.
+log = "pes-dnshook.log"
+default = "system"
+mode = "watch"
+# Logs every key the game opens; worth keeping on until a first run has shown
+# which ones PES 2010 reads.
+log_registry = true
+
+# PES 2010. Every host name in pes2010.exe (READ): two game server hosts (its
+# own and PES 2009's, both present; which one it dials is not read), the patch
+# page on pes2010web (http), the Konami ID site (https, TLS stripped so a plain
+# web port takes it), the info host PES 2013 also uses, and the STUN host PES
+# 2008 and 2009 share. No port is moved: the game server's port is not known
+# yet, and the web ports wait for PES 2010's own_ports.
+[[server]]
+hosts = [
+    "pes10pcgate-e.winning-eleven.net",
+    "pes09pcgate-e.winning-eleven.net",
+    "pes2010web.winning-eleven.net",
+    "id.konami.net",
+    "info.service.konamionline.com",
+    "pes7stun-e.winning-eleven.net",
+]
+to = "203.0.113.7"
+tls = "strip"
+exe = ["pes2010.exe"]
+
+# PES 2010 CD key. The MSI writes these three values (its Registry table);
+# `code` is the key as printed, with its dashes (OBSERVED in an installed
+# prefix).
+[[registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2010'
+[registry.values]
+code = "XXXX-XXXX-XXXX-XXXX-XXXX"
+installdir = "%GAME_DIR%"
+[registry.defaults]
+version = "1.00.0000"

@@ -1,0 +1,20 @@
+[package]
+name = "pes-era-fixedbinary"
+description = "The fixed-binary era: PES5, WE9, WE9LE, PES6 and WE2007"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pes-proto.workspace = true
+pes-world.workspace = true
+pes-runtime.workspace = true
+pes-identity.workspace = true
+
+[dev-dependencies]
+pes-runtime.workspace = true
+pes-storage-sqlite.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "net", "io-util", "macros", "sync", "time"] }

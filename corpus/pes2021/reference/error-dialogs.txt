@@ -1,0 +1,338 @@
+# PES 2021: which dialog the client shows for a result name
+
+Evidence for the refusals this server sends. Regenerate any row with
+`tools/pes2021/error-dialogs.py` (needs the operator's own install and a dump
+of the running image; see its header). Quotes are the first line of the
+client's English message and are facts about what the client displays.
+`\x11rf` and `\x11re` in a quote are the client's marker for the game's name.
+
+Labels: READ = taken from the client image or its text archive. OBSERVED =
+seen on a running client. INFERRED = follows from READ facts but the last step
+was not read. CHOSEN = a value this project picked.
+
+## How a result name becomes a dialog
+
+1. READ. The client holds a command/result table of 767 rows at `0x1428abb10`,
+   24 bytes each: command name pointer, result name pointer, u32 message id.
+   The lookup is `0x14116b880`: compare the command name, then the result name,
+   return the row's id. `0x14116b8f0` calls it with the failed command's name
+   (object `+0xa0`) and result (`+0x78`) and passes the id to `0x140ff4020`,
+   which stores the message text for the pending dialog.
+2. READ. A message id is `(section << 16) | record`, resolved by `0x14149d6e0`.
+   The section is the second u32 of each block header in the text archive
+   (`Data/dt20_eng_x64.cpk`, `eng/string/all.str`, read with
+   `tools/pes2021/str21.py`): section 527 is block `Nm12T`, 507 is `Nm3T`, 550
+   is `Onml1T`, 513 `Nm13T`... A row id of 0 or 0xffffffff matches no section,
+   so that pair has no text of its own.
+3. READ. A pair with no row (or a row with no text) is not looked up anywhere
+   readable: the miss path jumps into an address outside the dumped image.
+   OBSERVED instead: `CMD_SET_GAMERELAY_CHECK_RES` has one row (`ERR_DATABASE`);
+   refused with `ERR_REFUSED` it showed a dialog ending `CODE:C_XRKX_0096`. The
+   dialog function `0x140bec950` builds message `(507,210)`, "An unexpected
+   problem has occurred while communicating with the `\x11rf` server.", then a
+   line `CODE:` plus the newest logged error code. INFERRED: that is what every
+   unlisted pair shows.
+4. READ, matches OBSERVED codes. The code of a command failure is
+   `C_` + four letters + `_` + the result's index + (HTTP only) `_` + the status.
+   The letters are a hash of the command name (`0x141158ce0`, see
+   `docs/pes2021-coop.md`); the index is the result name's position in the
+   client's enum at `0x143802350` (`NOERR` 0, `ERR_CLIENT_SVRFORMAT` 8,
+   `ERR_REFUSED` 96). `error-dialogs.py ... code <CMD> <ERR>` computes it and
+   reproduces `C_XRKX_0096`, `C_GKCC_0008` and `C_DQKP_0096`.
+
+## The refusals this server added
+
+| Server sends | Command | Dialog | Code | How |
+|---|---|---|---|---|
+| `ERR_INVALID_TICKET`, Steam linked-only (`[auth] steam_login = "linked"`) | `/auth/steam` (`CMD_AUTH_STEAM`) | "An unexpected problem has occurred while communicating with the PES 2021 server." | `C_GKCC_0039_200` (`ERR_REFUSED` gave `C_GKCC_0096_200`) | OBSERVED 2026-10-13; the READ below predicted the wrong dialog |
+| `ERR_ALREADYLOGGEDIN` (Steam id online from another address) | `CMD_LOGIN` | "Account verification failed." then "Please try to login again at a later time." (527,1) | `QIMJ` + the task's line (INFERRED, see "second read") | READ row; the task builds no dialog of its own for it, and what shows is not read |
+| `ERR_COMMAND_BLOCKED` (event closed, was `ERR_COMPE_BEFORE/AFTER_MATCHTIME`) | `CMD_START_MATCHING` | "This feature is currently unavailable." then "Please refer to Online Information for further details." (550,246) | `C_GEWD_0135` | READ row |
+| `ERR_COMPE_BEFORE_ENTRYTIME` | `CMD_JOIN_COMPEV`, `CMD_JOIN_MATCHDAY`, `CMD_JOIN_PESLEAGUE_COMPE` | "You cannot take part in this competition as it is being held at a later date" (513,165) | `C_EGUQ_0093` | READ row |
+| `ERR_COMPE_AFTER_ENTRYTIME` | same three, and `CMD_REENTRY_COMPEV` | "Entries for this Competition are currently closed." (527,62) | | READ row |
+| `ERR_COMPE_NOTFOUND` (event not open to this player) | `CMD_JOIN_COMPEV`, `CMD_REENTRY_COMPEV` | "No Competitions found." (527,61) | | READ row |
+| `matching_state` `FAILED` after a refused search (`Reject::ChecksumMismatch`) | `CMD_WATCH_MATCHING` push | not read, see below | | |
+| Live Update with nothing newer | (client-side, `ERROR_CODE_NOT_DELIVERED`) | "No new Live Update available." (249,71) | | READ |
+
+### `/auth/steam`
+
+OBSERVED 2026-10-13, two refusals on a retail client: both show the generic
+dialog with the command's own `C_GKCC` code, so the failure is reported by the
+command before the login task's own dialog. The READ that follows was wrong
+about which dialog appears; kept for the addresses.
+
+READ. The login task (`OnlineLoginTaskConnectAccount.cpp`, `0x140fde810`) runs
+`CmdAuthSteam`; if the command reports failure it sets the login error kind
+`0x13` and logs the failing result's index with the HTTP status. The dialog
+function `0x140fea270` maps kind `0x13` to message `0x20f00b8`, (527,184),
+"Unable to login. Account verification failed." Failure is any non-`NOERR`
+result, so `ERR_REFUSED` already produces it and nothing was changed. The
+table's one row for this command, `ERR_INVALID_TICKET`, has id 0 (no text of
+its own), so it adds nothing. The code letters `QIMJ` are the hash of
+`OnlineLoginTaskConnectAccount.cpp`; the form `QIMJ_<index>_<status>` is
+INFERRED from the observed `QIMJ_0010_200` (index 10 is
+`ERR_OPTION_OUTOFRANGE`, which a reply the client cannot decode would carry),
+giving `QIMJ_0096_200` for `ERR_REFUSED`.
+
+### `CMD_LOGIN` (the TCP login after the HTTP one)
+
+READ (`0x140fdf300`, the same file). When `CmdLoginAccount` fails the task
+branches on the result: `ERR_LOGIN_FAILED` sets kind `0x13`, the same dialog as
+above; `ERR_LOBBYUSERMAX` is let through; `ERR_DIFFERENT_PATCHVERSION` sets kind
+`0x10`; `ERR_SERVERNOTREADY` sets kind `0x14`; any other result sets kind 3 and
+logs a `QIMJ` code,
+for which the dialog function builds no message of its own, so the text comes
+from the command table row (INFERRED: `0x1410fca60` stores the row's text as the
+pending message when the command's flag is set). `ERR_ALREADYLOGGEDIN` is such a result and its row
+reads "Account verification failed.\nPlease try to login again at a later
+time." Before this change a duplicate Steam login got `ERR_REFUSED` (no row,
+generic dialog) and a closed connection. Both names are also in PES 2013's
+`CMD_LOGIN` list (`corpus/pes2013/reference/command-errors.txt`).
+
+### `CMD_LOGIN`, second read (2026-10-13)
+
+The row above is READ; the claim that its text reaches the screen is not.
+
+- READ. The login task's dialog function `0x140fea270` takes the error kind
+  from `+0x58` of the session object. For kind 3 (the kind any `CMD_LOGIN`
+  result outside the four named ones sets), and for kinds 0, 1, 0x10, 0x11 and
+  0x14, it leaves the message string empty, and its last step builds a dialog
+  only when that string is non-empty. So the task builds no dialog of its own
+  for `ERR_ALREADYLOGGEDIN`. Kinds 0x13 (message 527,184), 0xf, 0x16 and the
+  others in its switch do build one.
+- READ. A failed command stores a pending message in a global
+  (`0x14370b2f8` plus `0x148`): `0x140ff4020` stores the table row's text when
+  the command's flag (`+0x120`) is set (`0x1410fca60`), and `0x140ff4000` stores
+  the generic message (507,210). The generic dialog function `0x140bec950`
+  uses (507,210) directly and appends `CODE:` and the newest logged code.
+- OBSERVED (the `/auth/steam` section above): the dialog that appeared was the
+  generic one with the command's own `C_GKCC` code, not the login task's kind
+  0x13 text. So the command layer's dialog came first for that command, and the
+  task's text never showed.
+- NOT READ: the code that reads the pending message at `+0x148` and shows it.
+  The small accessors beside it were checked (`0x140ff3f00`, `0x140ff3f40`,
+  `0x140ff4070`) and none reads it. Without that reader it is open whether a
+  `CMD_LOGIN` refusal shows (a) the row text, (b) the generic message with a
+  `C_` code (`C_<hash of CMD_LOGIN>_<index of ERR_ALREADYLOGGEDIN>`, no status
+  as it is TCP; `error-dialogs.py ... code CMD_LOGIN ERR_ALREADYLOGGEDIN`), or
+  (c) nothing, with the connection simply closed. The server sends the row's
+  result and closes, which is right for all three. A client run with the
+  second login attempted from another address, reading the dialog and its
+  `CODE:` line, distinguishes them; the `CODE:` prefix tells command layer
+  (`C_`) from task (`QIMJ`).
+
+### Closed events
+
+`ERR_COMPE_BEFORE_MATCHTIME` and `ERR_COMPE_AFTER_MATCHTIME` are in the client's
+enum (indexes 91 and 92) and in no table row for any command, so a search
+refused with them shows the generic "unexpected problem" dialog (INFERRED, see
+3 above). `CMD_START_MATCHING` has rows for `ERR_COMMAND_BLOCKED`,
+`ERR_DATABASE`, `ERR_INVALIDARG` and `ERR_NOTROOMOWNER` only; `ERR_COMMAND_BLOCKED`
+is the one that says what happened. The client also has its own text for league
+matchmaking windows ("Please wait until the Matchmaking window opens.",
+`Nm14T` 12) that no result produces; whether it checks windows itself was not
+read.
+
+`ERR_NOTPERMISSION` has one row, `CMD_GET_WATCHING_MATCH_LIST`, with id
+0xffffffff. No join command lists it. `ERR_INVALIDDATE` has one row
+(`CMD_SET_PLAYERPROFILE`, "Unable to send or receive Data."). Neither suits a
+competition join, so joins use the entry-time results above.
+
+### A refused search ends as a failed watch
+
+`Reject::ChecksumMismatch` on a quick match arrives after `CMD_START_MATCHING`
+was answered `NOERR`, so the refusal is `CMD_WATCH_MATCHING`
+`matching_state="FAILED"`. READ (`docs/pes2021-matching-sequence.md` section 5):
+the task ends with `ERR_MATCHING_FAILED`, a status name that appears in no
+table row. Which dialog follows was not read; INFERRED to be the generic one
+with an `EYRH` code. A refusal that names its reason would have to be sent as
+the `CMD_START_MATCHING` result itself (`ERR_COMMAND_BLOCKED` is the fitting
+row), which needs the barred flag known where that command is answered.
+
+### Live Update
+
+READ (`0x1420b4bd0`, message chooser `0x1420b48e0`). The reason code picks the
+message:
+
+| Reason | Name | Message |
+|---|---|---|
+| 1 | (not named in the image) | "Unable to login." (527,18) |
+| 2 | `ERROR_CODE_DOWNLOAD_FAILED` | "Communication Error" (44,57) |
+| 3 | `ERROR_FILE_BROKEN` | "The Downloaded File is Broken." (206,100) |
+| 4, 5 | `ERROR_CODE_SAVE_FAILED`, `ERROR_CODE_LOAD_FAILED` | "Installation Failed." (206,96) |
+| 7 | `ERROR_CODE_NOT_DELIVERED` | "No new Live Update available." (249,71) |
+| 8 | `ERROR_CODE_DP_VERSION_OLD` | "Data Pack Incompatible." (527,14) |
+
+## Rows for every result name the PES 2021 handlers send
+
+Each result name with the table rows it appears in, grouped by message, from
+the same table. `no row in the table` means the pair is unlisted for every
+command. The names `ERR_PLAYERNOTEXIST`, `ERR_TOOMANYRECORDS`,
+`ERR_TEAM_COACH_DUPLICATE`, `ERR_INSUFFICIENT_EFP_POINT` and the two
+`MATCHTIME` names have no row at all.
+
+ERR_CLIENT_SENDFAIL (enum index 5)
+    no row in the table
+ERR_DATABASE (enum index 13)
+    (527,124)   'An error occurred while accessing the \x11rf database.'  <- ACCEPT_CLAN_ENTRY, ACCEPT_CLAN_INVITE, BUY_MYCLUB_MARKET_COACH, CANCEL_CLAN_ENTRY (+183 more)
+    (550,507)   'You cannot add anyone else to the Watch List.'  <- ADD_MYCLUB_AUCTION_WATCH_LIST
+    0           ''  <- ADD_MYCLUB_AUCTION_WISH_LIST, ADD_MYCLUB_SUBSCRIPTION_GAMEPLAYER, CANCEL_COOP_GROUP_MATCHING, CANCEL_COOP_MATCHING (+108 more)
+    (527,125)   'An error occurred while accessing the \x11rf database.'  <- CHANGE_GAMEPHASE
+    (527,34)    'Unable to register User.'  <- CREATE_PLAYER
+    -1          ''  <- DISCONNECT, GET_AVATAR_HTTP, GET_BEGINNERRATING, GET_CLAN_SIMPLE_INFO_LIST (+33 more)
+    (527,61)    'No Competitions found.'  <- GET_COMPEV_LIST
+    (527,68)    'Unable to obtain Competition Data.'  <- GET_COMPEV_MAINMENU_INFO, GET_COMPEV_MYENTRY_COMPEID, REENTRY_COMPEV
+    (506,116)   'Unable to obtain Ranking Data.'  <- GET_DIVISION_RANKING, GET_DIVISION_RANKING_BYID, GET_MYCLUB_RANKING, GET_MYCLUB_RANKING_BYID (+2 more)
+    (527,158)   'Unable to obtain relevant data.'  <- GET_DLC_FILELIST, GET_ENTRY_GAME, GET_GLOBALINFOTITLELIST, GET_POSITION_RATING (+1 more)
+    (527,156)   'Unable to obtain relay server data.'  <- GET_GAMERELAY
+    (527,142)   'Unable to obtain match result data.'  <- GET_GAMERESULTS
+    (527,155)   'Unable to obtain Team Class data.'  <- GET_GAME_TEAM_LIST
+    (527,171)   'Unable to obtain information.'  <- GET_INFOBODY
+    (527,123)   'Unable to obtain relevant list.'  <- GET_MATCHREJECTLIST
+    (507,22)    'Unable to find User.'  <- GET_PLAYERINFO
+    (527,146)   'Unable to obtain setting data.'  <- GET_QUICKMATCHOPTION, GET_SERVER_ENV
+    (527,154)   'Unable to obtain competition list.'  <- JOIN_COMPEV
+    (527,5)     'Unable to enter Match Room.'  <- JOIN_ROOM_NTL
+    (527,18)    'Unable to login.'  <- LOGIN
+    (550,714)   'Unable to claim present.'  <- RECV_MYCLUB_PRESENT
+    (507,210)   'An unexpected problem has occurred while communicating with the \x11rf server.'  <- SEND_ABNORMALEND
+    (527,113)   'Unable to send or receive Data.'  <- SET_AVATAR
+    (550,718)   'Training not possible. No players with that skill registered to your Squad.'  <- USE_MYCLUB_TACTICAL_TRAINING
+ERR_FORBIDDEN (enum index 22)
+    (527,144)   'The system you are using to connect has been denied access due to a violation of the Terms of Use o  <- SEND_AUTHORIZATION_CODE, SEND_PSID
+ERR_PARAMCHECK_FAILED (enum index 34)
+    (527,21)    'Invalid player data found.'  <- CHECK_CHEAT
+ERR_ALREADYEXISTS (enum index 35)
+    (527,148)   'You have already created a "My Team".'  <- CREATE_MYCLUB_TEAM
+    (501,20)    'There is already a User by the same name.'  <- CREATE_PLAYER
+ERR_NOPLAYER (enum index 37)
+    (1124,141)  'User Information not found.'  <- FOLLOW_USER, GET_PLAYERINFO, INVITE_CLAN
+    (1124,78)   "Could not find the selected user's Clan."  <- GET_CLAN_INFO
+    (507,22)    'Unable to find User.'  <- GET_MATCH_ANALYZE
+    (507,210)   'An unexpected problem has occurred while communicating with the \x11rf server.'  <- SET_CURRENTPLAYER
+ERR_ROOMCREATELIMIT (enum index 53)
+    (527,58)    'Unable to create Match Room.'  <- CREATEJOIN_COOP_ROOM
+    (527,26)    'You cannot create any more Match Rooms.'  <- CREATEJOIN_ROOM
+ERR_ALREADYINROOM (enum index 54)
+    (527,58)    'Unable to create Match Room.'  <- CREATEJOIN_COOP_ROOM, CREATEJOIN_ROOM
+    (527,5)     'Unable to enter Match Room.'  <- JOIN_COOP_ROOM, JOIN_ROOM_NTL
+ERR_ROOMNOTFOUND (enum index 55)
+    -1          ''  <- ADD_FOUL, ADD_SCORE, GET_GAME_SCORE, LEAVE_ROOM (+6 more)
+    (527,130)   'Game session error.'  <- CHANGE_GAMEPHASE
+    (527,129)   'Unable to find game session.'  <- ENTRY_GAME, GET_PLATFORM_SESSION, JOIN_ROOM_NTL, SEND_TEXTCHAT (+5 more)
+    (506,111)   'This match room no longer exists.'  <- GET_COOP_ROOM_MEMBER, GET_COOP_ROOM_OPTION, GET_COOP_ROOM_PLATFORM_SESSION, JOIN_COOP_ROOM (+1 more)
+    0           ''  <- GET_MATCHID
+    (527,124)   'An error occurred while accessing the \x11rf database.'  <- SET_COOP_MATCH_READY, SET_COOP_ROOM_OPTION, SET_COOP_ROOM_PLATFORM_SESSION, SET_COOP_ROOM_TO_MATCHING
+ERR_NOTINROOM (enum index 56)
+    -1          ''  <- ADD_FOUL, ADD_SCORE, GET_GAME_SCORE, LEAVE_ROOM (+6 more)
+    (527,135)   'An error occurred during participant verification.'  <- CHANGE_GAMEPHASE, SET_PLATFORM_SESSION
+    (527,130)   'Game session error.'  <- LEAVE_GAME
+    (527,124)   'An error occurred while accessing the \x11rf database.'  <- SET_COOP_MATCH_READY, SET_COOP_ROOM_OPTION, SET_COOP_ROOM_PLATFORM_SESSION, SET_COOP_ROOM_TO_MATCHING
+    (527,128)   'This game session no longer exists.'  <- SET_GAMEMEMBERENV, SET_GUEST, SET_ROOM_OPTION
+ERR_PASSWDINCORRECT (enum index 61)
+    (512,9)     'Incorrect Password.'  <- JOIN_COOP_ROOM, JOIN_ROOM_NTL
+ERR_INVALIDDATE (enum index 69)
+    (527,113)   'Unable to send or receive Data.'  <- SET_PLAYERPROFILE
+ERR_SELECTOWN (enum index 77)
+    0           ''  <- SEND_KICK_REQUEST
+ERR_PLAYERNOTEXIST (enum index 80)
+    no row in the table
+ERR_TOOMANYRECORDS (enum index 81)
+    no row in the table
+ERR_TOOMANYMEMBERS (enum index 85)
+    (512,14)    'Cannot Enter as Maximum Capacity has been reached.'  <- JOIN_COOP_ROOM, JOIN_ROOM_NTL
+ERR_COMPE_FULL (enum index 87)
+    (513,71)    'Unable to enter Competition as Maximum Capacity has been reached.'  <- JOIN_COMPEV, JOIN_MATCHDAY, JOIN_PESLEAGUE_COMPE
+ERR_COMPE_NOTFOUND (enum index 88)
+    (527,68)    'Unable to obtain Competition Data.'  <- GET_COMPEV_INFO
+    (527,61)    'No Competitions found.'  <- GET_COMPEV_LIST, GET_MATCHDAY_ACHIEVEMENT_REWARD, GET_MATCHDAY_FINAL_RESULT_INFO, GET_MATCHDAY_INFO (+21 more)
+    -1          ''  <- SET_GAMEPLAYER_PLAYTIME
+ERR_COMPE_BEFORE_MATCHTIME (enum index 91)
+    no row in the table
+ERR_COMPE_AFTER_MATCHTIME (enum index 92)
+    no row in the table
+ERR_REFUSED (enum index 96)
+    (507,210)   'An unexpected problem has occurred while communicating with the \x11rf server.'  <- SET_CURRENTPLAYER
+ERR_NOTFOUND (enum index 112)
+    (527,175)   'Unable to find team data.'  <- CREATE_MYCLUB_TEAM
+    (507,64)    'No Data'  <- GET_CLAN_RANKING, GET_CLAN_RANKING_BYID, GET_PESLEAGUE_COMPE_RANKING, GET_PESLEAGUE_COMPE_RANKING_BYID
+    (506,238)   'Unable to find any ranked users.'  <- GET_DIVISION_RANKING, GET_DIVISION_RANKING_BYID, GET_MYCLUB_RANKING, GET_MYCLUB_RANKING_BYID (+2 more)
+    (527,161)   'Unable to connect.'  <- GET_GAMERELAY
+    -1          ''  <- GET_GAMERELAY_QUALITYCHECKLIST, WATCH_MATCHING_CONDITION
+    (550,621)   'No ranked users found.'  <- GET_MATCHDAY_RANKING, GET_MATCHDAY_RANKING_BYID, GET_MYCLUB_WEEKLY_RANKING, GET_MYCLUB_WEEKLY_RANKING_BYID
+ERR_NOTPERMISSION (enum index 115)
+    -1          ''  <- GET_WATCHING_MATCH_LIST
+ERR_ENABLE_BUY_NUM (enum index 119)
+    0           ''  <- ADD_MYCLUB_SUBSCRIPTION_GAMEPLAYER, USE_MYCLUB_SCOUT
+    (550,149)   'You cannot sign more players as you have no vacant slots.'  <- EXCHANGE_E_FOOTBALL_POINT
+    -1          ''  <- USE_MYCLUB_AGENT
+ERR_TEAM_MEMBER_LACK (enum index 121)
+    (550,408)   'You cannot convert this player into a trainer, as you would end up with too few players.'  <- CREATE_MYCLUB_STAFF
+    (31,11)     'You cannot afford to release any more players.'  <- SELL_MYCLUB_GAMEPLAYER
+ERR_INSUFFICIENT_PES_POINT (enum index 128)
+    (550,168)   'Not enough myClub Coins.'  <- BUY_MYCLUB_MARKET_COACH, EXTEND_MYCLUB_COACH, EXTEND_MYCLUB_GAMEPLAYER, RENT_MYCLUB_GAMEPLAYER (+1 more)
+ERR_INSUFFICIENT_GP (enum index 129)
+    (550,167)   'Not enough GP.'  <- BUY_MYCLUB_MARKET_COACH, EXTEND_MYCLUB_COACH, EXTEND_MYCLUB_GAMEPLAYER, RENT_MYCLUB_GAMEPLAYER
+ERR_TEAM_COACH_FULL (enum index 130)
+    (550,152)   'You cannot sign more manager as you have no vacant slots.'  <- BUY_MYCLUB_MARKET_COACH
+ERR_TEAM_COACH_DUPLICATE (enum index 131)
+    no row in the table
+ERR_PLAYER_NOTFOUND (enum index 134)
+    (550,241)   "There were no players that met the agent's conditions."  <- USE_MYCLUB_AGENT
+    0           ''  <- USE_MYCLUB_SCOUT
+ERR_TEAM_STAFF_FULL (enum index 139)
+    (550,306)   'Unable to proceed. Every EXP Trainer slot has been filled. You can have a maximum of 100 Trainers.'  <- CREATE_MYCLUB_STAFF
+ERR_PLAYER_LEVEL_MAX (enum index 140)
+    (550,382)   'The maximum level has been reached. Further training cannot be undertaken.'  <- USE_MYCLUB_STAFF
+ERR_UNUSABLE_ITEM_RECOVERY (enum index 143)
+    (550,427)   'Unable to activate stamina recovery.'  <- USE_MYCLUB_ITEM_RECOVERY
+ERR_INSUFFICIENT_TENDER_GP (enum index 144)
+    (550,440)   "You're short of GP, so you can't make a bid."  <- TENDER_MYCLUB_AUCTION_SCOUT
+    (550,590)   'You cannot set a bid value that is the same or lower than your current 1st Round bid.'  <- TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION
+    0           ''  <- TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION_CANCEL
+ERR_PLAYER_PROTECTED (enum index 145)
+    (550,530)   'One or more of the players you have selected have been designated as locked and so this sale cannot  <- CREATE_MYCLUB_STAFF, SELL_MYCLUB_GAMEPLAYER
+ERR_TENDER_TIMEOUT (enum index 146)
+    (550,439)   "They're no longer accepting bids, so it's too late to make an offer."  <- TENDER_MYCLUB_AUCTION_SCOUT, TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION
+    (550,599)   'The Auction has ended. The Final Round Auto Bid cannot be cancelled.'  <- TENDER_MYCLUB_AUCTION_SCOUT_FINALROUND_RESERVATION_CANCEL
+ERR_BID_USER_MAX (enum index 147)
+    (550,442)   "They've already reached the maximum number of bidders, so you can't make an offer."  <- TENDER_MYCLUB_AUCTION_SCOUT
+ERR_ADAPTABILITY_MAX (enum index 149)
+    (550,535)   'Cannot be used as Familiarity (％) is already at 120％.'  <- USE_MYCLUB_ADAPTABILITY_RATE_ITEM
+ERR_MANAGEMENT_MAX (enum index 150)
+    (550,536)   'Cannot be used as Management Skills are already at their maximum level.'  <- USE_MYCLUB_MANAGEMENT_ITEM
+ERR_CONCEPT_ALL_MAX (enum index 151)
+    (550,537)   'Cannot be used as all players in the squad are already fully on board with the Team Instructions se  <- USE_MYCLUB_TACTICAL_TRAINING
+ERR_ADD_SKILL_FULL (enum index 155)
+    0           ''  <- USE_MYCLUB_ADD_SKILL_ITEM
+ERR_ADD_POSITION_FULL (enum index 156)
+    0           ''  <- USE_MYCLUB_ADD_POSITION_APTITUDE_ITEM
+ERR_SQUAD_NOTFOUND (enum index 158)
+    (550,711)   "User's myClub data not found"  <- GET_MYCLUB_MAIN_SQUAD
+ERR_INSUFFICIENT_EFP_POINT (enum index 160)
+    no row in the table
+ERR_ALREADY_REQUESTED (enum index 163)
+    (1124,22)   "You've already sent a request to this clan."  <- ENTRY_CLAN
+    (1124,88)   'You already sent an Invite to this user.'  <- INVITE_CLAN
+ERR_NOT_EXISTS (enum index 167)
+    (1124,78)   "Could not find the selected user's Clan."  <- GET_CLAN_INFO
+ERR_SELF_CLAN_MEMBER_FULL (enum index 170)
+    -1          ''  <- ACCEPT_CLAN_ENTRY
+    (1124,89)   "You can't send any more Invites because your Clan is full."  <- INVITE_CLAN
+ERR_SELF_JOIN_CLAN_FULL (enum index 171)
+    -1          ''  <- ACCEPT_CLAN_INVITE
+    (1124,118)  "You can't send this Request because you've already joined the maximum number of Clans allowed."  <- ENTRY_CLAN
+ERR_OPPONENT_CLAN_MEMBER_FULL (enum index 172)
+    -1          ''  <- ACCEPT_CLAN_INVITE, ENTRY_CLAN
+ERR_OPPONENT_JOIN_CLAN_FULL (enum index 173)
+    -1          ''  <- ACCEPT_CLAN_ENTRY
+    (1124,91)   "You can't invite this user because they're already a member of the maximum number of Clans allowed.  <- INVITE_CLAN
+ERR_COOPLEVEL_NOTMET (enum index 175)
+    (1124,16)   "You can't join this match room because you don't have the required Co-op Level."  <- JOIN_COOP_ROOM
+ERR_NOTCLANMEMBER (enum index 176)
+    (1124,18)   "Non-Clan members can't enter this room."  <- JOIN_COOP_ROOM
+ERR_COOPMANNER_NOTMET (enum index 177)
+    (1124,17)   "You can't join this match room because you don't have the required Co-op Courtesy Rating."  <- JOIN_COOP_ROOM
+ERR_KONAMIID_MAINTENANCE (enum index 181)
+    (520,176)   'The KONAMI ID verification process is unavailable due to KONAMI ID. '  <- EXCHANGE_E_FOOTBALL_POINT, GET_EFP_MOST_RECENTLY_EXPIRED_POINTS, GET_E_FOOTBALL_POINT, GET_IS_KONAMIID_COOPERATION (+2 more)
+ERR_INSUFFICIENT_ITEM (enum index None)
+    0           ''  <- EXTEND_MYCLUB_ITEM_GAMEPLAYER, USE_MYCLUB_ADAPTABILITY_RATE_ITEM, USE_MYCLUB_ADD_POSITION_APTITUDE_ITEM, USE_MYCLUB_ADD_SKILL_ITEM (+4 more)

@@ -1,0 +1,182 @@
+# Policy for the client hook.
+#
+# Install this next to the DLL, in the game directory. The file is one
+# [[server]] entry per server the game talks to, saying everything about it in
+# one place: which names mean it, where they go, what happens to HTTPS for it,
+# and which of its ports are moved. Nothing here is specific to one game.
+#
+# Top-level settings go first: TOML reads anything written below a [[server]]
+# or [[registry]] header as part of that entry, and this file rejects it rather
+# than ignore it.
+
+log = "pes-dnshook.log"
+
+# Where a name no entry lists goes. Same values as an entry's `to`.
+default = "system"
+
+# watch: keep patching as the game loads libraries (the default).
+# once:  patch once at start.
+# off:   load and change nothing, to tell whether this hook causes a problem.
+mode = "watch"
+
+# A UTC date the game should believe it is. Empty leaves the clock alone, which
+# is right for every title whose service is still reachable.
+#
+# This exists for titles that refuse to go online by themselves. PES 2017 shows
+# "The network service for this title was terminated on 05/17/2018 4:00 (UTC)"
+# and never resolves its gate, so no server can answer it. Whether that refusal
+# is a clock comparison is not established - this is the experiment that finds
+# out, and the fix if the answer is yes.
+#
+# Accepts YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS. The shift is a constant offset
+# applied to the wall clock, not a frozen value, so time still advances and
+# timeouts still work. GetTickCount and the performance counter are left alone
+# on purpose: they measure intervals, not dates.
+#
+# pretend_date = "2018-05-01"
+pretend_date = ""
+
+# Write the running executable's image to this file (beside the DLL) this many
+# seconds after start, for reading a client whose code is only readable once it
+# runs. The hook is inside the process, so this works however the game was
+# launched, Steam included, where reading its memory from outside does not.
+# Empty writes nothing.
+#
+# dump_image = "game-dump.bin"
+# dump_after = 120
+dump_image = ""
+
+# Run the game as a different Steam account: its GetSteamID returns this
+# 64-bit id instead of the signed-in one's. For running two instances of one
+# game against a server on one machine. DNSHOOK_STEAM_ID in the environment
+# overrides this, and set but empty means the real account. The game keeps its
+# save data per Steam id, so a new id is a new user to it too.
+#
+# steam_id = "76561198000000042"
+steam_id = ""
+
+# For a copy of the game that does not run under Steam: the secret the
+# server's account page issued with the id above. With both set, the ticket the
+# game asks Steam for is replaced by one signed with this secret, which is what
+# lets the server accept the id. Keep it private. DNSHOOK_STEAM_SECRET in the
+# environment overrides this.
+#
+# steam_secret = "0123456789abcdef..."
+steam_secret = ""
+
+# A per-client source address for running several clients on one host: every
+# IPv4 socket the game leaves unbound is bound to this address, so its
+# datagrams and connections carry it as their source. A match host tells its
+# players apart by source address alone, so several players on one host need
+# one address each. Any address of 127.0.0.0/8 works. DNSHOOK_BIND_IP in the
+# environment overrides this. Empty changes nothing.
+bind_ip = ""
+
+# Log every registry key the game opens, whether or not it is configured below.
+# The way to find out which keys and values a title reads before writing any.
+log_registry = false
+
+# ---------------------------------------------------------------------------
+# Servers
+#
+#   hosts  names that mean this server: exact, "*.suffix", or "*" for every
+#          name no other entry lists. An exact name beats any wildcard and the
+#          longest wildcard beats a shorter one, so order does not matter. A
+#          name may appear in one entry only. An IPv4 address here makes that
+#          address this server's too.
+#
+#   to     where lookups of those names go (default "system"):
+#            an IPv4 address   answered with it, without asking the resolver
+#            a hostname        answered with whatever it resolves to, looked up
+#                              each time, so a dynamic DNS name is followed
+#            "system"          left alone
+#            "block"           failed as if the name did not exist
+#
+#   tls    HTTPS to this server (default "check"):
+#            "check"           left alone
+#            "skip-verify"     its certificate is accepted without checking
+#            "strip"           sent as plain HTTP to the same host and port, so
+#                              the server needs no TLS and no certificate
+#          Applies to requests naming the server by any of its names or by the
+#          address `to` gives, since some games put the address in their URLs.
+#
+#   ports  { dialled = reached, ... } for connections to this server only: the
+#          `to` address, any address in `hosts`, and whatever a hostname `to`
+#          resolves to. Peers in a match are never touched. Replies from the
+#          reached port are reported as coming from the dialled one.
+#
+#   exe    optional list of executable file names (case-insensitive). With it,
+#          this entry only applies when the running process's own .exe matches
+#          one of them; without it, every process sees the entry. This is what
+#          lets one config, installed identically beside several games, give
+#          each its own port moves even when two entries share a host - see
+#          "Scoping an entry to one game's executable" in README.md.
+# ---------------------------------------------------------------------------
+
+# PES 2021. Its gate is the only one the binary contains (observed: the string
+# table of PES2021.exe), and it is NXDOMAIN today, so an unmodified client
+# hangs here. 127.0.0.1 points it at a recording proxy on this host; change
+# it to a server's address or hostname to play.
+[[server]]
+hosts = ["pes21-x64-gate.cs.konami.net"]
+to = "127.0.0.1"
+
+# STUN is how two players find each other, so a wrong answer breaks peer-to-peer
+# play in a way that looks like a game bug. Left alone until there is something
+# real to point it at. PES 2017's equivalents were read out of PES2017.exe's own
+# string table.
+[[server]]
+hosts = [
+    "pes21-x64-stun.cs.konami.net",
+    "pes17-pc-gate.cs.konami.net",
+    "pes17-pc-stun.cs.konami.net",
+]
+to = "system"
+
+# Konami's shared out-of-band services. These still resolve and still answer, so
+# they are left alone: they are not part of the multiplayer path, and pointing
+# them at a server that refuses the connection only adds a timeout to startup.
+[[server]]
+hosts = ["*.service.konami.net"]
+to = "system"
+
+# A whole server for one game, as a hosting operator would ship it. The server
+# serves this title on ports of its own (`own_ports` in revoserver.toml) and
+# plain HTTP, so a client with this entry needs neither the shared ports nor a
+# certificate.
+#
+# [[server]]
+# hosts = [
+#     "pes13-pc-gate.winning-eleven.net",
+#     "pes13pcstun-e.winning-eleven.net",
+#     "ntl.konamionline.com",
+#     "info.service.konamionline.com",
+# ]
+# to = "203.0.113.7"
+# tls = "strip"
+# ports = { 15010 = 25010, 28011 = 38011, 28012 = 38012, 5001 = 25001 }
+
+# ---------------------------------------------------------------------------
+# Registry keys answered from this file instead of the machine. The game opens,
+# reads and writes them as usual; none of it reaches the real registry, and
+# writes last only as long as the game runs. Keys above a configured one are
+# made up where the machine has none, so an install needs no installer and no
+# administrator account.
+#
+# Spell the key the way the game does. A 32-bit game's Wow6432Node is optional:
+# written or not, it means the same key. Values: a string is REG_SZ, an integer
+# is REG_DWORD, an array of 0-255 integers is REG_BINARY.
+# ---------------------------------------------------------------------------
+#
+# [[registry]]
+# key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMIPES6\PES6'
+# [registry.values]
+# code = "XXXXXXXXXXXXXXXXXXXX"
+
+# ---------------------------------------------------------------------------
+# Further DLLs to load into the game, in order, scoped like a server entry.
+# A file name is beside this DLL. See README.md, "Loading another DLL".
+#
+# [[load]]
+# dll = "fl27-online.dll"
+# exe = ["FL_2027.exe"]

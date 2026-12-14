@@ -1,0 +1,39 @@
+# pes-dnshook.toml for PES 2011. Copy it beside pes2011.exe as
+# pes-dnshook.toml, with tools/dnshook's x86 build beside it as dinput8.dll,
+# and put the server's address in `to` and the game's CD key in `code`.
+log = "pes-dnshook.log"
+default = "system"
+mode = "watch"
+# Logs every key the game opens; worth keeping on until a first run has shown
+# which ones PES 2011 reads.
+log_registry = true
+
+# PES 2011. Every host name in pes2011.exe (READ): the game server host, the
+# Konami ID site (https, TLS stripped so a plain web port takes it), the info
+# host (three regional paths, ME285-A1, -E1 and -U1) and the STUN hosts it
+# shares with PES 2008 to 2010 (the -e, -u and -j variants and the bare name).
+# The Massive advertising client's locate.madserver.net is left alone. No
+# port is moved: the game server's port is not known yet.
+[[server]]
+hosts = [
+    "pes11pcgate-e.winning-eleven.net",
+    "id.konami.net",
+    "info.service.konamionline.com",
+    "pes7stun-e.winning-eleven.net",
+    "pes7stun-u.winning-eleven.net",
+    "pes7stun-j.winning-eleven.net",
+    "pes7stun.winning-eleven.net",
+]
+to = "203.0.113.7"
+tls = "strip"
+exe = ["pes2011.exe"]
+
+# PES 2011 CD key. The installer wrote these three values; `code` is the key
+# as printed, with its dashes (OBSERVED in an installed prefix).
+[[registry]]
+key = 'HKEY_LOCAL_MACHINE\SOFTWARE\KONAMI\PES2011'
+[registry.values]
+code = "XXXX-XXXX-XXXX-XXXX-XXXX"
+installdir = "%GAME_DIR%"
+[registry.defaults]
+version = "1.01.0000"

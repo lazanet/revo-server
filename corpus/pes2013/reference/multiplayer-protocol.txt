@@ -1,0 +1,191 @@
+# PES 2013 -- the game's peer layer ("Multiplayer"), read from the client.
+# Evidence: static, from a dump of the running client, 2026-09-26. Not yet
+# observed on the wire; tools/pes13/phantom-peer.py implements it.
+
+# PES 2013 Multiplayer layer: carrier, join, packet format, keepalive
+
+Source: `pes13-online.bin` (base 0x400000). OBSERVED = read from code at the named address.
+INFERRED = follows from code with one link not read end to end.
+The codec now lives in tools/pes13/phantom-peer.py (mp_packet, mp_parse, mp_join).
+
+## 1. Carrier: raw UDP on the NTL socket (port 5730), no STUN wrapping
+
+- One socket. Session start 0x10e3300 calls 0x10dba20(mp, port = 0x1662 (5730, retried +1 up to
+  5739 on bind error), addr): vtable+8 of the socket object at mp+0x1b0 (vtable 0x1531560,
+  method 0x10d4530) does `socket(AF_INET, SOCK_DGRAM)` + `bind`, FIONBIO; then 0x10e3300 stores
+  that fd (+0x2c) and passes it to NTL init (`(*[+0x30])->+4(handle, &fd, 4, 1, 1, htons(port))`).
+  NTL and the Multiplayer layer share the same fd. OBSERVED.
+- Receive: thread loop 0x10de4a0: `select` (0x4686d0, 10 ms) on that fd, then socket vtable+0x28
+  (0x10d43f0) -> 0x10f86f0 -> NTL iface vtable 0x153a4e0 +0x88 = Recv 0xd17010: `recvfrom` into
+  0x500 bytes, then 0xd13d10 -> classifier 0xd11100 with two slots: slot 0 filter 0x4b5160 ->
+  STUN dispatcher 0x12f2110; slot 1 filter 0xd13200 (always true) -> 0xd13210 (copies the datagram
+  out as application data). OBSERVED (slots set at 0xd14241/0xd14ae0).
+- Filter 0x4b5160 calls a datagram STUN only if (first u16 BE in 0x4000..0x7fff and source =
+  TURN server) or (top 2 bits 00, len >= 20, u32 at +4 == 0x2112a442). Everything else is game
+  data. A Multiplayer packet has byte +7 = 0 so it can never carry the cookie. OBSERVED.
+- The loop accepts datagrams of 0x11..0x1400 bytes (`0x13ef < n-0x11` breaks) and calls parser
+  0x10de070. Before that it maps the header pid (+0xc) to an NTL member (0x4684c0) only to fill
+  an address; unknown pids are still parsed. OBSERVED.
+- Send: 0x10dd3a0 (and 0x10da080) -> socket vtable+0x18 (0x10d4450) -> 0x10f8740 -> NTL
+  +0x7c SendToPeer 0xd17240 (transport must be status 6 CONNECTED, 0x4b1e60) -> +0x80 0xd174d0
+  -> 0xd13e60: if the transport's FROM (+0x188) != 2 the payload is memcpy'd **raw** and sent
+  with sendto to the transport address; only FROM==2 (TURN relay) wraps it (0x4b7840).
+  OBSERVED. The peer index is 0x4684c0(pid): pid as decimal text looked up in the NTL member
+  list `[0x19e8634]+0x6c` (0x10f8b50). INFERRED that it returns the NTL peer id.
+- CMD_SEND_ROOMP2PDATA / BYPID are not on this path.
+
+So the phantom sends plain UDP datagrams from 192.168.0.149:5740 to the client's 5730, and
+receives the client's game packets the same way.
+
+## 2. Packet format (parser 0x10de070, validator 0x10d9630, builders 0x10dd3a0/0x10da080)
+
+```
++0  u16 BE  len = datagram_size - 2  (= payload_len + 0x0e)     must match exactly
++2  u16 LE  flags (native order: byte +2 low, +3 high)
++4  u8      CRC-8 over the whole datagram with this byte = 0
++5  u8      sender slot (0 before joining)
++6  u8      target slot (0xfe all, 0xff "none/any")
++7  u8      0
++8  u32 BE  sequence
++c  u32 LE  sender pid (native order; = the sender's pid, e.g. 900 -> 84 03 00 00)
++10 payload, every byte XOR 0xd4 unless flags & 0x4000
+```
+- Validator 0x10d9630: size >= 0x10, ntohs(len)+2 == size, (ntohs(len)-0xe) <= 0x480 unless
+  flags & 0x80, CRC matches. OBSERVED.
+- CRC 0x10d1430: `c=0; for b in pkt: c = T[c ^ b]`, T at 0x168e9d8 = CRC-8 poly 0x07, init 0, not
+  reflected, no xorout (verified against the table). OBSERVED.
+- +0xc: 0x10d9a30 returns the slot whose +0x60 equals it; slot+0x60 is the pid (host: +0x48f4
+  own pid; joiner: join payload +0x80). A packet counts as coming from a slot only if the slot
+  named by +5 exists **and** +0xc matches some slot's pid. OBSERVED.
+- Flags (OBSERVED from sender and receiver):
+  0x0080 control message (payload starts with u16 BE type, dispatched by 0x10ddb30);
+  0x0001 relay-through-host; 0x0002 stats/unreliable class; 0x0100 zlib-deflated
+  (sender 0x10da6e0 = deflateInit2(10,3)/deflate(Z_FINISH), receiver 0x1302ac0 = uncompress into
+  0x1328 bytes; used only when smaller); 0x0200 scrambled (0x12acee0/0x12ace70, below);
+  0x0400 reliable/sequenced; 0x0800 match-data channel (goes to [mp+0x7adc] vt+0x1c, skips the
+  dispatcher); 0x1000 ACK; 0x2000 stale-check seq; 0x4000 raw (no XOR/scramble/zlib);
+  0x8000 set by 0x10dd3a0 whenever flags & 0x5480.
+- Receive order: XOR 0xd4 over ntohs(len)-0xe bytes; if 0x200 unscramble; if 0x100 inflate.
+  Send order (0x10dd3a0): deflate (maybe), scramble (always unless 0x4000), XOR. OBSERVED.
+- Scrambler key: 64 bytes at 0x14fa8d8 =
+  `067407b2a5bd14f32aad760be6ab4e8cad76d7d0cb8de7b7494274da07f9109b140a249361406ef0892147b0f31a3737c6a5d49a58e7bd0c2704a8fb7024c168`.
+  Byte i uses index pair (a,c) = (0,2),(3,5),(6,8)... (u1 = u2+1, u2 = u1+2, each wrapped at 64 by
+  subtracting 0x40): enc `(b ^ K[a]) + K[c]`, dec `(b - K[c]) ^ K[a]`. OBSERVED; `mp-codec.py`
+  implements it literally.
+- Sequence: 0x10da080 (pre-join/reply path) sends seq 0. 0x10dd3a0: packets without 0x3400 get
+  per-destination counter slot+0x54+1; reliable ones carry the queue seq. OBSERVED.
+- The phantom never needs to set 0x100/0x200; the receiver decodes only what the flags say.
+  0x100 (the "encrypted" guess in match-setup-findings) is zlib, not encryption.
+
+## 3. Join (the answer to "why silence")
+
+The client is host (state 7) and only waits. Every host send path (0x10dd3a0, 0x10daa00) loops
+over joined slots; 0x10da080 only answers. With no joined slot the host sends nothing. OBSERVED.
+A real second client, after CMD_JOIN_ROOM, runs machine 0x624090 state 8 -> 0x10db6a0, which
+builds a join request and goes to Multiplayer state 3; 0x10dcec0 sends it to the host
+(pid at mp+0x4970) via 0x10da080 until answered: up to 10 sends, spaced by table 0x14faf70
+= 0,100,150,200,400,800,1000,1200,1400,1600 ms, then state 4 (fail). OBSERVED.
+
+### Join request (control type 6), built at mp+0x4040, sent with len 0xb8
+Header: flags 0x0080, src slot 0, dst 0xff, seq 0, pid = own pid. Payload (0xb8 bytes, zeroed):
+```
++00 u16 BE 6
++02 u16    host port as known (copied from address arg+2)          host: informational
++04 u32 BE 0x10003000                                              host: ntohl, result unused
++08 u8     flag -> host sets slot+0x124 |= 0x20 if nonzero          use 0
++09,+0a,+0b,+0d u8 -> slot+0x69,+0x6a,+0x68,+0x6b                  use 0
++0c u8     requested slot; 0 = any                                 use 0
++10 char[48] player name, NUL-terminated (<=47)                    -> slot name
++40 char[32], +60 char[16]   (not read by the host)
++70 u32    host IP as known (host stores it in its own slot)
++80 u32 LE own pid  -> slot+0x60  **must equal header +0xc**
++84 u32, +88 u32, +8c u16, +8e u16 (own addr info) -> slot+0xa8..+0xb3
++90 u32 BE mode index (0x113a040()+4; 0x152b310 = fps 60,60,60,60,50) -> slot+0x64
++94..+a0, +a8, +ac u32 -> slot+0x70..+0x84;  +b0 u8 -> slot+0x6d
+```
+OBSERVED (builder 0x10db6a0, reader 0x10d0780). +0x90 and +0x94..+0xb0 values INFERRED
+unimportant for admission (not validated); copy the host's from its type 0x11 list if needed.
+
+### Host handling, 0x10d0780 (dispatch 0x10ddb30 case type 6, needs mp state 7)
+Result code: 2 if the header pid already owns a slot (that slot is re-announced);
+8 if mp+0x403c == 0 or +0x403d != 0 (not accepting; host start 0x10dc760 sets 1/0, nothing
+static sets +0x403d); 3 if full (0x10d9ee0: slot count >= max mp+0x4498); 7 if a requested
+slot > max; else 0 with the first free slot id (2 for us). Requires host slot 1 present
+(0x10d08f0), else no answer. OBSERVED.
+
+Reply (type 7), sent via 0x10da080 only if 0x4684c0(header pid) != -1 (pid 900 must be in the
+NTL member list): header flags 0x0080, src 1, dst = assigned slot, seq 0, pid = host pid;
+payload 0x3c:
+```
++00 u16 BE 7   +02 u16 BE result   +04 u8 assigned slot   +06 host name (<=47)+NUL
++38 u32 LE host pid
+```
+Joiner side 0x10d0240 (state 3): result %9 must be 0 or 2, payload+4 must equal header+6,
+then own slot = payload+4, slot 1 pid = payload+0x38, state 8. OBSERVED.
+
+If result 0 the host then (OBSERVED, in this order): queues type 0xe "member joined" to the
+other slots (0x10daa00(0xfe, .., 0x80 bytes)); creates the slot (0x10dae70, name payload+0x10;
+fields as above) — independent of whether the reply could be sent; queues type 0x11 member list
+(0x10dc4d0, 0x408-byte payload, reliable) **to the new slot**; posts events 1 (-> 0x5000009) and
+6. Slot count 0x10d9c50 then reads 2 (slot+0xd8 == 0 for type-6 joins; type 9 is the spectator
+join and sets +0xd8/+0x124 bit7).
+
+Timing: join in the room, after the NTL transport is CONNECTED and before Start Match.
+INFERRED from match-setup-findings: event 0x5000009 during scene 0x841 aborts that scene.
+
+## 4. Staying joined
+
+- Watchdog 0x10dcfb0 (state > 4): drops a slot when now - slot+0x104 > 10000 ms. slot+0x104 is
+  set in 0x10dde50 (0x10ddf55) for any non-ACK, non-0x800 packet whose +5 names an existing slot
+  and whose +0xc pid owns a slot (and, only with 0x2000, a newer seq). ACKs do not refresh (the
+  ACK branch in 0x10de070 returns before 0x10dde50). OBSERVED.
+- Minimal keepalive (OBSERVED path): control packet, flags 0x0080, src = own slot, dst 1, seq 0,
+  pid 900, payload `00 00` (type 0 -> 0x10ddb30 `ja` default, no effect); 18 bytes. Payload must
+  be >= 1 byte (loop rejects 16-byte datagrams). Send every 1-2 s. Example (slot 2, pid 900):
+  `0010 8000 b7 02 01 00 00000000 84030000 d4d4`.
+- Reliable packets from the host (flags & 0x400; everything sent through 0x10daa00, e.g. type
+  0x11) must be ACKed or 0x10dd790 resends 11 times per round (0,100,150,200,400,800,1000,1200,
+  1400,1600,1600 ms + RTT), and after the third round drops the slot. OBSERVED.
+  ACK (as the client's own 0x10dddf0 builds it): flags 0x1080, seq = the acked seq (BE), src =
+  own slot, dst = sender's slot, pid 900, payload 16 arbitrary bytes. Host removes the queued
+  entry via 0x12acbb0(slot, seq). OBSERVED; that the key includes seq is INFERRED.
+- Receiving reliable packets: expected seq = last+1 starting at 1 per sender; seq < expected is
+  re-ACKed and dropped, seq > expected dropped silently (no ACK), control+0x400 needs state > 4.
+  (Applies to the host receiving from us; the phantom need not send reliable packets.)
+- Host also sends unreliable type 0x12 (flags 0x8082, 0x6c bytes, 0x10de735) and the room
+  2-byte state via 0x10dd3a0(0xfe, .., 2); the phantom may ignore both.
+
+## Control types (dispatcher 0x10ddb30, type = u16 BE at payload+0)
+1 search (state 7, 0x10cf3b0, replies type 2 to broadcast when payload+8..+f differs),
+2 search reply (0x10cf0e0), 3 0x10d0c90, 4 0x10d54f0, 5 ping/pong 0x10d0d80, 6 join (state 7,
+0x10d0780), 7 join reply (state 3, 0x10d0240), 8 clear slot flag 0x20 (0x10cf220), 9 spectator
+join (state 7, 0x10d0360), 10 0x10cf010, 0xb..0x19 others (0xd slot left, 0xe member joined,
+0xf slot removed, 0x11 member list, 0x12 status, 0x14 leave request, 0x16 host leaving,
+0x17 host migration, 0x18 RTT report). Handlers for 3,4,0xa.. not needed for admission.
+
+## Not determined
+- The exact return value of 0x4684c0 (NTL peer id for a pid).
+- Contents of type 0x11/0xe beyond what 0x10dc4d0 shows (per-slot 0x80-byte records).
+- Whether the match itself needs further game messages from the peer after Start Match.
+
+## OBSERVED on the wire (corpus/pes2013/raw/phantom-multiplayer-join-2026-09-26.jsonl)
+The phantom's type 6 join, sent after UHP finalize, was answered at once with
+type 7 result=0 slot=2 (host name "lobby2"). The host then sent one reliable
+packet (flags 0x8780) that the phantom ACKed and that was not resent, a type 3
+control packet about every second to slot 0xff (payload 0003 <u16 counter>
+<u32 changing> 00000000 00000003 01000000), and 2-byte payloads with flag 0x200
+(scrambled) to 0xfe. With the phantom joined, Start Match now leaves the room
+screen for the match scene's "Establishing communications".
+
+## OBSERVED: match setup with the phantom (corpus/pes2013/raw/phantom-match-setup-2026-09-26.jsonl)
+Channel ids are header byte +7. After Start Match the phantom sent the side
+sync on channel 0x0f (00110001 00210000 00410000); the host answered with
+reliable 00120002, 00220000, 00420000 and the client sent
+CMD_GET_COMPLETEDWINTEAMLIST. The phantom then sent the ONLINE DATA SYNC on
+channel 0x52 (type 1, 0x330 bytes, zeros; the 0x124c blob as type 0 chunks);
+the host broadcast type 3 twice, type 1 for both sides (its own HOME blob is
+0xffff-filled) and the type 0 chunks, then control type 0x13 asking for ready
+bit 20, which the phantom answered. The client sent CMD_SET_GAMEMEMBERENV with
+both sides (HOME pid 1, AWAY pid 900). Three seconds later the host sent a
+reliable 40-byte message on channel 0x32 beginning "RN" (524e...), and the
+client abandoned the match ("communications with other users have been lost").

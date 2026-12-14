@@ -1,0 +1,70 @@
+PES 2012 quick match: what the client reads and what it does after pairing.
+
+READ from a dump_image of the running client (pes2012.dump, image base 0x400000)
+unless marked OBSERVED. OBSERVED means seen on two retail clients on one machine
+against this server on 2026-10-09.
+
+Commands (the same MSG_QUICK_* family as PES 2010 and 2011, not the _NTL names)
+    MSG_QUICK_REQ_MATCHING_START       client sends: game_time (GT10), has_guestplayer,
+                                       is_coach_mode, is_rating, opp_lang (ANY),
+                                       player_num, type (OC_RANK), OBSERVED
+    MSG_QUICK_MATCHING_START_RES       reader 0x1102a80: result, tryCount, ping, pingAdd
+                                       (and band, bandAdd, bandTryCount in the reply
+                                       this server sends; OBSERVED accepted)
+    MSG_QUICK_MATCH_MEMBER_NOTICE      reader 0x1105b90, per member:
+                                       matching_order, is_owner, pid, pname,
+                                       has_guestplayer, is_begin, ex_ip, ex_port,
+                                       in_ip, in_port, from_country, from_area,
+                                       division, rating, ml_division, ml_point,
+                                       ml_team_name, ml_base_team_id, ml_team_type,
+                                       is_chat, is_nice, is_restricted;
+                                       list-level: member_num, is_old_member.
+                                       There is no `manner` and no `player_name` in
+                                       the table. OBSERVED: with PES 2011's shape
+                                       (no ml_team_name, ml_base_team_id,
+                                       ml_team_type, is_chat, is_nice,
+                                       is_restricted) both clients ended in
+                                       "An error has occurred."; with them both
+                                       accepted the notice and went on.
+    MSG_QUICK_MATCH_MEMBER_REPLY       client sends pid=0, result=NOERR
+    MSG_QUICK_MATCHING_RES             reader 0x1103180: result
+    MSG_QUICK_ACCEPT_MATCH_OFFER_RES   reader 0x1103e90: member[{pid, matching_order}]
+
+After the accept (OBSERVED, trace12 with gdb breakpoints on the client)
+    The owner sends CMD_SET_GAMEMEMBERENV and CMD_SET_GAMEMEMBER 0.1 s after the
+    accept reply, both clients show "Sending and Receiving the necessary data"
+    with the two names as Leader for about seven seconds (UDP between the two
+    game ports carries only 24 to 28 byte keepalives, no data chunks), both send
+    CMD_GET_PLAYERINFO for both pids, the owner sends ENV and MEMBER again, and
+    0.1 s later both clients raise 0x4000010 and abandon the match with
+    "This Match will be abandoned as communications with other users have been
+    lost." (reason 11 at 0x582fc0, raiser 0xbb0606).
+    Cause read with breakpoints: the scene's team lookup (0xbad570, called from
+    0xbb0590) reads the selected team of side 0 from the client's own table
+    (global 0x11a6520, words at +0x1e..+0x24) and all four words were 0xffff,
+    with the scene's mode byte [+0x16e] 0 and [+0x170] 0. The usable-team list
+    sent in CMD_SET_CURRENTPLAYER (268 ids) was not the cause: the lookup never
+    got as far as validating against it. No Select Team scene ran, and no
+    CMD_SET_GAMETEAM was sent, in either client.
+    Not established: what makes PES 2011's client show Select Team after the
+    same exchange and PES 2012's not.
+
+Why the selected-team table stays 0xffff (READ from the Ghidra import of the dump, then OBSERVED with gdb)
+    The scene that abandons (0xbaffb0, state 1 of the quick-match scene) takes each side's team from
+    0xbad570. For quick match (mode byte [+0x16e] 0, [+0x170] 0) that reads side*2 at
+    [0x1a15848 object + 0x1e], runs it through 0xbb56e0 (membership in the client's usable-team list, global
+    0x17187f0 object, 400 u16 slots from +0x7c of the session object 0x171874c, plus category rules
+    +4/+5/+6 = 1,1,0 OBSERVED) and falls back to 0xbb5820, which scans team categories 0x21 and 0x22 of
+    the client's own database against that list. It returned 0xffff for both sides, and 0xbb5820 saw
+    usable0 = 0,0,0,0 (OBSERVED): the usable-team list was empty.
+    The list is filled by exactly one function, 0x53bfd0, which reads useable_team_id[i] out of the
+    CMD_SET_CURRENTPLAYER reply. Its caller 0x53ed70 builds a table of 32 (key, type, destination)
+    entries and calls the table reader 0xd3a680, which returns failure if ANY entry is missing
+    (each entry's reader fails when the key is absent), and only on success calls 0x53bfd0.
+    OBSERVED: with a breakpoint on 0x53bfd0 the function never ran in a session that logged in
+    and reached the Quick Match list. The key set in the table that this server did not send:
+    first_login (text), avg_max_combination (int), avg_total_combination (int), mcount10flg (byte).
+    PES 2013's table has none of them (menu.rs says so), PES 2012's has all four.
+    So: the reply was rejected as a whole, the usable-team list and every other session field
+    (thresholds, mail counts, permissions) were never stored, and the team lookup then has nothing.
+    PES 2011's table was not compared in this session.

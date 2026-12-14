@@ -1,0 +1,17 @@
+[package]
+name = "pes-runtime"
+description = "Runtime that renders domain effects onto the wire"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pes-proto.workspace = true
+pes-world.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "net", "io-util", "macros", "sync", "time", "test-util"] }

@@ -1,0 +1,110 @@
+# Example compose file for running `revoserver` as a container.
+#
+# Ports: the game ports below are the set for every title in
+# deploy/revoserver.full.toml. A deployment serving fewer titles publishes
+# fewer. `observability.port` (127.0.0.1 by default even inside the
+# container - see `crates/pes-server/src/config.rs`) is what the healthcheck
+# below polls; a deployment putting the health/metrics port on a different
+# bind address adjusts the healthcheck's URL to match.
+#
+# `stop_grace_period` is `shutdown_grace_secs` (default 30s) plus a margin for
+# the flush that follows it: docker sends SIGTERM, waits this long, then
+# SIGKILLs. Giving it less than the configured grace period would have docker
+# kill a shutdown this project's own signal handling was already waiting out
+# gracefully - see `docs/operations.md`.
+
+services:
+  revoserver:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    stop_grace_period: 35s
+    environment:
+      PES_CONFIG: /data/revoserver.toml
+    volumes:
+      - ./revoserver.toml:/data/revoserver.toml:ro
+      - ./hook:/hook:ro
+      - pes-data:/data
+    networks:
+      pes:
+        ipv4_address: 172.31.7.2
+    ports:
+      # Gates: one per title, or one per group of titles told apart per
+      # connection (PES 2015 and PES 2016 on 15800, PES 2017 to PES 2021 on 10000)
+      - "16001:16001/tcp"
+      - "18001:18001/tcp"
+      - "19501:19501/tcp"
+      - "10881:10881/tcp"
+      - "11881:11881/tcp"
+      - "20010:20010/tcp"
+      - "28010:28010/tcp"
+      - "4010:4010/tcp"
+      - "19010:19010/tcp"
+      - "15010:15010/tcp"
+      - "9010:9010/tcp"
+      - "15800:15800/tcp"
+      - "10000:10000/tcp"
+      # The four service ports every title is handed: lobby, menu, account and
+      # chat. Each connection is served as the title its first frame or its gate
+      # connection names (docs/networking.md)
+      - "20200:20200/tcp"
+      - "20201:20201/tcp"
+      - "20202:20202/tcp"
+      - "20203:20203/tcp"
+      # WE2007's own gate (the hook moves it off PES6's 10881) and PES 2009's web service
+      - "20881:20881/tcp"
+      - "20080:20080/tcp"
+      - "20443:20443/tcp"
+      # One HTTP port for every title: discovery, GateInfo, info files, terms, authentication, live data (http_port and asset_port are both 80); Caddy takes 443 only
+      - "80:80/tcp"
+      # STUN
+      - "3478:3478/udp"
+      - "3479:3479/udp"
+      # PES4/WE8 pairing service, and its relay (two ports per match)
+      - "31200:31200/udp"
+      - "31000-31019:31000-31019/udp"
+    healthcheck:
+      # Requires `[observability] port = 9000` in the mounted config; off by
+      # default (see `config::ObservabilityConfig`), so this healthcheck fails
+      # closed (connection refused, which docker treats as unhealthy) until a
+      # deployment turns it on. 127.0.0.1 works here because curl runs inside
+      # this same container's network namespace, which is what the
+      # observability listener's default bind already assumes.
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:9000/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  # TLS for the panel. Its own address is what `trusted_proxies` names in the
+  # full config; the panel believes X-Forwarded-For only from that address.
+  # Port 80 is taken by the key-value discovery service above, so Caddy is
+  # told to serve HTTPS only (the Caddyfile.compose site address is https://)
+  # and gets its certificate by the TLS-ALPN challenge on 443.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile.compose:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks:
+      pes:
+        ipv4_address: 172.31.7.3
+    ports:
+      - "443:443/tcp"
+      # Plain HTTP, ranking and group pages only: the target of the downloaded
+      # toml's port-80 move for PES5, WE9, PES6 and WE2007 (browser_port).
+      - "8081:8081/tcp"
+    depends_on:
+      - revoserver
+
+networks:
+  pes:
+    ipam:
+      config:
+        - subnet: 172.31.7.0/24
+
+volumes:
+  pes-data:
+  caddy-data:

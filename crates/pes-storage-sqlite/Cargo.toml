@@ -1,0 +1,21 @@
+[package]
+name = "pes-storage-sqlite"
+description = "SQLite persistence backend for PES lobby servers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pes-storage.workspace = true
+pes-world.workspace = true
+pes-proto.workspace = true
+pes-identity.workspace = true
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+serde_json.workspace = true

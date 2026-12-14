@@ -1,0 +1,22 @@
+[package]
+name = "pes-identity"
+description = "Credential frontends and pluggable identity backends for PES lobby servers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pes-proto.workspace = true
+pes-world.workspace = true
+thiserror.workspace = true
+subtle.workspace = true
+tracing.workspace = true
+argon2.workspace = true
+password-hash.workspace = true
+md-5.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+ring.workspace = true

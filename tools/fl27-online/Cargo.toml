@@ -1,0 +1,22 @@
+[package]
+name = "pes-fl27-online"
+description = "Restores PES 2021's online modes in FL27, loaded by the resolver hook"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+# Built for Windows as fl27-online.dll and loaded by tools/dnshook from a
+# `[[load]]` entry. The rlib and the host tool run the same patches on a
+# player's files, for checking them without the game.
+[lib]
+name = "pes_fl27_online"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "fl27-online-patch"
+path = "src/bin/fl27-online-patch.rs"
+
+[dependencies]
+pes-gamedata = { workspace = true }
+toml = { workspace = true }

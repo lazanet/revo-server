@@ -1,0 +1,245 @@
+# PES 2013 -- which client error codes produce which dialog.
+#
+# Evidence: OBSERVED (static), from the table at 0x14100a0 in a dump of the
+# running client, read by FUN_00556760(errorName) -> message id. Message ids
+# are packed (section << 16) | record and resolved by FUN_0077d620; the text
+# comes from img/dt05_<lang>.img, which tools/pes-text.py reads.
+#
+# The point of this file: five of the six render the SAME dialog, so the text
+# on screen does not identify the failure. a local client-run script prints
+# the name at FUN_00556760 and does.
+
+ERR_CLIENT_CANTCONNECT     0x04590003  (1113, 3)    "Unable to connect."
+ERR_CLIENT_SENDFAIL        0x020f0071  (527, 113)   -- the only distinct one
+ERR_CLIENT_SVRDISCONNECT   0x04590003  (1113, 3)    "Unable to connect."
+ERR_CLIENT_SVRADDR         0x04590003  (1113, 3)    "Unable to connect."
+ERR_CLIENT_SVRFORMAT       0x04590003  (1113, 3)    "Unable to connect."
+ERR_CLIENT_TIMEOUT         0x04590003  (1113, 3)    "Unable to connect."
+
+# A second table at 0x141aa08 maps a small enum to message ids and also reaches
+# 0x04590003 at index 3, so the dialog has more than one route into it.
+#
+# Caught once, under gdb: ERR_CLIENT_SVRDISCONNECT, asked from 0x0055b369.
+# That run failed earlier in the protocol than a clean one does (10 records on
+# the menu connection against 28), so it is evidence about the debugged run and
+# not yet about the clean one.
+
+# ---------------------------------------------------------------------------
+# The gate session's state path, OBSERVED live at 0x590850 (this+0x18), after
+# the player record was brought under the frame limit:
+#
+#   0 -> 1 -> 2 -> 5 -> 6 -> 3 -> 4 -> 9 -> 10 -> 13 -> 14 -> 15 -> 16 -> 17
+#     -> 18 -> 0x1869e
+#
+# 0x1869e is the terminal state, so the machine runs to completion. It matches
+# what docs/pes2013-bringup.md reads out of the jump table at 0x590f80: state 1
+# builds CMD_REG_SVRLIST, state 2 waits, state 5 builds CMD_GET_SVRLIST, state 6
+# waits and goes to 3. Before the frame fix the client never left this sequence
+# early -- it died in the menu -- and this is the first run in which every state
+# was seen.
+#
+# The lobby scene at 0x5e9c10 parks at state 6 throughout, before and after, so
+# that state is its idle and not a stall.
+
+# ---------------------------------------------------------------------------
+# "Establishing communications" is a PROGRESS spinner, not a failure.
+#
+# OBSERVED live. The menu scene's step function is at 0x55cb70, a state machine
+# on this+0x139 with an index table at 0x55d0a4 and targets at 0x55d048 (0x67
+# states). One of its states runs a request through the generic driver
+# FUN_0057c020 and then calls the request's vtable slot +0x14:
+#
+#   55cd00  call 0x57c020          the driver: send, receive, poll
+#   55cd07  je   55cd31            not finished yet -- return, run again
+#   55cd10  call *[vtable+0x14]    FUN_00589860: "did this reply carry an error"
+#   55cd16  jne  55cd37            an error -> state 0x17
+#   55cd1f  call 0x5898f0          no error -> SHOW THE SPINNER
+#   55cd24  movb $0xd,0x139        -> state 13
+#
+# FUN_00589860 is [this+0x64] ? FUN_00589650 : [this+0x70], and FUN_00589650 is
+# strcmp(result,"NOERR") != 0. So the spinner is on the **success** path: the
+# reply was fine and the scene is moving on. Reading it as a stall is wrong.
+#
+# State 13 (index 8, target 0x55cdd5) either dispatches through FUN_0057bc10 or
+# falls to state 25. That is where the client actually waits.
+#
+# The request's own name at +0x48 is already cleared by then -- the template
+# clears it when the reply lands -- so the breakpoint reads an empty string.
+# That is the expected reading, not a failure to read it.
+
+# ---------------------------------------------------------------------------
+# Where the client actually parks, OBSERVED live at 0x55cb70 (this+0x139):
+#
+#   0 -> 1 -> 12 -> 13 -> 14 -> 16 -> 15 -> 17 -> 19 -> 20, and stays at 20.
+#
+# So state 13 is NOT the park: it passes straight through. State 13 shows a
+# prompt through FUN_0057bc10(msgId, stateIfA, stateIfB), which sets this+0x139
+# from one of its two state arguments depending on which button the dialog
+# result at [this+0xfc] carries -- a user prompt, not a server wait. Its
+# condition byte this+0x11ce is a scene entry parameter, copied from +0x15 of
+# the struct the scene is opened with by FUN_0055c390, not anything a server
+# sends.
+#
+# State 20 (index 15, target 0x55cf4d) is the park:
+#
+#   55cf4d  push $1 ; call 0x57af20
+#   55cf56  je  55cd32       -- false: return, run again next frame
+#   55cf5c  movb $0x15,0x139 -- true: state 21
+#
+# FUN_0057af20 drives an async operation held at this+0x104 through the scene's
+# own vtable slot +0xc8, with a step byte at this+0x12f. It is scene machinery,
+# not protocol: nothing is outstanding on the wire while it spins, and the
+# client makes no HTTP fetch either. PC_SPEC was the obvious suspect -- this
+# server advertises /pes2013/pcspec.bin in CMD_GET_URLLIST and answers it 404 --
+# but the gate log shows the only request for it came from curl, never the
+# client. That is still worth fixing, because gateinfo.rs already says
+# advertising a URL nothing serves is worse than omitting it.
+
+# ---------------------------------------------------------------------------
+# "Establishing communications" is not a hang, and state 20 is not a stall.
+#
+# OBSERVED: with the client parked on that spinner, pressing the pad advanced
+# it. A dialog appeared -- "Testing Network Environment / ESRB Notice: Online
+# Interactions Not Rated by the ESRB" -- the client ran its connection test,
+# contacted :80 and the gate again, and came back to "Choose your online
+# settings." with menu music playing. No error at any point.
+#
+# So the scene was waiting for the player, not for the server. Two readings
+# recorded earlier in this file were wrong and are corrected here:
+#   - that state 20 parks. It advances on input.
+#   - that the spinner means a wait on something outstanding. It is shown on
+#     the success path and stays up across a user prompt.
+#
+# The connection test is worth knowing about on its own: section Fd3W carries
+# "Unable to locate Connection Test Server." and "Unable to connect to
+# Connection Test Server.", so this generation expects one. Nothing here serves
+# it, and the test passed anyway in this run.
+#
+# Where it goes after the test is the open question: back to the online
+# settings wizard rather than on to the lobby. first_login is not the cause --
+# the account owns a persisted profile (user 1201029366, 'lobby1', slot 0), so
+# the handshake reports NO.
+
+# ---------------------------------------------------------------------------
+# The error behind the current stop: ERR_CLIENT_TIMEOUT.
+#
+# Caught live at FUN_00556760, asked from 0x0055b369. That is the one of the
+# five that matches what the wire shows: on the failing run every request was
+# answered, nothing carried an ERR_, and heartbeats were still flowing when the
+# dialog appeared. So the client is waiting for something that never arrives
+# and is not a reply it asked for.
+#
+# There are TWO error tables, not one:
+#   0x14100a0   the global one, error name -> message id, read by FUN_00556760
+#   0x1415d08   a per-command one, read by FUN_0055b2e0(errorName, commandName),
+#               which falls back to the global. Its records are 12 bytes and the
+#               second field is a POINTER into the 0x1410xxx error region, not a
+#               packed message id -- entries repeat a command name across
+#               several records, one per error.
+#
+# So the client knows which command an error belongs to even when the dialog
+# does not. a local client-run script hooks FUN_0055b2e0 to print both.
+
+# ---------------------------------------------------------------------------
+# WHICH request the client gives up on: CMD_GET_PLAYERINFO.
+#
+# Caught live at FUN_00556ba0, which is where a failed request becomes a
+# dialog. It runs when the reply's `result` is not "NOERR", reads that field as
+# the error name, and maps it with FUN_0055b2e0(commandName, errorName) where
+# the command name is at [this+0x88]:
+#
+#   [catch] CMD_GET_PLAYERINFO / ERR_CLIENT_TIMEOUT
+#
+# The ERR_CLIENT_* names are the client's own. A request that gets no reply is
+# handed a synthesised one carrying ERR_CLIENT_TIMEOUT, which is why a capture
+# of the wire shows nothing but NOERR and no error at all -- the server never
+# sends these.
+#
+# And the wire says we DO answer it: request rqid=5, reply rqid=5, result
+# "NOERR", 720 bytes. So the client receives the reply and does not accept it as
+# the answer to that request.
+#
+# The open lead is size. The largest single reply a client has ever been seen
+# to accept here is 664 bytes; CMD_SET_CURRENTPLAYER at 536 is accepted and the
+# client moves on. 720 is the only one it has ever been given that is larger,
+# and it is the one it times out on. If that is the cause, the limit for a
+# single frame is lower than the 1024 the client uses for its own chunks, and
+# the fix is to split -- which envelope::chunk_payload now does.
+
+# ---------------------------------------------------------------------------
+# Frame size and chunking are BOTH eliminated as the cause. OBSERVED live.
+#
+# The reply is split now, and the client's own network layer reports the
+# message whole. Hooking the two sites where that layer finishes a received
+# message -- 0x10fd8ae for an ordinary 0x0060 body and 0x10fd651 for the last
+# chunk of a split one -- logs every message it completes:
+#
+#   [catch] reassembled message, 522 bytes: band_probi="YES",...CMD_SET_CURRENTPLAYER
+#   [catch] whole message, 50 bytes: msg="CMD_SEND_IPANDPORT_NTL",result="NOERR",rqid=4
+#   [catch] reassembled message, 704 bytes: base_team_id=0,...CMD_GET_PLAYERINFO
+#   [catch] whole message, 46 bytes: msg="CMD_SEND_HEARTBEAT",result="NOERR",rqid=6
+#
+# and the dialog still says:
+#
+#   error 'CMD_GET_PLAYERINFO' in the context of 'ERR_CLIENT_TIMEOUT'
+#
+# So the reply arrives, reassembles, and is complete, and the request waiting
+# on it is still never satisfied. The failure is between the network layer
+# finishing a message and the request that asked for it -- routing, not
+# framing. Three things follow:
+#
+#  - A 522-byte split reply IS accepted: the CMD_SET_CURRENTPLAYER machine at
+#    0x6290f0 only leaves its wait state when the reply lands AND its `result`
+#    reads NOERR, and the client goes on to CMD_SEND_IPANDPORT_NTL. Split
+#    replies work.
+#  - The 720-byte single-frame reply and the 704-byte split one fail
+#    identically, so the byte count of a frame is not what decides it.
+#  - What is left that differs between the accepted reply and the refused one
+#    is the record itself: 32 keys against 54.
+#
+# The receive path's dispatch chain, read off the stack at message completion:
+#
+#   0x010ff982 -> 0x010ff7f8 -> 0x010ff6c0 -> the packet's deserializer
+#
+# That is where to look next: whatever 0x10ff6c0's function does with a
+# finished message is what decides which request gets it.
+
+# ---------------------------------------------------------------------------
+# CMD_WATCH_ROOMSTATE is built and never sent. OBSERVED live, from a hook on
+# FUN_005896f0, which is where a request object is given its command name:
+#
+#   builds CMD_LOGIN
+#   builds CMD_WATCH_ROOMSTATE      <- never appears on the wire
+#   builds CMD_SET_CURRENTPLAYER
+#   builds CMD_SEND_IPANDPORT_NTL
+#   builds CMD_GET_PLAYERINFO
+#
+# That is the no-reply-wait shape docs/pes2013-protocol-shapes.md describes: a
+# request object built only to receive, so the client is waiting for the server
+# to push `msg="CMD_WATCH_ROOMSTATE"` unprompted. Nothing here ever sends one.
+# A captured reference session shows the same command arriving as a reply
+# payload with no request, which agrees.
+
+# ---------------------------------------------------------------------------
+# "An unexpected problem has occurred while communicating with the PES2013
+# server." is (507, 210), 0x01fb00d2, and it is NOT raised through the
+# error-name tables above. OBSERVED live and read statically:
+#
+# - The client keeps an error-dialog queue in the object at 0x16e9980: ten
+#   0x8c-byte entries at +0x114, head/tail at +0x690/+0x68c. The renderer at
+#   0x5743e0 switches on an entry's type at +4. Type 1 maps the code at +0xc
+#   through a table at 0x141a840 that is empty in this build, so every type-1
+#   error reads as this dialog; type 4 carries the message id itself.
+# - The posters are 0x573f20, 0x5746e0 and 0x5747c0, reached through small
+#   wrappers at 0x5748xx-0x574bxx. a local client-run script's ErrorPosted
+#   prints each post with its arguments and the image addresses on the stack,
+#   which name the scene that decided.
+# - First instance, traced to the scene at 0x643aa9: a flag at +0xd4a set by
+#   FUN_00642df0/FUN_00643160 whenever a request's result is not NOERR (one
+#   spares ERR_DATABASE). The requests were CMD_GET_TOPMENU_INFO and
+#   CMD_GET_NICKNAME_COMPE, both CMD_COMMON_HTTP kinds whose URL types
+#   (TOPMENU, NICKNAME) the URL list did not name, so the client failed them
+#   itself with result="ERR_CLIENT_SENDFAIL", read_buffer="". Fixed by
+#   advertising both and serving bodies that carry result="NOERR".
+# - After that, every server-side ERR_REFUSED on the lobby path showed this
+#   same dialog: CMD_SET_DEFAULT_COMMU, CMD_SET_MYPES, CMD_JOIN_BLOCK.

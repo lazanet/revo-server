@@ -1,0 +1,45 @@
+/target
+# Recording-proxy scratch output. The proxy writes wherever it is pointed, and
+# those files are working notes rather than fixtures.
+*.jsonl
+
+# Wire captures (recorded bytes of real traffic) are not kept in this repository.
+# Tests that read one skip when the file is absent. These rules stop a fresh
+# capture from being added by accident.
+/corpus/seam/
+/corpus/five/
+/corpus/lobby/
+/corpus/login/
+/corpus/news/
+/corpus/captured-fb-*.jsonl
+/corpus/*/raw/
+/corpus/pes2013/*.pcap
+/corpus/pes2013/*.der
+/corpus/pes2013/README.md
+/corpus/pes2017/reference/*session*.txt
+/corpus/pes2021/reference/*session*.txt
+
+# What a server run from the checkout writes beside itself: its database, the
+# event log in front of it, SQLite's own side files, and the account store.
+/pes.db*
+/pes-accounts.tsv*
+__pycache__/
+
+# Built artefacts of the shim, which are per-machine and per-word-size.
+tools/dnsshim/dnsshim32.so
+tools/dnsshim/dnsshim64.so
+
+# Extracts of an operator's own game database (`revoserver-gamedata --tsv`).
+*.pesdb.tsv
+
+# Deployment-local files for deploy/docker-compose.yml (deploy/README.md).
+/deploy/revoserver.toml
+/deploy/hook/
+# Retail PES 2021 data embedded at build time when present; never committed.
+tools/fl27-online/vendor/
+
+# Generated site output and its build dependency.
+/site/dist/
+/node_modules
+/package.json
+/package-lock.json

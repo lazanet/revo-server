@@ -1,0 +1,157 @@
+# PES 2013 reply fields, per command, read from the client.
+# Generated from the dump; see docs/pes2013-bringup.md.
+#
+# Resolved by finding the class vtable that names exactly one command and
+# following its slots: direct calls, `call [this+K]` resolved to slot K/4
+# of the same vtable, and the classes its constructor also builds.
+#
+# Commands absent here have a class that names more than one command, or a
+# parser reached through an indirect call on an object this does not own.
+# 11 commands, 135 fields.
+
+CMD_DOWNLOAD_AD
+    ad_file_name:text
+    assist:uint16
+    banner_file_name:text
+    category:text
+    champion_notice:text
+    comment:text
+    compe_end_time:uint32
+    compe_fee:uint32
+    compe_id:uint32
+    compe_kind:text
+    compe_name:text
+    dlcver:text
+    entry_end_time:uint32
+    entry_limit:text
+    entry_limit_facebook:text
+    entry_limit_team_power_max:uint32
+    entry_limit_team_power_min:uint32
+    entry_start_time:uint32
+    gameplayer_id:uint32
+    gametime:text
+    injury_all:uint16
+    injury_one:uint16
+    is_coach_mode:text
+    level:int32
+    level_no_self_conscious:int32
+    match_end_time:uint32
+    match_start_time:uint32
+    member_num:uint16
+    need_konamiid:text
+    now_red_card_count:uint8
+    now_yellow_card_count:uint8
+    player_capacity:int32
+    player_num:int32
+    status:text
+    symptom:int32
+    team_id:uint16
+    tiredness:uint8
+    total_red_card:uint16
+    total_yellow_card:uint16
+    uniform_number:uint8
+    usable_ball_final_num:int32
+    usable_ball_playoff_num:int32
+    usable_ball_pre_num:int32
+    use_club:text
+    use_ml:text
+    use_national:text
+    useable_team_size:int32
+CMD_ENTRY_GAME
+    commu_division:text
+    commu_id:uint32
+    commu_name:text
+    commu_type:text
+    end_date:uint32
+    season:uint32
+    season_point:uint32
+    season_rank:uint32
+    start_date:uint32
+    team_complete_rate:uint32
+    total_point:uint32
+CMD_GET_COMMU_CARD
+    commu_description:text
+    commu_id:int32
+    commu_info:text
+    commu_name:text
+    member_num:int32
+    pname:text
+CMD_GET_COMMU_INDUCEMENT
+    contribution_prize:text
+    is_login:text
+    team_match_nice_num:uint32
+CMD_GET_COMPLG_LIST
+    banner_file_name:text
+    category:text
+    champion_notice:text
+    compe_end_time:uint32
+    compe_id:uint32
+    compe_kind:text
+    compe_name:text
+    dlcver:text
+    entry_end_time:uint32
+    entry_limit:text
+    entry_limit_facebook:text
+    entry_limit_team_power_max:uint32
+    entry_limit_team_power_min:uint32
+    entry_start_time:uint32
+    is_coach_mode:text
+    match_end_time:uint32
+    match_start_time:uint32
+    need_konamiid:text
+    player_capacity:int32
+    player_num:int32
+    status:text
+CMD_GET_COMPLG_PRE_RESULTS
+    continuous_win:int32
+    draw_count:int32
+    is_qualifier:text
+    lose_count:int32
+    ml_point:int32
+    point:int32
+    rank_by_team:int32
+    rating:int32
+    score:int32
+    scorediff:int32
+    team_id:uint16
+    update_date:uint32
+    win_count:int32
+CMD_GET_COMPLG_TITLEHOLDER
+    banner_file_name:text
+    compe_name:text
+    cup_file_name:text
+    start_time:int32
+    team_id:uint16
+    trophy:text
+CMD_GET_COMPLG_TOURNAMENT
+    away_pid:uint32
+    cup_file_name:text
+    home_pid:uint32
+    host_addr:text
+    is_end:text
+    is_restricted:text
+    last_result:int32
+    match_count:text
+    nickname_id:uint32
+    ntl_nat_type:uint32
+    player_list_num:int32
+    rating:int32
+    reflexive_addr:text
+    relayed_addr:text
+    skill_level:text
+    team_id:uint16
+    trophy:text
+    win_pid:uint32
+CMD_GET_JOINEDCOMMULIST
+    contribution_prize:text
+    is_login:text
+    team_match_nice_num:uint32
+CMD_GET_PLAYERINFO
+    disconnect_rate:text
+    fairplay_num:int32
+    manner:text
+CMD_WATCH_MATCHING_CONDITION
+    manner_less:text
+    manner_more:text
+    rating_abs:uint32
+    team_power_abs:uint32

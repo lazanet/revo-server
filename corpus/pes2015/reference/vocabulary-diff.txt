@@ -1,0 +1,19 @@
+# Vocabulary of PES 2015 and PES 2016 against PES 2014's and PES 2017's, from the command-names.txt files. OBSERVED (static).
+# PES 2015 has 238 names, PES 2016 274.
+## In PES 2015 and not in PES 2017 (7): the rest of its names are PES 2017's
+CMD_COMPLETE_MATCH_MENU
+CMD_GET_MYCLUB_ACHIEVEMENT_BONUS
+CMD_GET_MYCLUB_GAMEPLAYER_RATE
+CMD_SEND_MATCHING_CHECK_RES
+CMD_SEND_NETWORK_QUALITY
+CMD_SET_MYCLUB_GAMEPLAYER_CONCEPT
+CMD_UPDATE_MATCH_MENU
+## In PES 2016 and not in PES 2017
+CMD_COMPLETE_MATCH_MENU
+CMD_GET_MYCLUB_ACHIEVEMENT_BONUS
+CMD_SET_MYCLUB_GAMEPLAYER_CONCEPT
+CMD_UPDATE_MATCH_MENU
+## In PES 2014 and not in PES 2015, count (Master League Online, Konami ID, communities and session commands)
+148
+## In PES 2015 and not in PES 2014 (myClub, Steam login and store, divisions, GP achievements)
+89

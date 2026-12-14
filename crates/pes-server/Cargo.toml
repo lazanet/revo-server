@@ -1,0 +1,59 @@
+[package]
+name = "pes-server"
+description = "The server, assembling every service into one process"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "revoserver"
+path = "src/main.rs"
+
+[dependencies]
+pes-proto.workspace = true
+pes-runtime.workspace = true
+pes-era-keyvalue.workspace = true
+pes-service-gate = { workspace = true, features = ["listener"] }
+pes-stun = { workspace = true, features = ["listener"] }
+pes-relay.workspace = true
+pes-turn.workspace = true
+pes-era-fixedbinary.workspace = true
+pes-world.workspace = true
+pes-storage.workspace = true
+pes-storage-sqlite.workspace = true
+pes-identity.workspace = true
+pes-gamedata.workspace = true
+getrandom.workspace = true
+flate2.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+base64.workspace = true
+subtle.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+socket2.workspace = true
+ureq.workspace = true
+zip.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+webpki-roots.workspace = true
+
+# The hostname rewrite mapping (`rewrite`) is shared with the hook so the
+# server's reverse lookup cannot drift from what the hook sends; the tests also
+# parse the generated config with the hook's own parser. Only its portable
+# modules build here; the rest is `#[cfg(windows)]`.
+pes-dnshook.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,70 @@
+# Hook policy for the first PES 2018 run. Install beside PES2018.exe as
+# pes-dnshook.toml, with the 64-bit hook as dinput8.dll. See
+# docs/pes2018-bringup.md.
+#
+# 127.0.0.1 is where a recording proxy or a local server listens; change it to
+# the server's address to play. The hosts are READ from PES2018.exe's strings,
+# and so is the gate port: the client's gate address getter returns TCP 10000
+# (docs/pes2018-bringup.md, "Read from the dump"). STUN is UDP 3478, also READ.
+
+log = "pes-dnshook.log"
+default = "system"
+mode = "watch"
+
+# The executable is packed and encrypted on disk. The hook is inside the
+# process, so it can write the decrypted image once the game has unpacked
+# itself. 150 s leaves the protection layer's start-up time to finish; raise it if the log
+# reports many unreadable pages.
+dump_image = "pes2018-dump.bin"
+dump_after = 150
+
+# Write the registry keys the game reads, to find any it expects.
+log_registry = true
+
+# steam_id = "76561198000000042"
+
+# PES 2018's gate and STUN. READ: the client dials TCP 10000 for the gate
+# (default constant; a QA override file beside the executable could change it,
+# and none ships). CHOSEN: the move 10000 to 21000 follows PES 2017's 10000 to
+# 20000, so PES 2017, PES 2018 and PES 2021 can run side by side on one host;
+# it matches `own_ports = { gate = 21000 }` in the pes2018 entry of
+# revoserver.toml.
+[[server]]
+hosts = [
+    "pes18-pc-gate.cs.konami.net",
+    "pes18-pc-stun.cs.konami.net",
+    "pes18-trial.cs.konami.net",
+]
+to = "127.0.0.1"
+ports = { 10000 = 21000 }
+exe = ["PES2018.exe"]
+
+# PES 2018 carries the same GateInfo.php table as PES 2017 and PES 2021, ten
+# URLs: two internal Konami hosts, then http:// and https:// forms of
+# ntl, ntljp, ntleu and ntlus .service.konami.net (READ, 0x1424e33e8). Which
+# one it posts to is chosen at run time and not established, so all four names
+# are redirected to the server's HTTP port (asset_port in revoserver.toml, 5000
+# by default, CHOSEN here) with TLS stripped. The request body is hex-encoded
+# JSON with an `apiLevel` field PES 2017's lacks (READ, 0x1424e2be2). If the
+# first run shows the game never looks these names up, remove this entry.
+[[server]]
+hosts = [
+    "ntl.service.konami.net",
+    "ntljp.service.konami.net",
+    "ntleu.service.konami.net",
+    "ntlus.service.konami.net",
+    "info.service.konami.net",
+]
+to = "127.0.0.1"
+tls = "strip"
+# One move per source port: the hook refuses two ports moved to the same one
+# (OBSERVED, "ports 443 and 80 are both moved to 5000", and then no rule was in
+# force). 80 goes to the HTTP side (`http_port`, 5001 here) and 443, with TLS
+# stripped, to another port of the same service (25001, PES 2013's asset port).
+ports = { 80 = 5001, 443 = 25001 }
+exe = ["PES2018.exe"]
+
+# Clock server: left alone. The hook log records the lookup either way.
+[[server]]
+hosts = ["ntp.eamuse.konami.com"]
+to = "system"

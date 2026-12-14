@@ -1,0 +1,37 @@
+[package]
+name = "pes-service-gate"
+description = "The news and server-list service every title in this family contacts first"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+sha2.workspace = true
+flate2.workspace = true
+pes-proto.workspace = true
+pes-era-fixedbinary.workspace = true
+pes-runtime.workspace = true
+pes-world.workspace = true
+pes-identity.workspace = true
+tokio = { workspace = true, optional = true }
+serde_json.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+
+[[bin]]
+name = "news-server"
+required-features = ["bin"]
+
+[features]
+# Async listeners are opt-in so the library itself needs no runtime. Everything
+# with a decision in it - parsing, routing, encoding - is available without
+# either feature, which is what keeps those parts testable without a socket.
+listener = ["dep:tokio"]
+# The standalone news-server binary, used for benchmarking.
+bin = ["listener"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "net", "io-util", "macros", "sync", "time"] }
+pes-storage-sqlite.workspace = true
